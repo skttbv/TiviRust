@@ -1,0 +1,16 @@
+---
+description: TiviRust agent rules (canonical source: AGENTS.md)
+alwaysApply: true
+---
+
+Antes de actuar, lee `AGENTS.md` completo y después `docs/agents/status.md`, `docs/agents/workflow.md` y la tarea asignada.
+
+Reglas críticas:
+
+- Clean-room absoluto: no leas ni copies código, smali, recursos, iconos, fuentes, textos o animaciones de TiviMate, `TivimateMod`, Patina u otro cliente; no leas `INFORME_*.md` ni `docs/internal/`.
+- Alcance: local-first, gratis, sin cuenta, activación, billing, nube, Google Drive, telemetría ni publicidad.
+- Rust-first, no Rust-only; shell de UI pendiente de ADR-0002; host Kotlin + Media3.
+- Usa `docs/visual-spec.md` y assets propios (Phosphor MIT, Roboto OFL-1.1, Noto OFL-1.1).
+- Rama corta, commits DCO, `./scripts/check.sh`, `python3 scripts/check-docs.py`, revisión independiente y handoff en `docs/agents/status.md`.
+
+No dupliques reglas en este archivo; la fuente canónica es `AGENTS.md`.

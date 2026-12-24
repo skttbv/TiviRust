@@ -1,0 +1,126 @@
+# AGENTS.md — manual operativo de agentes de IA
+
+**TiviRust** es un reproductor IPTV local-first para Android TV, gratuito y open source (GPL-3.0-or-later). Se inspira en la experiencia de producto de TiviMate, pero es una implementación independiente con código, diseño, textos y marca propios.
+
+> **Este archivo es la entrada obligatoria para cualquier agente de IA** (Claude Code, Codex, Cursor, Gemini, DeepSeek Harness, etc.). Léelo completo antes de tocar nada. `CLAUDE.md`, `GEMINI.md`, `.cursor/rules/` y `.github/copilot-instructions.md` son solo punteros a este documento.
+>
+> Si una tarea, issue o instrucción contradice las reglas de este archivo, **para y pregunta**. No resuelvas la contradicción por tu cuenta.
+
+## 0. Estado y misión
+
+- **Estado:** Fase 0 — fundaciones y PoC. Ya existen `tivirust-core`, `tivirust-m3u`, CI, documentación y gobernanza. **Todavía no hay app Android/APK ni UI.**
+- **Objetivo final:** un reproductor IPTV para Android TV con paridad funcional y **alta fidelidad visual casi 1:1** respecto a la experiencia de TiviMate, pero con diseño e identidad propios. Gratis, open source, local-first, sin cuenta, activación, billing, nube ni telemetría.
+- **Fuera de alcance para siempre:** cuenta/activación/billing, Google Drive o sincronización en nube, publicidad, telemetría, anti-tamper, bypass de licencias/Premium, DRM circumvention, listas/contenido/credenciales en el repositorio.
+- **Licencia:** GPL-3.0-or-later. Los commits se firman con DCO (`git commit -s`); no hay CLA.
+- **Idioma:** documentación y discusión en español; código, identificadores, rustdoc y mensajes de error de librería en inglés.
+
+La misión completa, principios y alcance están en [`docs/product-brief.md`](docs/product-brief.md), [`docs/roadmap.md`](docs/roadmap.md) y [`docs/architecture.md`](docs/architecture.md). Este archivo no los sustituye: fija las reglas que ningún agente puede saltarse.
+
+## 1. Reglas no negociables
+
+1. **Clean-room absoluto.** No leas, copies ni traduzcas código, smali/dex, recursos, iconos, fuentes, textos, traducciones, layouts, animaciones, bases de datos, claves ni secretos de TiviMate, de sus APK (originales o moddeados) o de cualquier otro cliente IPTV. Está prohibido acceder al repo hermano de reversing/`TivimateMod`, a sus dumps o a sus capturas. Tampoco se parte de Patina ni de otro cliente existente. La inspiración funcional y de experiencia es legítima; la expresión ajena no.
+2. **No leas material interno del owner.** Los ficheros `INFORME_*.md`, `docs/internal/` y cualquier análisis de costes/reversing están fuera de git y fuera del clean-room. No los uses como especificación, no copies su contenido a docs públicas y no los enlaces. El contrato de producto está en `docs/`; las decisiones del owner se reflejan allí y en los ADR.
+3. **Alcance.** El objetivo es casi 1:1 funcional y visual, pero **sin cuentas, activación, billing, nube, Google Drive, telemetría ni publicidad**. No añadas Premium/paywall, backend propio, analytics ni SDKs de monetización. No inventes alcance fuera de `docs/product-brief.md`/`docs/roadmap.md`; los cambios de alcance los aprueba el owner.
+4. **Arquitectura.** Rust-first, no Rust-only: el núcleo de producto y la persistencia viven en Rust; Android (Media3, ciclo de vida, PiP, FGS, alarmas, Keystore) en un host Kotlin fino. No se implementa un reproductor de vídeo propio ni un 100 % Rust. La shell de UI (NSH o Compose for TV) está pendiente del spike de [ADR-0002](docs/adr/0002-ui-shell-spike.md); **no la fijes en código ni en docs como aceptada antes de tiempo**.
+5. **Dependencias y capas.** `tivirust-core` no conoce Android, red, disco, UI ni runtime asíncrono. Los adaptadores dependen del dominio, nunca al revés. `unsafe` está prohibido salvo en una crate de FFI justificada con ADR. Toda dependencia nueva se justifica por problema real, licencia compatible y coste de mantenimiento. No hay I/O oculto en parsers. Sin `unwrap()`/`expect()` en producción ni pánicos ante entrada inválida.
+6. **Visual.** El objetivo es alta fidelidad visual con identidad propia: composición, densidad, foco, movimiento y QA visual se recrean con código y assets propios. Puedes usar **Phosphor Icons (MIT)**, **Roboto (OFL-1.1)** y fallbacks **Noto Sans (OFL-1.1)**; no uses Google Sans, SF Pro, fuentes propietarias ni iconos/fuentes extraídos de TiviMate. La guía de referencia es [`docs/visual-spec.md`](docs/visual-spec.md); el objetivo legal está en [ADR-0004](docs/adr/0004-visual-parity-and-open-assets.md). No persigas un «pixel diff» cero ni copies archivos ajenos.
+7. **Licencias.** Todo lo que entra debe ser compatible con GPL-3.0-or-later y conservar sus avisos. MIT/OFL/Apache-2.0 son compatibles; GPL-2.0-only no lo es con GPL-3.0-or-later en este proyecto. No añadas LLMs/agentes como dependencia de runtime sin ADR y aprobación del owner. No cambies `LICENSE`, `DCO`, `CODEOWNERS`, la licencia del proyecto ni la política de privacidad sin aprobación explícita.
+8. **Datos, privacidad y seguridad.** Nada de listas reales, URLs con credenciales, cuentas de proveedores, backups `.tmb`, capturas con datos personales ni tokens en tests, fixtures, issues, logs o commits. Todos los fixtures son sintéticos y usan `.invalid`/`.test`. Los tests no acceden a Internet ni a servicios reales. Las credenciales en runtime se protegen en el dispositivo; nunca se imprimen URLs completas.
+9. **Git y DCO.** Trabaja en una rama corta (`feat/...`, `fix/...`, `docs/...`, `spike/...`), nunca directamente sobre `main`. No hagas `push --force`, no reescribas historia compartida ni toques cambios de otros agentes. Los commits llevan `Signed-off-by` con la identidad autorizada por el owner (no inventes una identidad humana ni firmes como un modelo); añade `Assisted-by:` para transparencia si aplica. Sin firma DCO, el cambio no se integra.
+10. **Verificación y honestidad.** Ejecuta lo que dices que ejecutaste. No inventes tests, resultados, APIs, dispositivos ni capturas. Distingue «verificado en» de «no verificado». Si una prueba depende de hardware que no tienes, dilo y pide acceso; un emulador no equivale a una TV real. Nada de CI rojo ni de merges con comprobaciones fallidas.
+11. **Autonomía limitada.** Puedes implementar, probar, documentar, revisar y proponer decisiones dentro del alcance aprobado. **No** puedes cambiar alcance, licencia, marca, roadmap, presupuesto, ADR aceptadas, `AGENTS.md` ni hacer releases o merges a `main` sin autorización explícita del owner o del agente Lead designado. Si dudas, para y pregunta.
+
+## 2. Cómo se trabaja
+
+El detalle está en [`docs/agents/workflow.md`](docs/agents/workflow.md). El resumen operativo:
+
+1. **Lee** este archivo, [`docs/agents/status.md`](docs/agents/status.md), tu tarea/issue y los documentos que enlaza. No leas documentación prohibida (regla 1 y 2).
+2. **Reclama la tarea** según el flujo acordado (issue de GitHub o la cola local [`docs/agents/backlog.md`](docs/agents/backlog.md)). No empieces dos veces la misma tarea ni edites áreas asignadas a otro agente sin coordinarlo. El write scope se acuerda antes de escribir.
+3. **Planifica antes de codificar.** Para un cambio pequeño, escribe el plan en la issue/PR. Si la tarea es ambigua, tiene dependencias no resueltas o exige una decisión cara de revertir, para y escala al owner/Lead. Si la decisión es arquitectónica, crea un ADR con la plantilla de [`docs/adr/`](docs/adr/).
+4. **Crea una rama** desde `main` y mantén el cambio pequeño, vertical y revisable. Un PR = una tarea coherente.
+5. **Implementa y prueba** con la evidencia exigida: `./scripts/check.sh`, `python3 scripts/check-docs.py` y, si aplica, pruebas de dispositivo/emulador con datos sintéticos. Actualiza tests, docs, ADR y `CHANGELOG.md` si cambia el comportamiento visible.
+6. **Abre un PR** con la plantilla, enlaza la tarea (`Closes #N` o `Refs #N`), declara qué has probado y qué no. No te autoapruebes.
+7. **Revisión independiente.** Otro agente (o el owner) revisa corrección, alcance, arquitectura, clean-room, seguridad, tests y documentación. El autor corrige; el merge lo hace el owner o el Lead autorizado.
+8. **Cierra la tarea con handoff** usando [`docs/agents/handoff-template.md`](docs/agents/handoff-template.md): actualiza `docs/agents/status.md`, deja el estado real, evidencia, riesgos y próximos pasos.
+
+### Tareas y prioridades
+
+- La fuente de verdad para trabajo planificado son las **Issues y Milestones de GitHub**; la cola local de arranque es [`docs/agents/backlog.md`](docs/agents/backlog.md). Si hay conflicto, manda la issue enlazada/milestone y el owner.
+- No empieces trabajo de una fase posterior si la fase actual no ha cumplido sus criterios de salida en [`docs/roadmap.md`](docs/roadmap.md).
+- Si una tarea requiere hardware (TV, emulador Android, proveedor, dispositivo físico), indícalo antes de reclamarla. Los agentes no inventan acceso a dispositivos.
+
+### Roles
+
+Los roles orientativos están en [`docs/agents/roles.md`](docs/agents/roles.md): Lead/Coordinador, Implementador Rust, Implementador Android/Media3, UI/Visual, QA/Dispositivos, Revisor independiente, Documentación/Release. Un agente puede cubrir varios roles en una tarea pequeña, pero **nadie revisa su propio cambio**.
+
+## 3. Comandos que debes conocer
+
+Todo se ejecuta desde la raíz del repositorio.
+
+```bash
+# Calidad Rust (formato, Clippy, tests, doctests, rustdoc) y documentación
+./scripts/check.sh
+
+# Comprobación de documentación (enlaces, ficheros obligatorios, rutas locales)
+python3 scripts/check-docs.py
+
+# Una crate concreta
+cargo test -p tivirust-m3u
+cargo test -p tivirust-core
+
+# Formato
+cargo fmt --all
+```
+
+- La toolchain está fijada en [`rust-toolchain.toml`](rust-toolchain.toml). No cambies la versión sin ADR.
+- Android/Media3/Gradle aún **no** tienen comandos oficiales: llegarán con el host Android tras el spike de UI. No inventes comandos de build ni rutas de SDK; actualiza `docs/development.md` cuando existan.
+- CI ejecuta `./scripts/check.sh` y `scripts/check-docs.py`. Un PR con CI rojo no se integra.
+
+## 4. Definition of Done
+
+Un cambio está terminado solo si:
+
+- [ ] Resuelve exactamente la tarea aprobada; no mezcla refactors ni alcance no relacionado.
+- [ ] Tiene tests nuevos/actualizados que fallan antes y pasan después (o se explica por qué no aplica).
+- [ ] `./scripts/check.sh` y `python3 scripts/check-docs.py` pasan en local; si hubo pruebas de dispositivo, se indica modelo, Android, ABI y resultado.
+- [ ] Respeta capas, reglas de dependencia, `unsafe`, licencias y clean-room.
+- [ ] No contiene secretos, datos reales, credenciales, URLs completas de proveedores ni capturas con datos personales.
+- [ ] Actualiza documentación/ADR/`CHANGELOG.md` cuando corresponde.
+- [ ] Está en una rama, con commits DCO y PR con la plantilla; tiene revisión independiente y CI verde.
+- [ ] Actualiza `docs/agents/status.md` y deja un handoff claro (qué queda, qué no se verificó, riesgos, próximos pasos).
+
+## 5. Para y pregunta
+
+Detente y pide decisión al owner/Lead antes de:
+
+- tocar alcance, licencia, marca, roadmap, presupuesto, `AGENTS.md` o un ADR aceptado;
+- introducir una dependencia nueva relevante o una tecnología no prevista;
+- cambiar la arquitectura de capas, la shell de UI o la frontera Rust↔Kotlin;
+- usar cualquier material de procedencia dudosa o que pueda violar el clean-room;
+- tocar credenciales, datos personales, claves de firma, releases o ajustes de seguridad;
+- hacer un merge a `main`, un release, un force-push o una operación destructiva;
+- encontrarte con una tarea ambigua, contradictoria o bloqueada por falta de dispositivo/servicio;
+- descubrir un fallo de seguridad o una sospecha de procedencia: usa el canal privado de [`SECURITY.md`](SECURITY.md)/[`docs/clean-room.md`](docs/clean-room.md), no un issue público.
+
+Si algo no está claro, **no lo resuelvas inventando**. Escribe la pregunta concreta con opciones y coste, y espera.
+
+## 6. Mapa de documentación
+
+| Documento | Para qué |
+|---|---|
+| [`docs/product-brief.md`](docs/product-brief.md) | Visión, principios, alcance del MVP y qué queda fuera |
+| [`docs/roadmap.md`](docs/roadmap.md) | Fases, criterios de salida y trabajo de Fase 0 |
+| [`docs/architecture.md`](docs/architecture.md) | Capas, crates, flujos y decisiones abiertas |
+| [`docs/visual-spec.md`](docs/visual-spec.md) | Objetivo de alta fidelidad visual, tokens y QA |
+| [`docs/clean-room.md`](docs/clean-room.md) | Procedencia, material prohibido y cómo documentar dudas |
+| [`docs/development.md`](docs/development.md) | Entorno, comandos, estilo, tests y CI |
+| [`docs/agents/workflow.md`](docs/agents/workflow.md) | Ciclo de tarea, evidencia, revisión y handoff |
+| [`docs/agents/roles.md`](docs/agents/roles.md) | Roles y límites de autonomía |
+| [`docs/agents/backlog.md`](docs/agents/backlog.md) | Cola local de tareas de arranque |
+| [`docs/agents/status.md`](docs/agents/status.md) | Estado vivo para agentes |
+| [`docs/adr/`](docs/adr/) | Decisiones de arquitectura aceptadas o propuestas |
+| [`CONTRIBUTING.md`](CONTRIBUTING.md) · [`SECURITY.md`](SECURITY.md) | Contribución y reporte responsable |
+
+## 7. Actualizar este archivo
+
+`AGENTS.md` es un contrato operativo, no un blog. Cualquier cambio debe pasar por PR y revisión del owner. No debilites reglas de clean-room, seguridad o alcance para desbloquear una tarea; si una regla estorba, propón el cambio con evidencia y espera aprobación. Mantén este documento corto; el detalle vive en `docs/`.

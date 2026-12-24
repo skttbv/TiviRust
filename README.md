@@ -14,9 +14,21 @@ TiviRust nace para llevar a la televisión una experiencia de guía, directo y m
 - **Rust-first, no Rust-only.** La lógica de producto, los proveedores, el EPG, la biblioteca, las reglas de DVR y la persistencia viven en Rust. Un host Android fino en Kotlin asume lo que Android resuelve mejor: Media3, ciclo de vida, alarmas, Keystore, PiP y servicios en primer plano. Véase [ADR-0001](docs/adr/0001-rust-first-android-host.md).
 - **Local-first y sin cuentas.** Sin registro, activación, billing, nube propia ni telemetría. Las credenciales y los datos se quedan en el dispositivo. El usuario aporta sus propias fuentes legales; TiviRust no incluye ni distribuye listas ni contenido.
 - **La guía y el mando son el producto.** D-pad, foco, rendimiento en TV y una guía cómoda con miles de canales son requisitos de primera clase, no un pulido posterior.
+- **Alta fidelidad visual con identidad propia.** La composición, densidad, foco, movimiento y QA visual buscan un parecido perceptual casi 1:1 con la experiencia de TiviMate, usando diseño y assets propios. Véanse [docs/visual-spec.md](docs/visual-spec.md) y [ADR-0004](docs/adr/0004-visual-parity-and-open-assets.md).
 - **Clean-room.** Implementación independiente a partir de estándares públicos, documentación y comportamiento observable. Nada de código, assets ni secretos ajenos. Véase [docs/clean-room.md](docs/clean-room.md).
 
 La shell de UI —NSH en Rust o Jetpack Compose for TV en Kotlin— está deliberadamente **pendiente de un spike**; no se fija en código hasta validarla con mando y TV real. Véase [ADR-0002](docs/adr/0002-ui-shell-spike.md).
+
+## Trabajo con agentes de IA
+
+El desarrollo diario está pensado para hacerse con agentes de IA, con el owner en las decisiones irreversibles. **Cualquier agente debe empezar por [`AGENTS.md`](AGENTS.md)**: fija las reglas de clean-room, alcance, arquitectura, licencias, Git/DCO, verificación y autonomía. Después:
+
+- [`docs/agents/status.md`](docs/agents/status.md): estado real y tareas en curso;
+- [`docs/agents/workflow.md`](docs/agents/workflow.md): ciclo de tarea, ramas, evidencia, revisión y handoff;
+- [`docs/agents/roles.md`](docs/agents/roles.md): roles y límites de decisión;
+- [`docs/agents/backlog.md`](docs/agents/backlog.md): cola local de arranque de Fase 0.
+
+`CLAUDE.md`, `GEMINI.md`, `.cursor/rules/` y `.github/copilot-instructions.md` son punteros a `AGENTS.md`. No se delega en ellos una copia de las reglas.
 
 ## Qué hay ya en el repositorio
 
@@ -24,15 +36,16 @@ La shell de UI —NSH en Rust o Jetpack Compose for TV en Kotlin— está delibe
 |---|---|
 | [`crates/tivirust-core`](crates/tivirust-core) | Modelo de dominio mínimo, sin I/O ni dependencias de Android |
 | [`crates/tivirust-m3u`](crates/tivirust-m3u) | Parser de listas M3U/M3U8 extendidas con pruebas y fixtures sintéticos |
-| [Documentación](docs) | Alcance, arquitectura, hoja de ruta, clean-room, desarrollo y ADRs |
-| [CI y plantillas](.github) | Formato, Clippy, tests, rustdoc, plantillas de issues/PR y Dependabot |
+| [Documentación](docs) | Alcance, arquitectura, hoja de ruta, clean-room, spec visual, desarrollo y ADRs |
+| [Operación con agentes](docs/agents) | `AGENTS.md`, workflow, roles, backlog, estado y plantillas |
+| [CI y plantillas](.github) | Formato, Clippy, tests, rustdoc, comprobación de documentación, plantillas de issues/PR y Dependabot |
 | Gobernanza | Licencia GPL-3.0-or-later, DCO, código de conducta y política de seguridad |
 
-**Todavía no existe:** app Android/APK, reproductor Media3, UI de guía, parser XMLTV, cliente Xtream, base de datos, DVR ni sistema de diseño. La app Android se creará cuando el [spike de UI](https://github.com/skttbv/TiviRust/issues) y los PoC de Fase 0 den luz verde; hasta entonces [`apps/android-tv`](apps/android-tv/README.md) queda reservado.
+**Todavía no existe:** app Android/APK, reproductor Media3, UI de guía, parser XMLTV, cliente Xtream, base de datos, DVR ni sistema de diseño implementado. La app Android se creará cuando el [spike de UI](https://github.com/skttbv/TiviRust/issues) y los PoC de Fase 0 den luz verde; hasta entonces [`apps/android-tv`](apps/android-tv/README.md) queda reservado.
 
 ## Empezar en local
 
-Requisitos: Git y [Rust](https://rustup.rs). El repositorio fija la toolchain en [`rust-toolchain.toml`](rust-toolchain.toml) (Rust 1.98.1 con `rustfmt` y `clippy`).
+Requisitos: Git, [Rust](https://rustup.rs) y Python 3 (para `scripts/check-docs.py`). El repositorio fija la toolchain en [`rust-toolchain.toml`](rust-toolchain.toml) (Rust 1.98.1 con `rustfmt` y `clippy`).
 
 ```bash
 git clone https://github.com/skttbv/TiviRust.git
@@ -40,6 +53,7 @@ cd TiviRust
 
 rustup show
 ./scripts/check.sh
+python3 scripts/check-docs.py
 ```
 
 Si prefieres ejecutar los pasos a mano (o si `cargo` no está en tu `PATH`, caso que el script resuelve):
@@ -64,12 +78,15 @@ El host Android necesitará además JDK, Android SDK/NDK y la integración Rust�
 │   └── android-tv/         Reservado para el host Android (tras el spike)
 ├── docs/
 │   ├── adr/                Decisiones de arquitectura
+│   ├── agents/             Manual de operación con agentes
 │   ├── architecture.md     Límites, puertos, datos y reproducción
 │   ├── clean-room.md       Reglas de procedencia e independencia
 │   ├── development.md      Entorno, calidad, pruebas y flujo de trabajo
 │   ├── product-brief.md    Visión, principios y alcance del MVP
-│   └── roadmap.md          Fases, criterios de salida y siguientes pasos
+│   ├── roadmap.md          Fases, criterios de salida y siguientes pasos
+│   └── visual-spec.md      Objetivo visual, tokens, foco, movimiento y QA
 ├── .github/                CI, plantillas, Dependabot y CODEOWNERS
+├── AGENTS.md               Manual operativo de agentes (entrada obligatoria)
 ├── CONTRIBUTING.md         Cómo proponer y enviar cambios
 ├── DCO                     Developer Certificate of Origin 1.1
 ├── SECURITY.md             Cómo reportar una vulnerabilidad
@@ -85,12 +102,13 @@ El host Android necesitará además JDK, Android SDK/NDK y la integración Rust�
 | **2 · v1 recortada** | VOD/series, catch-up, grabar ahora, PiP/multiview, parental, backup y 4–6 idiomas | Planificado |
 | **3 · v1 núcleo** | DVR programado/recurrente, timeshift, recordatorios, Stalker, integraciones principales | Planificado |
 | **4 · Casi 1:1 funcional** | Trakt, OpenSubtitles, SMB, voz, cast, 32 idiomas, Android 7+ y móvil/tablet | Exploratorio |
+| **5 · Casi 1:1 visual** | Alta fidelidad visual con identidad propia, foco D-pad, movimiento, Phosphor/Roboto y QA visual | Exploratorio |
 
 Las fases y sus criterios de *go/no-go* están en [docs/roadmap.md](docs/roadmap.md); el trabajo accionable vive en [Issues](https://github.com/skttbv/TiviRust/issues) y [Milestones](https://github.com/skttbv/TiviRust/milestones).
 
 ## Contribuir
 
-Antes de abrir un issue o un PR, lee [CONTRIBUTING.md](CONTRIBUTING.md), [docs/clean-room.md](docs/clean-room.md) y el [código de conducta](CODE_OF_CONDUCT.md). Los commits deben ir firmados con `git commit -s` (DCO). No publiques listas reales, URLs con credenciales, capturas con datos personales ni material de terceros.
+Antes de abrir un issue o un PR, lee [`AGENTS.md`](AGENTS.md), [CONTRIBUTING.md](CONTRIBUTING.md), [docs/clean-room.md](docs/clean-room.md) y el [código de conducta](CODE_OF_CONDUCT.md). Si trabajas con un agente, este debe seguir [docs/agents/workflow.md](docs/agents/workflow.md). Los commits deben ir firmados con `git commit -s` (DCO). No publiques listas reales, URLs con credenciales, capturas con datos personales ni material de terceros.
 
 ¿Has encontrado un problema de seguridad? No abras un issue público: sigue [SECURITY.md](SECURITY.md).
 

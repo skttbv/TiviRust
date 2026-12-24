@@ -11,5 +11,8 @@ Todos los cambios notables de TiviRust se documentan aquí. El formato sigue [Ke
 - Documentación inicial: brief de producto, arquitectura, hoja de ruta, clean-room, guía de desarrollo y ADRs.
 - CI para formato, Clippy, tests y rustdoc; plantillas de issues y PR; configuración de Dependabot.
 - Backlog inicial y milestones de Fase 0 y MVP en GitHub.
+- Operación con agentes de IA: `AGENTS.md`, workflow, roles, cola de arranque, estado, plantillas de tarea/handoff y punteros para herramientas.
+- Spec visual inicial y ADR-0004: alta fidelidad visual casi 1:1 con identidad propia, Phosphor Icons (MIT), Roboto (OFL-1.1) y Noto Sans (OFL-1.1).
+- Comprobación automática de documentación (`scripts/check-docs.py`), integrada en `./scripts/check.sh` y en CI; plantilla de tarea para agentes.
 
 [Unreleased]: https://github.com/skttbv/TiviRust/commits/main

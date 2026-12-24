@@ -1,0 +1,106 @@
+name: Tarea para agente
+description: Tarea acotada y verificable para un agente de IA (o para el Lead que la asigna).
+title: "[Agente]: "
+labels: ["type/task", "status/needs-triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Antes de rellenar: lee `AGENTS.md` y `docs/agents/workflow.md`. No incluyas credenciales, listas reales, URLs de proveedores, capturas con datos personales ni material de TiviMate/otros clientes.
+
+  - type: input
+    id: id
+    attributes:
+      label: ID de tarea
+      description: ID de la cola local (por ejemplo AG-001) o deja "nueva".
+      placeholder: AG-001
+    validations:
+      required: true
+
+  - type: dropdown
+    id: fase
+    attributes:
+      label: Fase
+      options:
+        - Fase 0 · Fundaciones y PoC
+        - Fase 1 · MVP publicable
+        - Fase 2 · v1 recortada
+        - Fase 3 · v1 núcleo
+        - Fase 4 · Casi 1:1 funcional
+        - Fase 5 · Casi 1:1 visual
+    validations:
+      required: true
+
+  - type: dropdown
+    id: rol
+    attributes:
+      label: Rol propuesto
+      options:
+        - Lead / Coordinador
+        - Implementador Rust
+        - Implementador Android / Media3
+        - UI / Visual
+        - QA / Dispositivos
+        - Revisor independiente
+        - Documentación / Release
+    validations:
+      required: true
+
+  - type: textarea
+    id: contexto
+    attributes:
+      label: Contexto y problema
+      description: Qué hay que resolver, por qué ahora y qué decisión desbloquea. Enlaza estándares/documentación pública, no material de TiviMate.
+    validations:
+      required: true
+
+  - type: textarea
+    id: alcance
+    attributes:
+      label: Alcance y fuera de alcance
+      description: Qué entra y qué no; un resultado observable y acotado.
+    validations:
+      required: true
+
+  - type: textarea
+    id: write_scope
+    attributes:
+      label: Write scope
+      description: Rutas/crates que se pueden tocar. Si hay solapamiento con otra tarea, indícalo.
+    validations:
+      required: true
+
+  - type: input
+    id: dependencias
+    attributes:
+      label: Dependencias y recursos
+      description: Tareas/ADR previas, dispositivo real, emulador, credenciales propias, etc.
+      placeholder: "Ninguna / AG-001 / TV real ADT-3..."
+
+  - type: textarea
+    id: aceptacion
+    attributes:
+      label: Criterios de aceptación y verificación
+      description: Tests, evidencia, comandos, mediciones y criterios de go/no-go.
+    validations:
+      required: true
+
+  - type: textarea
+    id: riesgos
+    attributes:
+      label: Riesgos, clean-room y notas
+      description: ¿Hay alguna duda de procedencia, licencia, dato personal o limitación de dispositivo?
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: comprobaciones
+    attributes:
+      label: Comprobaciones
+      options:
+        - label: He leído AGENTS.md y docs/agents/workflow.md.
+          required: true
+        - label: La tarea no requiere material propietario, credenciales reales ni datos personales.
+          required: true
+        - label: El write scope no se solapa con otra tarea activa (o lo he indicado arriba).
+          required: true

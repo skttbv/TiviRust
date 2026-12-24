@@ -4,9 +4,11 @@ Gracias por querer aportar. TiviRust es un proyecto open source, local-first y c
 
 Al participar aceptas el [Código de Conducta](CODE_OF_CONDUCT.md) y las reglas de [clean-room](docs/clean-room.md).
 
+> **Si eres un agente de IA:** [`AGENTS.md`](AGENTS.md) es tu entrada obligatoria y tiene prioridad sobre este documento. Lee también [`docs/agents/workflow.md`](docs/agents/workflow.md), [`docs/agents/status.md`](docs/agents/status.md) y la tarea asignada. No leas `TivimateMod`, APKs, decompilados, `INFORME_*.md` ni `docs/internal/`.
+
 ## Antes de empezar
 
-1. Lee [docs/product-brief.md](docs/product-brief.md), [docs/roadmap.md](docs/roadmap.md) y [docs/architecture.md](docs/architecture.md) para entender el alcance y los límites.
+1. Lee [`AGENTS.md`](AGENTS.md), [docs/product-brief.md](docs/product-brief.md), [docs/roadmap.md](docs/roadmap.md) y [docs/architecture.md](docs/architecture.md) para entender el alcance y los límites. Si implementas UI, lee también [docs/visual-spec.md](docs/visual-spec.md).
 2. Busca una issue existente o abre una nueva con la plantilla adecuada. Para funcionalidades y spikes, **acuerda el enfoque antes de escribir código**.
 3. Para cambios pequeños (typos, enlaces, un test que falta) puedes abrir directamente un PR.
 
@@ -40,11 +42,12 @@ El repositorio fija Rust 1.98.1 y la CI ejecuta formato, Clippy, tests y rustdoc
 4. Ejecuta `./scripts/check.sh` y corrige todo lo que falle.
 5. Firma los commits con `git commit -s` (DCO). El PR debe explicar qué problema resuelve, cómo se ha probado y cualquier decisión relevante.
 6. Abre el PR con la plantilla y enlaza la issue (`Closes #N`).
-7. Atiende la revisión. Los cambios de código requieren revisión humana; los maintainers pueden pedir pruebas, un ADR o dividir el cambio.
+7. Atiende la revisión. Los cambios de código requieren **revisión independiente** (otro agente o el owner; nunca el propio autor) y la aprobación final del owner o del Lead designado. Los maintainers pueden pedir pruebas, un ADR o dividir el cambio.
 
 ### DCO y licencia
 
 - Todos los commits deben incluir `Signed-off-by: Nombre <correo>`; `git commit -s` lo añade.
+- El `Signed-off-by` debe usar la identidad autorizada por el owner. Un agente no inventa una identidad humana ni firma como modelo; si no hay identidad configurada, deja los cambios sin commit y avisa. Puedes añadir `Assisted-by:` para transparencia.
 - Con esa firma certificas el [Developer Certificate of Origin 1.1](DCO): tienes derecho a aportar el trabajo bajo la licencia del proyecto.
 - No hay CLA. Las contribuciones se licencian bajo **GPL-3.0-or-later**, la misma que el resto del repositorio.
 - Material de terceros: solo con licencia compatible, aviso de atribución y aprobación previa de los maintainers.
@@ -53,9 +56,18 @@ El repositorio fija Rust 1.98.1 y la CI ejecuta formato, Clippy, tests y rustdoc
 
 Usamos Conventional Commits de forma orientativa (`feat(m3u): ...`, `fix(epg): ...`, `docs(adr): ...`, `chore(ci): ...`). Explica el **por qué** en el cuerpo cuando no sea evidente. No importa el idioma mientras el mensaje sea claro; el código y el rustdoc van en inglés.
 
-### Uso de asistentes de IA
+### Proyecto operado por agentes
 
-Se permiten si puedes explicar y defender todo el cambio y su procedencia. Quien firma el DCO sigue siendo responsable de que el contenido sea original y compatible con la licencia. No uses IA para reescribir código, recursos o textos propietarios, ni pegues material confidencial en herramientas externas. Si la IA ha tenido un peso sustancial, indícalo brevemente en el PR.
+TiviRust está diseñado para que el desarrollo diario lo hagan agentes de IA, con el owner en las decisiones irreversibles. Los agentes deben:
+
+- leer [`AGENTS.md`](AGENTS.md), [`docs/agents/workflow.md`](docs/agents/workflow.md) y [`docs/agents/status.md`](docs/agents/status.md) antes de actuar;
+- trabajar con write scopes acordados, ramas cortas y PR pequeños; no autoproveerse ni autoaprobarse;
+- ejecutar y reportar la verificación real; no inventar tests, dispositivos ni resultados;
+- respetar el clean-room: no leer ni copiar material de TiviMate, `TivimateMod`, Patina u otros clientes, ni informes internos;
+- usar la identidad DCO autorizada por el owner; si no está disponible, no commitear y avisar;
+- declarar en el PR qué agente/rol ha trabajado y qué no se ha podido verificar (`Assisted-by:` en el commit o en el PR).
+
+Quien firma el DCO sigue siendo responsable de que el contenido sea original y compatible con la licencia. La revisión independiente puede ser hecha por otro agente o por el owner; el merge final y las decisiones de alcance, licencia, marca o release son del owner (o del Lead con delegación explícita).
 
 ## Qué no se acepta
 
