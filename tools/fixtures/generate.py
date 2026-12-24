@@ -17,7 +17,7 @@ Usage
     python3 tools/fixtures/generate.py all
     python3 tools/fixtures/generate.py generate [AREA ...]
     python3 tools/fixtures/generate.py verify [AREA ...]
-    python3 tools/fixtures/generate.py clean [AREA ...]
+    python3 tools/fixtures/generate.py clean [AREA ...]   # solo salidas reconocidas
     python3 tools/fixtures/generate.py list
 
 AREAS: streams, guide, sources (default: all of them).
@@ -28,6 +28,9 @@ Options:
     -h, --help       Show this help.
 
 Generated outputs are ignored by Git (see tools/fixtures/.gitignore).
+``clean`` only removes area directories whose ``manifest.json`` matches the
+area (and an aggregate manifest with ``area == "all"``); anything else is left
+untouched and reported.
 """
 
 from __future__ import annotations
@@ -205,21 +208,77 @@ def default_areas(selected: list[str]) -> list[str]:
     return [area for area in AREAS if area in set(selected)]
 
 
+def _read_json_object(path: Path) -> dict | None:
+    if not path.is_file() or path.is_symlink():
+        return None
+    try:
+        value = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError):
+        return None
+    return value if isinstance(value, dict) else None
+
+
+def _is_area_output(target: Path, area: str) -> bool:
+    """Only remove directories that carry the matching generated manifest."""
+    if not target.is_dir() or target.is_symlink():
+        return False
+    manifest = _read_json_object(target / "manifest.json")
+    return bool(
+        manifest
+        and manifest.get("area") == area
+        and isinstance(manifest.get("counts"), dict)
+    )
+
+
+def _is_aggregate_output(path: Path) -> bool:
+    manifest = _read_json_object(path)
+    return bool(
+        manifest
+        and manifest.get("area") == "all"
+        and isinstance(manifest.get("areas"), dict)
+    )
+
+
 def clean(out_root: Path, areas: list[str]) -> int:
     resolved = out_root.resolve()
     protected = {Path("/"), REPO_ROOT.resolve(), FIXTURES_DIR.resolve()}
     if resolved in protected or resolved in REPO_ROOT.resolve().parents:
         print(f"error: refusing to clean protected path {resolved}", file=sys.stderr)
         return 2
+    skipped: list[str] = []
     for area in areas:
         target = resolved / area
-        if target.exists():
-            print(f"removing {display_path(target)}")
-            shutil.rmtree(target)
+        if not target.exists():
+            continue
+        if not _is_area_output(target, area):
+            print(
+                f"skipping {display_path(target)}: not a recognized {area} fixture "
+                "output (no matching manifest.json)",
+                file=sys.stderr,
+            )
+            skipped.append(display_path(target))
+            continue
+        print(f"removing {display_path(target)}")
+        shutil.rmtree(target)
     aggregate = resolved / "manifest.json"
     if aggregate.exists():
-        print(f"removing {display_path(aggregate)}")
-        aggregate.unlink()
+        if _is_aggregate_output(aggregate):
+            print(f"removing {display_path(aggregate)}")
+            aggregate.unlink()
+        else:
+            print(
+                f"skipping {display_path(aggregate)}: not a recognized aggregate "
+                "manifest",
+                file=sys.stderr,
+            )
+            skipped.append(display_path(aggregate))
+    if skipped:
+        print(
+            "error: clean only removes directories with a matching generated "
+            "manifest; remove the skipped paths manually if they are yours",
+            file=sys.stderr,
+        )
+        return 1
     return 0
 
 
