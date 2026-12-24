@@ -5,17 +5,18 @@
 
 **Reproductor IPTV para Android TV, local-first, gratuito y open source.**
 
-TiviRust nace para llevar a la televisión una experiencia de guía, directo y mando tan cuidada como la de las mejores apps del sector, pero con código, diseño y marca propios. El proyecto se inspira en la experiencia de usuario de TiviMate; **no está afiliado a Armobsoft ni reutiliza su código, recursos o marca**.
+TiviRust toma la experiencia de TiviMate como referencia e inspiración para una reescritura casi 1:1 en Rust para Android TV: misma guía, directo, mando y acabado, con código, diseño y marca propios. **TiviMate es la referencia principal**; el proyecto no está afiliado a Armobsoft ni reutiliza su código, recursos o marca.
 
-> **Estado: Fase 0 — fundaciones y PoC.** Todavía no hay una app instalable ni un APK. Esta primera base deja el terreno preparado para validar el stack y empezar el MVP sin deuda innecesaria.
+> **Estado: Fase 0 — fundaciones y PoC.** Todavía no hay una app instalable ni un APK propio. Esta primera base deja el terreno preparado para validar el stack y empezar el MVP sin deuda innecesaria.
 
 ## Enfoque
 
 - **Rust-first, no Rust-only.** La lógica de producto, los proveedores, el EPG, la biblioteca, las reglas de DVR y la persistencia viven en Rust. Un host Android fino en Kotlin asume lo que Android resuelve mejor: Media3, ciclo de vida, alarmas, Keystore, PiP y servicios en primer plano. Véase [ADR-0001](docs/adr/0001-rust-first-android-host.md).
 - **Local-first y sin cuentas.** Sin registro, activación, billing, nube propia ni telemetría. Las credenciales y los datos se quedan en el dispositivo. El usuario aporta sus propias fuentes legales; TiviRust no incluye ni distribuye listas ni contenido.
 - **La guía y el mando son el producto.** D-pad, foco, rendimiento en TV y una guía cómoda con miles de canales son requisitos de primera clase, no un pulido posterior.
-- **Alta fidelidad visual con identidad propia.** La composición, densidad, foco, movimiento y QA visual buscan un parecido perceptual casi 1:1 con la experiencia de TiviMate, usando diseño y assets propios. Véanse [docs/visual-spec.md](docs/visual-spec.md) y [ADR-0004](docs/adr/0004-visual-parity-and-open-assets.md).
-- **Clean-room.** Implementación independiente a partir de estándares públicos, documentación y comportamiento observable. Nada de código, assets ni secretos ajenos. Véase [docs/clean-room.md](docs/clean-room.md).
+- **TiviMate como referencia.** La app y su material de trabajo están disponibles para consulta y para contrastar comportamiento y acabado. Sin motivo no se rediseña y no se copia expresión ajena: la implementación, los assets, el copy y la marca son propios. Véanse [docs/tivimate-reference.md](docs/tivimate-reference.md) y [ADR-0005](docs/adr/0005-tivimate-as-primary-reference.md).
+- **Alta fidelidad visual con identidad propia.** La composición, densidad, foco, movimiento y QA visual buscan un parecido perceptual con TiviMate, medido y contrastado con la referencia, usando diseño y assets propios. Véanse [docs/visual-spec.md](docs/visual-spec.md) y [ADR-0004](docs/adr/0004-visual-parity-and-open-assets.md).
+- **Clean-room de expresión.** La app y su material de trabajo son referencia; no se copia código, assets, textos, iconos, fuentes ni marca. Los informes internos (`INFORME_*.md`, `docs/internal/`) siguen fuera. Véase [docs/clean-room.md](docs/clean-room.md).
 
 La shell de UI —NSH en Rust o Jetpack Compose for TV en Kotlin— está deliberadamente **pendiente de un spike**; no se fija en código hasta validarla con mando y TV real. Véase [ADR-0002](docs/adr/0002-ui-shell-spike.md).
 
@@ -27,6 +28,7 @@ El desarrollo diario está pensado para hacerse con agentes de IA, con el owner 
 - [`docs/agents/workflow.md`](docs/agents/workflow.md): ciclo de tarea, ramas, evidencia, revisión y handoff;
 - [`docs/agents/roles.md`](docs/agents/roles.md): roles y límites de decisión;
 - [`docs/agents/backlog.md`](docs/agents/backlog.md): cola local de arranque de Fase 0.
+- [`docs/tivimate-reference.md`](docs/tivimate-reference.md): cómo estudiar TiviMate, qué se puede usar y cómo se registra la paridad.
 
 `CLAUDE.md`, `GEMINI.md`, `.cursor/rules/` y `.github/copilot-instructions.md` son punteros a `AGENTS.md`. No se delega en ellos una copia de las reglas.
 
@@ -80,10 +82,11 @@ El host Android necesitará además JDK, Android SDK/NDK y la integración Rust�
 │   ├── adr/                Decisiones de arquitectura
 │   ├── agents/             Manual de operación con agentes
 │   ├── architecture.md     Límites, puertos, datos y reproducción
-│   ├── clean-room.md       Reglas de procedencia e independencia
+│   ├── clean-room.md       Clean-room de expresión y procedencia
 │   ├── development.md      Entorno, calidad, pruebas y flujo de trabajo
 │   ├── product-brief.md    Visión, principios y alcance del MVP
 │   ├── roadmap.md          Fases, criterios de salida y siguientes pasos
+│   ├── tivimate-reference.md  TiviMate como referencia: fuentes, método y paridad
 │   └── visual-spec.md      Objetivo visual, tokens, foco, movimiento y QA
 ├── .github/                CI, plantillas, Dependabot y CODEOWNERS
 ├── AGENTS.md               Manual operativo de agentes (entrada obligatoria)
@@ -108,14 +111,14 @@ Las fases y sus criterios de *go/no-go* están en [docs/roadmap.md](docs/roadmap
 
 ## Contribuir
 
-Antes de abrir un issue o un PR, lee [`AGENTS.md`](AGENTS.md), [CONTRIBUTING.md](CONTRIBUTING.md), [docs/clean-room.md](docs/clean-room.md) y el [código de conducta](CODE_OF_CONDUCT.md). Si trabajas con un agente, este debe seguir [docs/agents/workflow.md](docs/agents/workflow.md). Los commits deben ir firmados con `git commit -s` (DCO). No publiques listas reales, URLs con credenciales, capturas con datos personales ni material de terceros.
+Antes de abrir un issue o un PR, lee [`AGENTS.md`](AGENTS.md), [CONTRIBUTING.md](CONTRIBUTING.md), [docs/clean-room.md](docs/clean-room.md), [docs/tivimate-reference.md](docs/tivimate-reference.md) y el [código de conducta](CODE_OF_CONDUCT.md). Si trabajas con un agente, este debe seguir [docs/agents/workflow.md](docs/agents/workflow.md). Los commits deben ir firmados con `git commit -s` (DCO). No publiques listas reales, URLs con credenciales, capturas con datos personales ni material de terceros que se incorpore sin licencia.
 
 ¿Has encontrado un problema de seguridad? No abras un issue público: sigue [SECURITY.md](SECURITY.md).
 
 ## Licencia, marca y aviso legal
 
 - El código de este repositorio se distribuye bajo **GNU GPL v3.0 o posterior** (`GPL-3.0-or-later`); consulta [LICENSE](LICENSE). Las contribuciones se aceptan bajo la misma licencia y con DCO.
-- **TiviRust es un nombre de trabajo** y puede cambiar antes de una release pública. El proyecto no está afiliado ni patrocinado por Armobsoft FZE. «TiviMate» se menciona únicamente de forma descriptiva; no se usan su logo, icono, paquete ni recursos.
+- **TiviRust es un nombre de trabajo** y puede cambiar antes de una release pública. El proyecto no está afiliado ni patrocinado por Armobsoft FZE. «TiviMate» se menciona únicamente de forma descriptiva; no se incorporan como assets su logo, icono, paquete ni recursos.
 - TiviRust es un reproductor neutral: no incluye, vende ni facilita listas, contenido ni acceso a servicios de terceros. Cada usuario es responsable de usar fuentes legales y de cumplir sus términos.
 - Fuera de alcance por diseño: cuentas, activación de dispositivos, billing, sincronización en nube, telemetría, publicidad, bypass de licencias o anti-tamper y DRM circumvention.
 

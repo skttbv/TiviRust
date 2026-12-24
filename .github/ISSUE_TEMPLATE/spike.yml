@@ -61,5 +61,5 @@ body:
       options:
         - label: El spike es temporal y no pretende convertirse en código de producto sin revisión.
           required: true
-        - label: No requiere material propietario ni datos reales; si lo requiere, lo consultaré antes en privado.
+        - label: La referencia TiviMate que pueda usar es material de consulta; no se copia expresión y no incluyo datos reales ni credenciales.
           required: true

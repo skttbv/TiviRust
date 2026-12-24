@@ -6,7 +6,7 @@
 
 ## En una frase
 
-**TiviRust es un reproductor IPTV para Android TV, local-first y gratuito, con una guía rápida y cómoda con el mando como centro de la experiencia.**
+**TiviRust es un reproductor IPTV para Android TV, local-first y gratuito, con una guía rápida y cómoda con el mando como centro de la experiencia.** Es una reescritura casi 1:1 de TiviMate en Rust, con expresión propia; TiviMate es la referencia principal.
 
 ## Problema
 
@@ -30,9 +30,9 @@ TiviRust ataca ese problema con un producto **TV-first**, sin backend propio y c
 4. **Rápido de verdad.** Miles de canales y decenas de miles de programas no pueden convertir la guía en una presentación de diapositivas. El rendimiento se mide en dispositivos reales desde el PoC.
 5. **Local-first y privacidad por defecto.** Sin cuenta, activación, billing, nube propia ni telemetría. Las credenciales se protegen en el dispositivo y no se escriben en logs.
 6. **Rust-first, no Rust-only.** El valor de producto se concentra en Rust; Android y el motor de vídeo se apoyan en las APIs y Media3 que ya funcionan en TV.
-7. **Identidad y procedencia propias.** Diseño, textos, iconos y código son originales. La inspiración funcional es legítima; copiar expresión no lo es.
+7. **TiviMate como referencia y expresión propia.** Tomamos su app y su material de trabajo como referencia para reproducir comportamiento y acabado; la implementación, los assets, el copy y la marca son propios. Clean-room de expresión: la referencia se consulta, su expresión no se copia (véase [`tivimate-reference.md`](tivimate-reference.md)).
 8. **Accesible y predecible.** Navegación clara, foco consistente, textos legibles, estados de carga y error comprensibles y soporte de controles estándar de TV.
-9. **Alta fidelidad visual.** El acabado importa: composición, densidad, foco, movimiento y QA visual buscan un parecido perceptual casi 1:1 con la referencia, siempre con diseño e identidad propios. Véase [`visual-spec.md`](visual-spec.md) y [ADR-0004](adr/0004-visual-parity-and-open-assets.md).
+9. **Alta fidelidad visual.** El acabado importa: composición, densidad, foco, movimiento y QA visual buscan un parecido perceptual casi 1:1 con TiviMate, medido y contrastado con la referencia, siempre con diseño e identidad propios. Véanse [`visual-spec.md`](visual-spec.md) y [ADR-0004](adr/0004-visual-parity-and-open-assets.md).
 
 ## Alcance del MVP
 
@@ -58,7 +58,7 @@ El MVP busca demostrar el núcleo diario: **importar, encontrar y ver**. No inte
 - PiP, multiview, control parental y backup/restauración.
 - Stalker Portal, fuentes locales avanzadas e importación de backups de terceros.
 - Trakt, OpenSubtitles, SMB, voz, cast y reproductor externo.
-- Android 7–8, móvil/tablet, 32 idiomas y el resto de pulido de «casi 1:1».
+- Android 7–8, móvil/tablet, 32 idiomas y el resto de pulido de paridad.
 - Alta fidelidad visual (Fase 5): sistema de diseño, layouts, foco, movimiento y QA visual.
 
 ### Nunca por diseño
@@ -68,7 +68,7 @@ El MVP busca demostrar el núcleo diario: **importar, encontrar y ver**. No inte
 - Telemetría, analítica o publicidad no consentida.
 - Contenido, listas o credenciales incluidas en el repositorio.
 - Bypass de licencias, anti-tamper, DRM circumvention o reutilización de marcas y recursos ajenos.
-- Un clon visual píxel a píxel o un port de otro cliente. La alta fidelidad visual se busca con diseño y assets propios, no copiando archivos ajenos.
+- Un port literal de código o un clon visual píxel a píxel. La reescritura con expresión propia sí es el objetivo: alta fidelidad visual con diseño y assets propios, no copiando archivos ajenos.
 
 ## Criterios de éxito del MVP
 
@@ -91,14 +91,16 @@ Los umbrales concretos de rendimiento y reproducción, junto con los criterios d
 | Identidad estable de canales entre refrescos | Pendiente | Diseño de datos, tras el PoC |
 | SDK mínimo/máximo y estrategia de release | Parcial (Android 9–15 en MVP) | Fase 0 / release temprano |
 | Marca definitiva y nombre de paquete | Pendiente | Antes de la primera release pública |
-| Tokens visuales y medidas definitivas | Borrador en `visual-spec.md` | AG-008 / Fase 5 |
+| Tokens visuales y medidas definitivas | Borrador en `visual-spec.md`; contrastar con TiviMate | AG-008 / Fase 5 |
 
 ## Documentos relacionados
 
 - [Arquitectura](architecture.md)
 - [Hoja de ruta](roadmap.md)
 - [Clean-room](clean-room.md)
+- [TiviMate como referencia](tivimate-reference.md)
 - [Especificación visual](visual-spec.md)
 - [ADR-0004: alta fidelidad visual y assets abiertos](adr/0004-visual-parity-and-open-assets.md)
+- [ADR-0005: TiviMate como referencia](adr/0005-tivimate-as-primary-reference.md)
 - [ADR-0001: Rust-first y host Android](adr/0001-rust-first-android-host.md)
 - [ADR-0003: licencia](adr/0003-license.md)

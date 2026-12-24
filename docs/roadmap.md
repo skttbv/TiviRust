@@ -15,6 +15,8 @@ La hoja de ruta ordena el trabajo por **fases con criterios de salida**, no por 
 
 Estas cifras no son un compromiso ni una oferta. Cada fase empieza solo si se cumplen los criterios de salida de la anterior.
 
+**TiviMate es la referencia en todas las fases**: su app y material de trabajo se consultan para obtener información y contrastar comportamiento y acabado. El objetivo es una reescritura casi 1:1 en Rust con expresión propia; el método está en [`tivimate-reference.md`](tivimate-reference.md).
+
 ## Fase 0 · Fundaciones y PoC
 
 **Objetivo:** validar el stack y el alcance antes de invertir en la app completa. Si el núcleo falla —reproducción estable, EPG, D-pad—, se cambia de enfoque antes de abrir la v1.
@@ -26,6 +28,7 @@ Estas cifras no son un compromiso ni una oferta. Cada fase empieza solo si se cu
 - [x] Workspace Rust, `tivirust-core` y primer adaptador `tivirust-m3u` con tests y fixtures sintéticos.
 - [x] CI de formato, Clippy, tests y rustdoc; plantillas de issues/PR y Dependabot.
 - [x] Operación con agentes: `AGENTS.md`, workflow, roles, backlog, estado y comprobación de documentación.
+- [x] TiviMate como referencia: APK mod y decompilados consultables, clean-room de expresión y guía operativa ([ADR-0005](adr/0005-tivimate-as-primary-reference.md)).
 - [ ] Completar el backlog de Fase 0 en Issues y cerrar las decisiones abiertas.
 
 ### PoC que hay que completar
@@ -36,7 +39,7 @@ Estas cifras no son un compromiso ni una oferta. Cada fase empieza solo si se cu
 4. **Grabación y PiP, si siguen siendo Must.** Validar grabar ahora y una grabación programada que sobreviva a Doze y reinicio; medir el porcentaje de grabaciones que arrancan y terminan. Probar PiP con Home en una TV real; si no es viable, aceptar multiview como alternativa o declararlo no-go.
 5. **Empaquetado.** Conseguir una build reproducible y un APK por ABI, con la integración Rust↔Kotlin y el host Android mínimos.
 6. **Cumplimiento y alcance.** Revisar licencias y generar SBOM; fijar Must/Should/Won't del MVP y el presupuesto cerrado de la siguiente fase.
-7. **Spec visual.** Completar [`visual-spec.md`](visual-spec.md) con tokens, layouts, foco, movimiento e inventario de pantallas; validar con el owner y con una TV real. La alta fidelidad visual es objetivo de Fase 5, pero el sistema de diseño empieza aquí.
+7. **Spec visual.** Completar [`visual-spec.md`](visual-spec.md) con tokens, layouts, foco, movimiento e inventario de pantallas, contrastados con TiviMate (app y material de trabajo); validar con el owner y con una TV real. La alta fidelidad visual es objetivo de Fase 5, pero el sistema de diseño empieza aquí.
 
 ### Criterios de salida (*go/no-go*)
 
@@ -133,11 +136,12 @@ VOD/series, catch-up, grabación, timeshift, PiP/multiview, parental, backup, St
 
 ## Fase 5 · Casi 1:1 visual (sin cuenta, billing ni nube)
 
-**Resultado:** una experiencia visual de alta fidelidad, casi 1:1 con la referencia, pero con diseño, iconografía, textos y marca propios. La especificación viva es [`visual-spec.md`](visual-spec.md); el marco legal es [ADR-0004](adr/0004-visual-parity-and-open-assets.md).
+**Resultado:** una experiencia visual de alta fidelidad, casi 1:1 con TiviMate, pero con diseño, iconografía, textos y marca propios. La especificación viva es [`visual-spec.md`](visual-spec.md); el método está en [`tivimate-reference.md`](tivimate-reference.md) y el marco legal en [ADR-0004](adr/0004-visual-parity-and-open-assets.md) y [ADR-0005](adr/0005-tivimate-as-primary-reference.md).
 
 ### Alcance
 
 - Sistema de diseño completo: color, tipografía, densidad, espaciado, radios, iconografía y movimiento.
+- Estudio y medición de TiviMate (app y material de trabajo) como referencia de paridad; matriz de desviaciones intencionadas.
 - Paridad visual de las pantallas principales: guía, lista/overlay de canales, reproductor, panel de información, detalle de programa, búsqueda, fuentes, ajustes, diálogos y estados.
 - Foco D-pad, memoria de foco, recorridos y transiciones; movimiento reducido y respuesta inmediata.
 - Phosphor Icons (MIT), Roboto (OFL-1.1) y fallbacks Noto Sans (OFL-1.1) u otras librerías abiertas aprobadas; assets de marca propios (logo, icono, banner, splash).
@@ -146,7 +150,7 @@ VOD/series, catch-up, grabación, timeshift, PiP/multiview, parental, backup, St
 
 ### Criterios de salida
 
-- La comparación lado a lado con la referencia, a distancia de sofá, se considera de alta fidelidad por el owner y el revisor visual.
+- La comparación lado a lado con TiviMate, a distancia de sofá, se considera de alta fidelidad por el owner y el revisor visual.
 - Todas las pantallas del alcance cumplen `visual-spec.md` y la checklist de QA; no quedan defectos visuales P0/P1.
 - No se ha incorporado ningún asset, layout, texto, icono, fuente o animación ajena; licencias y avisos están al día.
 - La revisión legal de similitud/trade dress está hecha y documentada.
@@ -162,7 +166,7 @@ Cuenta TiviRust, activación de dispositivos, billing, Google Drive, sincronizac
 - **Calidad:** tests y fixtures sintéticos, análisis estático, fuzzing de parsers, pruebas en dispositivo.
 - **Seguridad:** revisión de dependencias, avisos, SBOM y respuesta coordinada a vulnerabilidades.
 - **Documentación:** ADRs para decisiones relevantes, guía de desarrollo al día y CHANGELOG para cambios notables.
-- **Comunidad:** plantillas, etiquetado de issues, revisión respetuosa y clean-room en cada contribución.
+- **Comunidad:** plantillas, etiquetado de issues, revisión respetuosa, clean-room de expresión y paridad con TiviMate en cada contribución.
 - **Mantenimiento:** releases periódicas, dependencias al día y un segundo maintainer para reducir el bus factor.
 
 ## Cómo se pasa de fase

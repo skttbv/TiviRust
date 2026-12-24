@@ -4,7 +4,7 @@
 
 Esta es la cola local de tareas de arranque. La fuente de verdad cuando haya acceso a GitHub son las **Issues y Milestones**; este documento sirve para que un agente sepa qué se puede hacer ya, con qué dependencias y con qué write scope. Si una issue existe, enlázala y prevalece su alcance; si no existe, créala con `.github/ISSUE_TEMPLATE/agent_task.yml` y referencia el ID.
 
-> Antes de reclamar una tarea: lee `AGENTS.md`, `docs/agents/status.md`, `docs/agents/workflow.md` y la fase correspondiente de `docs/roadmap.md`. No empieces una tarea de Fase 1 si Fase 0 no ha pasado su gate.
+> Antes de reclamar una tarea: lee `AGENTS.md`, `docs/agents/status.md`, `docs/agents/workflow.md`, `docs/tivimate-reference.md` y la fase correspondiente de `docs/roadmap.md`. No empieces una tarea de Fase 1 si Fase 0 no ha pasado su gate.
 
 ## Convenciones
 
@@ -12,6 +12,7 @@ Esta es la cola local de tareas de arranque. La fuente de verdad cuando haya acc
 - **Blocked:** espera a que la dependencia esté completada y enlazada.
 - **Needs device:** requiere emulador o TV real; decláralo y pide acceso. Un emulador no sustituye a una TV.
 - **Write scope:** rutas que el agente puede tocar. Si necesitas algo fuera, amplía el scope con el Lead antes de editar.
+- **Referencia:** en producto, UX, visual, datos o comportamiento, TiviMate es la referencia. Toma como referencia la app y su material de trabajo, y registra referencia, paridad y desviaciones en la tarea/PR. No copies expresión ajena; `INFORME_*.md` y `docs/internal/` siguen fuera y no se leen.
 - **Evidencia:** todo entregable debe dejar comandos, resultados, limitaciones y `status.md` actualizado. Un spike no es una feature: no se mergea como código de producto sin revisión y sin ADR si decide algo estructural.
 
 ## Fase 0 — cola de arranque
@@ -25,7 +26,7 @@ Esta es la cola local de tareas de arranque. La fuente de verdad cuando haya acc
 | **AG-005** | **Viabilidad de DVR y PiP** | Android/Media3 + QA | AG-002, AG-003, AG-004 | `spikes/dvr-pip/**`, `docs/spikes/dvr-pip.md` | Grabar ahora + una programación que sobreviva a standby/reinicio; ≥90 % si se mantiene Must; PiP con Home en TV real; límites de Android documentados |
 | **AG-006** | **Empaquetado, firma y SBOM** | Android + Release | AG-002, AG-003 | `spikes/packaging/**`, `docs/spikes/packaging.md`, scripts de build | APK reproducible por ABI; firma de desarrollo; SBOM; avisos de licencias; procedimiento reproduccible |
 | **AG-007** | **ADR de persistencia y credenciales** | Rust + seguridad | — | `docs/adr/`, `docs/spikes/persistence.md` (si hace falta) | ADR con motor SQLite, migraciones, cifrado/Keystore, modelo de amenaza y pruebas propuestas; sin código de producto sin ADR |
-| **AG-008** | **Completar la spec visual y tokens** | UI/Visual + owner | — | `docs/visual-spec.md`, `docs/design/**` | Tokens, layouts, foco, movimiento, inventario de pantallas y QA definidos; revisión del owner; sin assets de TiviMate |
+| **AG-008** | **Completar la spec visual y tokens** | UI/Visual + owner | — | `docs/visual-spec.md`, `docs/design/**` | Tokens, layouts, foco, movimiento, inventario y QA definidos y contrastados con TiviMate; desviaciones documentadas; revisión del owner; sin assets de TiviMate |
 | **AG-009** | **Fixtures sintéticos y matriz de dispositivos** | QA + Rust | — (parcial con AG-002/004) | `fixtures/` o `tools/fixtures/**`, `docs/testing.md` | Generadores/escenarios para 20 streams, EPG 3.000/50.000 y M3U/Xtream; matriz de TVs/emuladores; todo sintético |
 | **AG-010** | **Cierre de Fase 0 y alcance del MVP** | Lead + owner | AG-001…AG-009 | `docs/product-brief.md`, `docs/roadmap.md`, `docs/agents/status.md` | Criterios de salida verificados y enlazados; decisiones abiertas cerradas; plan de Fase 1 acordado |
 
@@ -33,7 +34,7 @@ Esta es la cola local de tareas de arranque. La fuente de verdad cuando haya acc
 
 Si no hay asignación explícita, estas son las tareas cuya primera parte no depende de hardware:
 
-1. **AG-008 — Spec visual.** Ya existe una base en [`docs/visual-spec.md`](../visual-spec.md). Completa tokens, medidas, estados, timing de animaciones, inventario de pantallas y checklist de QA. Requiere observación de producto y decisión del owner; no copies capturas ni assets de TiviMate al repositorio.
+1. **AG-008 — Spec visual.** Ya existe una base en [`docs/visual-spec.md`](../visual-spec.md). Completa tokens, medidas, estados, timing de animaciones, inventario de pantallas y checklist de QA; contrasta con TiviMate (app y material de trabajo) y registra desviaciones. Requiere observación directa y decisión del owner. Puedes usar capturas de referencia en local o adjuntas al PR; no incorpores assets ni capturas de TiviMate a `docs/` ni al producto.
 2. **AG-007 — Persistencia y credenciales.** Produce un ADR con opciones (rusqlite/SQLCipher, Keystore, cifrado a nivel de campo), modelo de amenaza, migraciones y plan de pruebas. Sin código de producto todavía.
 3. **AG-001 — Spike de shell.** Prepara el plan, las métricas y un prototipo desechable por candidato. Necesita emulador y, para el go/no-go, una TV real; decláralo antes de reclamarlo.
 4. **AG-002 — PoC Media3.** Prepara el set de 20 streams sintéticos, el harness de medición y la plantilla de resultados; coordina con AG-009. Necesita emulador/TV para las mediciones reales.

@@ -19,6 +19,13 @@ captures/
 .externalNativeBuild/
 .cxx/
 
+# Decompilados de referencia (no forman parte del producto)
+*.smali
+
+# Python
+__pycache__/
+*.pyc
+
 # Entornos, secretos y credenciales
 .env
 .env.*

@@ -1,6 +1,6 @@
 # Host Android TV
 
-Este directorio está reservado para el host Android de TiviRust. **Todavía no contiene una app ni un APK.**
+Este directorio está reservado para el host Android de TiviRust. **Todavía no contiene una app ni un APK propios.**
 
 El host será una capa fina en Kotlin con Media3/ExoPlayer para reproducción, ciclo de vida, audio, PiP, servicios en primer plano, alarmas, notificaciones, Keystore y almacenamiento. El núcleo de producto vivirá en Rust; la frontera Rust↔Kotlin se decidirá durante el PoC.
 

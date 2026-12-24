@@ -14,7 +14,10 @@ Implementador Rust / Android-Media3 / UI-Visual / QA / Docs
 
 ## Contexto
 Qué problema resuelve, por qué importa ahora y qué decisión desbloquea.
-Enlaces a docs, ADR y estándares públicos (no enlaces a material de TiviMate ni a informes internos).
+Enlaces a docs, ADR, estándares públicos y, si aplica, la pantalla/flujo de referencia TiviMate. No enlaces informes internos.
+
+## Referencia TiviMate y paridad
+Aplica a tareas de producto, UX, visual, datos o comportamiento. Pantalla, flujo o regla de referencia; fuente (app, APK mod, decompilado, captura); paridad esperada y desviaciones intencionadas. Si no aplica, dilo.
 
 ## Alcance
 - ...
@@ -41,7 +44,8 @@ Rutas/crates que se van a tocar. Si se amplía, actualizar antes de editar.
 - [ ] Evidencia/mediciones adjuntas
 
 ## Clean-room, datos y seguridad
-- Material de origen permitido: estándares/docs públicas/repo/librerías con licencia.
+- Material de origen permitido: estándares, docs públicas, repo, librerías con licencia y la referencia TiviMate (app, APK mod, decompilados, capturas).
+- Referencia TiviMate consultada y paridad esperada: ...
 - ¿Hay algún riesgo de procedencia, datos personales o secretos? No / explicar.
 - ¿Se usan fixtures sintéticos? Sí / explicar.
 
@@ -57,5 +61,5 @@ Qué debe quedar en la rama/PR, en docs/ADR y en docs/agents/status.md.
 - Un resultado observable y comprobable; no «investigar» sin pregunta ni timebox.
 - Sin solapamiento de write scope con otra tarea activa.
 - Sin decisiones de alcance/licencia/arquitectura escondidas: si las hay, ADR o aprobación del owner.
-- Sin material propietario, capturas de otro cliente, listas reales ni credenciales.
+- Sin copiar expresión propietaria (código, assets, textos, iconos, fuentes ni marca), sin listas reales ni credenciales. Consultar la referencia TiviMate no es copiarla.
 - Si requiere hardware, se dice **antes** de reclamarla.
