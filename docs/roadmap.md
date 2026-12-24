@@ -11,6 +11,7 @@ La hoja de ruta ordena el trabajo por **fases con criterios de salida**, no por 
 | **2 · v1 recortada** | Producto público con personalidad propia | 5–8 meses más | Planificado |
 | **3 · v1 núcleo** | DVR fiable, timeshift e integraciones principales | 4–6 meses más | Planificado |
 | **4 · Casi 1:1 funcional** | Cobertura amplia sin cuenta, billing ni nube | 3–7 meses más | Exploratorio |
+| **5 · Casi 1:1 visual** | Alta fidelidad visual con identidad propia, foco, movimiento y QA | 3–6 meses más | Exploratorio |
 
 Estas cifras no son un compromiso ni una oferta. Cada fase empieza solo si se cumplen los criterios de salida de la anterior.
 
@@ -24,6 +25,7 @@ Estas cifras no son un compromiso ni una oferta. Cada fase empieza solo si se cu
 - [x] Arquitectura inicial, brief de producto, clean-room y guía de desarrollo.
 - [x] Workspace Rust, `tivirust-core` y primer adaptador `tivirust-m3u` con tests y fixtures sintéticos.
 - [x] CI de formato, Clippy, tests y rustdoc; plantillas de issues/PR y Dependabot.
+- [x] Operación con agentes: `AGENTS.md`, workflow, roles, backlog, estado y comprobación de documentación.
 - [ ] Completar el backlog de Fase 0 en Issues y cerrar las decisiones abiertas.
 
 ### PoC que hay que completar
@@ -34,6 +36,7 @@ Estas cifras no son un compromiso ni una oferta. Cada fase empieza solo si se cu
 4. **Grabación y PiP, si siguen siendo Must.** Validar grabar ahora y una grabación programada que sobreviva a Doze y reinicio; medir el porcentaje de grabaciones que arrancan y terminan. Probar PiP con Home en una TV real; si no es viable, aceptar multiview como alternativa o declararlo no-go.
 5. **Empaquetado.** Conseguir una build reproducible y un APK por ABI, con la integración Rust↔Kotlin y el host Android mínimos.
 6. **Cumplimiento y alcance.** Revisar licencias y generar SBOM; fijar Must/Should/Won't del MVP y el presupuesto cerrado de la siguiente fase.
+7. **Spec visual.** Completar [`visual-spec.md`](visual-spec.md) con tokens, layouts, foco, movimiento e inventario de pantallas; validar con el owner y con una TV real. La alta fidelidad visual es objetivo de Fase 5, pero el sistema de diseño empieza aquí.
 
 ### Criterios de salida (*go/no-go*)
 
@@ -44,6 +47,7 @@ Estas cifras no son un compromiso ni una oferta. Cada fase empieza solo si se cu
 - [ ] PiP con Home es viable en TV real o se acepta explícitamente multiview/no-go.
 - [ ] Licencias y procedencia revisadas; SBOM inicial disponible.
 - [ ] ADR de UI aceptada, alcance Must/Should/Won't cerrado y siguiente fase planificada.
+- [ ] Spec visual inicial revisada por el owner y compatible con el shell de UI elegido (ADR-0004).
 
 **Si falla el núcleo (reproducción estable, EPG o D-pad), no se empieza el MVP:** se cambia de enfoque o de stack.
 
@@ -120,6 +124,34 @@ VOD/series, catch-up, grabación, timeshift, PiP/multiview, parental, backup, St
 - 32 idiomas, incluyendo RTL; Android 7+ si el coste y el stack lo permiten.
 - Móvil/tablet pulido, tienda y soporte, si el proyecto decide asumirlos.
 - QA extensa de dispositivo, rendimiento y accesibilidad.
+
+### Criterios de salida
+
+- Las funciones acordadas tienen pruebas, documentación de usuario y QA en dispositivo.
+- El alcance se ha cerrado con el owner y no quedan P0/P1 sin mitigar.
+- La build es reproducible, con licencias, avisos y SBOM actualizados.
+
+## Fase 5 · Casi 1:1 visual (sin cuenta, billing ni nube)
+
+**Resultado:** una experiencia visual de alta fidelidad, casi 1:1 con la referencia, pero con diseño, iconografía, textos y marca propios. La especificación viva es [`visual-spec.md`](visual-spec.md); el marco legal es [ADR-0004](adr/0004-visual-parity-and-open-assets.md).
+
+### Alcance
+
+- Sistema de diseño completo: color, tipografía, densidad, espaciado, radios, iconografía y movimiento.
+- Paridad visual de las pantallas principales: guía, lista/overlay de canales, reproductor, panel de información, detalle de programa, búsqueda, fuentes, ajustes, diálogos y estados.
+- Foco D-pad, memoria de foco, recorridos y transiciones; movimiento reducido y respuesta inmediata.
+- Phosphor Icons (MIT), Roboto (OFL-1.1) y fallbacks Noto Sans (OFL-1.1) u otras librerías abiertas aprobadas; assets de marca propios (logo, icono, banner, splash).
+- QA visual en 1080p/4K, overscan, RTL, 32 idiomas, textos largos y TV de gama media; rendimiento de foco y scroll.
+- Revisión legal específica de comparación visual/trade dress antes de publicar.
+
+### Criterios de salida
+
+- La comparación lado a lado con la referencia, a distancia de sofá, se considera de alta fidelidad por el owner y el revisor visual.
+- Todas las pantallas del alcance cumplen `visual-spec.md` y la checklist de QA; no quedan defectos visuales P0/P1.
+- No se ha incorporado ningún asset, layout, texto, icono, fuente o animación ajena; licencias y avisos están al día.
+- La revisión legal de similitud/trade dress está hecha y documentada.
+- La app mantiene los umbrales de rendimiento y accesibilidad de Fase 0 en TV real.
+- Build reproducible, SBOM, documentación de usuario y notas de release actualizadas.
 
 ### Fuera de alcance en todas las fases
 

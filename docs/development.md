@@ -1,6 +1,6 @@
 # Guía de desarrollo
 
-Esta guía explica cómo preparar el entorno, ejecutar la calidad y contribuir sin romper los límites de la arquitectura. Antes de tu primer PR, lee también [CONTRIBUTING.md](../CONTRIBUTING.md) y [clean-room.md](clean-room.md).
+Esta guía explica cómo preparar el entorno, ejecutar la calidad y contribuir sin romper los límites de la arquitectura. Antes de tu primer PR, lee también [CONTRIBUTING.md](../CONTRIBUTING.md) y [clean-room.md](clean-room.md). **Si eres un agente de IA, empieza por [`AGENTS.md`](../AGENTS.md) y [`docs/agents/workflow.md`](agents/workflow.md); este documento es la referencia técnica de entorno y calidad.**
 
 ## Requisitos
 
@@ -8,6 +8,7 @@ Esta guía explica cómo preparar el entorno, ejecutar la calidad y contribuir s
 
 - Git.
 - [rustup](https://rustup.rs) con la toolchain fijada en [`rust-toolchain.toml`](../rust-toolchain.toml): **Rust 1.98.1**, `rustfmt` y `clippy`.
+- Python 3 (solo para `scripts/check-docs.py`; no se instalan paquetes).
 - Opcional: `cargo doc --open` para navegar la API.
 
 No hace falta Android SDK ni emulador para trabajar en `tivirust-core` o `tivirust-m3u`.
@@ -24,9 +25,10 @@ cd TiviRust
 
 rustup show
 ./scripts/check.sh
+python3 scripts/check-docs.py
 ```
 
-`rustup show` instala y activa la toolchain declarada por el repositorio. `./scripts/check.sh` ejecuta formato, Clippy, tests y rustdoc con warnings como errores.
+`rustup show` instala y activa la toolchain declarada por el repositorio. `./scripts/check.sh` ejecuta formato, Clippy, tests, doctests, rustdoc y la comprobación de documentación. `python3 scripts/check-docs.py` se puede ejecutar por separado: valida ficheros obligatorios, enlaces relativos, índice de ADR y ausencia de rutas locales absolutas.
 
 Si `cargo` no está en tu `PATH` pero `rustup` sí, el script localiza la toolchain y añade sus binarios al `PATH` automáticamente. Para ejecutar los comandos a mano en ese caso, haz lo mismo o añade el directorio de la toolchain a tu `PATH`:
 
@@ -55,25 +57,30 @@ apps/
   android-tv/        Reservado para host + UI (tras ADR-0002)
 docs/
   adr/               Decisiones de arquitectura
+  agents/            Manual de operación con agentes
   architecture.md    Límites, flujos y decisiones abiertas
   product-brief.md   Visión, principios y alcance del MVP
   roadmap.md         Fases y criterios de salida
   clean-room.md      Reglas de procedencia
+  visual-spec.md     Objetivo visual, tokens, foco, movimiento y QA
   development.md     Esta guía
 .github/             CI, plantillas, Dependabot, CODEOWNERS
+AGENTS.md            Manual operativo de agentes (entrada obligatoria)
 scripts/check.sh     La misma calidad que CI en local
+scripts/check-docs.py Comprobación de documentación
 ```
 
 ## Flujo de trabajo
 
+0. **Lee y reclama.** Si eres un agente, lee [`AGENTS.md`](../AGENTS.md), [`docs/agents/status.md`](agents/status.md), [`docs/agents/workflow.md`](agents/workflow.md) y la tarea/issue. Acuerda el write scope antes de editar.
 1. **Elige o abre una issue.** Las funcionalidades y spikes deben estar acordados antes de escribir código; los arreglos pequeños y las mejoras de documentación pueden ir directos a PR. Usa las plantillas.
 2. **Crea una rama corta desde `main`:** `feat/<tema>`, `fix/<tema>`, `docs/<tema>` o `spike/<tema>`.
 3. **Haz un cambio pequeño y coherente.** Evita mezclar refactors masivos con funcionalidad.
 4. **Añade o actualiza pruebas y documentación.** Toda conducta nueva debe quedar cubierta; las decisiones relevantes necesitan un ADR.
-5. **Pasa la calidad:** `./scripts/check.sh`.
-6. **Firma tus commits:** `git commit -s` añade `Signed-off-by` según el [DCO](../DCO). Sin firma, el PR no se puede integrar.
-7. **Abre el PR** con la plantilla, enlaza la issue y explica qué has probado.
-8. **Revisión y merge.** Se busca al menos una revisión humana; se prefiere squash o rebase con historia lineal. No se hace merge de PRs con CI rojo.
+5. **Pasa la calidad:** `./scripts/check.sh` y `python3 scripts/check-docs.py`.
+6. **Firma tus commits:** `git commit -s` añade `Signed-off-by` según el [DCO](../DCO). Usa la identidad autorizada por el owner; si eres un agente y no está configurada, no inventes una firma: deja los cambios y avisa. Sin firma, el PR no se puede integrar.
+7. **Abre el PR** con la plantilla, enlaza la issue y explica qué has probado y qué no has podido verificar.
+8. **Revisión y merge.** Se busca una **revisión independiente** (otro agente o el owner; nunca el propio autor). Se prefiere squash o rebase con historia lineal. El merge lo hace el owner o el agente Lead autorizado; no se hace merge de PRs con CI rojo.
 
 ### Commits
 
@@ -143,10 +150,11 @@ cargo test -p tivirust-m3u --test m3u
 El workflow [`.github/workflows/ci.yml`](../.github/workflows/ci.yml) se ejecuta en cada push a `main` y en cada PR:
 
 1. instalación de la toolchain declarada en el repositorio;
-2. `cargo fmt --all -- --check`;
-3. `cargo clippy --workspace --all-targets --all-features --locked -- -D warnings`;
-4. tests (incluidos doctests);
-5. `cargo doc` con `RUSTDOCFLAGS="-D warnings"`.
+2. `python3 scripts/check-docs.py` (documentación, enlaces y ficheros obligatorios);
+3. `cargo fmt --all -- --check`;
+4. `cargo clippy --workspace --all-targets --all-features --locked -- -D warnings`;
+5. tests (incluidos doctests);
+6. `cargo doc` con `RUSTDOCFLAGS="-D warnings"`.
 
 Dependabot abre PRs semanales para Cargo y GitHub Actions. Se revisan como cualquier otro cambio.
 

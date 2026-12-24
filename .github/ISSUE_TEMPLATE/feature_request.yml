@@ -41,6 +41,7 @@ body:
         - Fase 2 · v1 recortada
         - Fase 3 · v1 núcleo
         - Fase 4 · Casi 1:1 funcional
+        - Fase 5 · Casi 1:1 visual
         - No lo sé / a valorar
     validations:
       required: true

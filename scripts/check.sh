@@ -3,6 +3,14 @@ set -euo pipefail
 
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
 
+printf '==> Documentación\n'
+if command -v python3 >/dev/null 2>&1; then
+    python3 scripts/check-docs.py
+else
+    printf 'Error: no se encuentra python3. Hace falta para scripts/check-docs.py\n' >&2
+    exit 1
+fi
+
 if command -v cargo >/dev/null 2>&1; then
     cargo_cmd=(cargo)
 elif command -v rustup >/dev/null 2>&1; then
@@ -31,4 +39,4 @@ printf '==> Doctests\n'
 printf '==> Rustdoc\n'
 RUSTDOCFLAGS="-D warnings" "${cargo_cmd[@]}" doc --workspace --no-deps --locked
 
-printf 'OK: formato, Clippy, tests y rustdoc.\n'
+printf 'OK: documentación, formato, Clippy, tests y rustdoc.\n'

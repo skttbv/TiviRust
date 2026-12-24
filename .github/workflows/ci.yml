@@ -24,6 +24,9 @@ jobs:
         with:
           persist-credentials: false
 
+      - name: Documentación
+        run: python3 scripts/check-docs.py
+
       - name: Preparar toolchain del repositorio
         run: |
           rustup show

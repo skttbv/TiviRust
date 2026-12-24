@@ -11,6 +11,7 @@ Este documento aplica a código, tests, fixtures, documentación, diseños, issu
 - **Estándares y documentación pública:** M3U/M3U8, XMLTV, HLS, MPEG-TS, DASH, documentación pública de APIs de proveedores, documentación de Android, Media3, Rust y librerías conformes.
 - **Idea funcional y comportamiento observable:** que una guía muestre días, que el mando navegue por filas, que exista favoritos o búsqueda. Las ideas y los flujos no son expresión.
 - **Diseño y redacción propios:** iconos, textos, traducciones, tipografía, paleta, layouts, nombres internos, pruebas y documentación creados por el equipo.
+- **Alta fidelidad visual con expresión propia:** composición, densidad, foco, movimiento y QA visual pueden inspirarse en la experiencia de producto; los archivos, assets, textos, iconos, fuentes y layouts concretos deben ser propios (véase [ADR-0004](adr/0004-visual-parity-and-open-assets.md) y [visual-spec.md](visual-spec.md)).
 - **Datos sintéticos:** listas, canales, programas, cuentas y URLs inventadas, preferentemente con dominios `.invalid` o `.test`.
 - **Pruebas de caja negra** sobre el producto observable y acuerdos de interoperabilidad revisados, sin examinar código ni recursos propietarios.
 

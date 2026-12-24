@@ -13,6 +13,7 @@ Hoy solo existen las crates [`tivirust-core`](../crates/tivirust-core) y [`tivir
 - Android exige APIs de sistema y un motor de vídeo probado: no se reimplementan en Rust.
 - Local-first: sin backend propio, sin cuentas y sin telemetría. Los datos sensibles se quedan en el dispositivo.
 - La shell de UI se decide con un spike ([ADR-0002](adr/0002-ui-shell-spike.md)); el núcleo no debe depender de esa elección.
+- El objetivo visual y los assets propios están en [`visual-spec.md`](visual-spec.md) y [ADR-0004](adr/0004-visual-parity-and-open-assets.md); no condicionan el núcleo.
 - Licencia GPL-3.0-or-later y procedencia limpia en todas las dependencias ([clean-room](clean-room.md)).
 
 ## Vista general
@@ -132,6 +133,8 @@ Estas reglas se convertirán en ADR y tests cuando se elija la persistencia y el
 
 - [ADR-0001: Rust-first y host Android](adr/0001-rust-first-android-host.md)
 - [ADR-0002: spike de shell de UI](adr/0002-ui-shell-spike.md)
+- [ADR-0004: alta fidelidad visual y assets abiertos](adr/0004-visual-parity-and-open-assets.md)
 - [Hoja de ruta](roadmap.md)
 - [Guía de desarrollo](development.md)
 - [Clean-room](clean-room.md)
+- [Especificación visual](visual-spec.md)
