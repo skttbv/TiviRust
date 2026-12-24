@@ -20,6 +20,11 @@ Pega esto en la issue/PR al terminar, pausar o bloquear una tarea. Después actu
 - Pruebas en dispositivo: modelo, Android, ABI, duración, resultado
 - Mediciones / capturas sintéticas / logs saneados: ruta o enlace
 
+### Referencia TiviMate y paridad
+- Referencia consultada (pantalla/flujo y fuente): ...
+- Paridad reproducida y desviaciones intencionadas: ...
+- Evidencia de comparación / QA visual: ...
+
 ### No verificado / limitaciones
 - ...
 
@@ -38,5 +43,7 @@ Pega esto en la issue/PR al terminar, pausar o bloquear una tarea. Después actu
 ## Reglas
 
 - No pegues secretos, URLs con credenciales, tokens ni datos personales.
+- No pegues smali/Java, ficheros de recursos ni cadenas de TiviMate; describe la referencia y adjunta capturas de comparación si aportan.
+- Si la tarea no toca producto, UX, visual, datos ni comportamiento, indica «no aplica» en referencia y paridad.
 - No digas «listo» si no lo está: `partial` y `blocked` son estados válidos.
 - Si hay un fallo de seguridad o procedencia, no lo detailles en público: usa el canal privado de `SECURITY.md`/`clean-room.md`.

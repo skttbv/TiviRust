@@ -8,23 +8,25 @@ Este documento desarrolla cómo trabaja un agente en TiviRust. Las reglas que no
 
 1. **Una tarea = un cambio pequeño = un PR revisable.** Si no cabe en una sesión razonable o mezcla áreas, divídela.
 2. **Evidencia por encima de afirmaciones.** Un test que no se ejecutó no existe. Un dispositivo que no se probó no está verificado.
-3. **Contexto limpio.** Un agente no lee código, recursos ni análisis de TiviMate, de `TivimateMod`, de Patina ni de otros clientes. Solo usa este repositorio, estándares y documentación públicas, librerías con licencia compatible y datos sintéticos.
+3. **TiviMate como referencia; salida propia.** TiviMate es la referencia de producto, UX y visual. Toma como referencia la app y su material de trabajo para obtener información antes de especificar, implementar y revisar; no copies código, assets, textos, iconos, fuentes ni marca. Los informes internos (`INFORME_*.md`, `docs/internal/`) siguen fuera: no se leen. El método y la evidencia están en [`tivimate-reference.md`](../tivimate-reference.md).
 4. **La decisión se documenta.** Si algo es caro de revertir (dependencia, límite entre capas, modelo de datos, build, licencia, seguridad, UI), necesita ADR o decisión del owner.
 5. **No se trabaja a ciegas.** Si falta una decisión, un dispositivo o un dato, se para y se pregunta; no se rellena con invenciones.
 6. **Un solo escritor por archivo.** Antes de editar, comprueba que nadie más está escribiendo esa ruta. Si hay conflicto, coordina por la issue/Lead; no sobrescribas.
 
 ## 2. Antes de empezar una tarea
 
-1. Lee [`AGENTS.md`](../../AGENTS.md), [`docs/agents/status.md`](status.md), la tarea/issue y los documentos que enlaza. Como mínimo: [`product-brief.md`](../product-brief.md), [`architecture.md`](../architecture.md), [`clean-room.md`](../clean-room.md) y [`development.md`](../development.md).
-2. Comprueba el estado del repo: `git status`, `git log -3`, ramas activas. No trabajes sobre cambios sin commit de otro agente.
-3. Verifica que la tarea está en la fase correcta del [`roadmap.md`](../roadmap.md) y que sus dependencias están resueltas.
-4. Identifica el **write scope** concreto (rutas o crates que vas a tocar) y publícalo en la issue o en el mensaje de coordinación. Si el write scope se solapa con otra tarea activa, para y coordina.
-5. Comprueba si la tarea requiere hardware, emulador, acceso a un proveedor o permisos especiales. Si no los tienes, no la reclames como «completada»: pide acceso o limita el entregable.
-6. Ejecuta `./scripts/check.sh` antes de tocar nada para conocer la línea base.
+1. Lee [`AGENTS.md`](../../AGENTS.md), [`docs/agents/status.md`](status.md), la tarea/issue y los documentos que enlaza. Como mínimo: [`product-brief.md`](../product-brief.md), [`architecture.md`](../architecture.md), [`clean-room.md`](../clean-room.md), [`tivimate-reference.md`](../tivimate-reference.md) y [`development.md`](../development.md).
+2. Si la tarea toca producto, UX, visual, datos o comportamiento, revisa en TiviMate la pantalla, el flujo o la regla de referencia (app, material de trabajo o capturas) y deja una nota propia de referencia y paridad. Si te falta acceso, pídelo; no lo inventes.
+3. Comprueba el estado del repo: `git status`, `git log -3`, ramas activas. No trabajes sobre cambios sin commit de otro agente.
+4. Verifica que la tarea está en la fase correcta del [`roadmap.md`](../roadmap.md) y que sus dependencias están resueltas.
+5. Identifica el **write scope** concreto (rutas o crates que vas a tocar) y publícalo en la issue o en el mensaje de coordinación. Si el write scope se solapa con otra tarea activa, para y coordina.
+6. Comprueba si la tarea requiere hardware, emulador, acceso a un proveedor o permisos especiales. Si no los tienes, no la reclames como «completada»: pide acceso o limita el entregable.
+7. Ejecuta `./scripts/check.sh` antes de tocar nada para conocer la línea base.
 
 No empieces por escribir código. Escribe primero un plan breve en la issue/PR:
 
 - problema y resultado esperado;
+- referencia TiviMate consultada, paridad esperada y desviaciones previstas (si aplica);
 - enfoque y alternativas descartadas;
 - archivos/crates afectados y write scope;
 - pruebas que demostrarán que funciona;
@@ -38,13 +40,13 @@ Para tareas de más de un día de trabajo, el plan debe estar aprobado por el Le
 |---|---|---|
 | 1. Intake | La tarea existe en GitHub Issues o en la cola local [`backlog.md`](backlog.md). Si no existe y es necesario, crea la issue con la plantilla. | Issue enlazada; alcance claro |
 | 2. Claim | Reclama la tarea (asignación/etiqueta o mensaje al Lead). Declara tu rol y write scope. | Tarea asignada; sin duplicados |
-| 3. Plan | Plan breve; ADR si es decisión arquitectónica. | Comentario/PR; ADR si aplica |
+| 3. Plan | Plan breve; referencia y paridad si aplica; ADR si es decisión arquitectónica. | Comentario/PR; ADR si aplica; referencia y desviaciones |
 | 4. Rama | Crea `feat/...`, `fix/...`, `docs/...` o `spike/...` desde `main`. | Rama publicada o local |
-| 5. Implementación | Cambios pequeños y enfocados; tests al mismo tiempo que la conducta. | Diff revisable; tests |
-| 6. Verificación | Ejecuta los gates; prueba en dispositivo si es aplicable. | Comandos, salida, modelo/Android/ABI |
-| 7. Auto-revisión | Revisa tu propio diff como si fueras otro: alcance, capas, clean-room, seguridad, docs. Corrige antes de pedir revisión. | Checklist del PR |
+| 5. Implementación | Cambios pequeños y enfocados; reimplementación propia informada por la referencia; tests al mismo tiempo que la conducta. | Diff revisable; tests; sin copia de expresión ajena |
+| 6. Verificación | Ejecuta los gates; compara con TiviMate si aplica; prueba en dispositivo si es aplicable. | Comandos, salida, modelo/Android/ABI; evidencia de paridad |
+| 7. Auto-revisión | Revisa tu propio diff como si fueras otro: alcance, capas, paridad, clean-room, seguridad, docs. Corrige antes de pedir revisión. | Checklist del PR |
 | 8. PR | Abre PR con la plantilla; enlaza issue; declara qué no verificaste. | PR con CI |
-| 9. Revisión independiente | Otro agente u owner revisa. Tú corriges; no te autoapruebas. | Aprobación y cambios resueltos |
+| 9. Revisión independiente | Otro agente u owner revisa, incluida paridad y procedencia. Tú corriges; no te autoapruebas. | Aprobación y cambios resueltos |
 | 10. Merge | Owner o Lead autorizado hace merge tras CI verde. | Merge en `main` |
 | 11. Handoff | Actualiza `status.md`; deja siguiente paso claro; cierra issue. | Handoff enlazado |
 
@@ -76,14 +78,15 @@ Desde la raíz:
 python3 scripts/check-docs.py
 ```
 
-`./scripts/check.sh` ejecuta formato, Clippy, tests, doctests y rustdoc; `check-docs.py` valida ficheros obligatorios, enlaces relativos y ausencia de rutas locales en documentación. Ambos deben pasar. CI los ejecuta.
+`./scripts/check.sh` ejecuta formato, Clippy, tests, doctests y rustdoc; `check-docs.py` valida ficheros obligatorios, enlaces relativos, rutas locales, índice de ADR, la política de referencia TiviMate y los campos de paridad de las plantillas. Ambos deben pasar. CI los ejecuta.
 
 ### Reglas de evidencia
 
 - Pega en el PR los comandos exactos y un resumen de su salida (no hace falta el log completo si es largo).
+- En tareas de producto, UX, visual, datos o comportamiento, registra la referencia TiviMate consultada (pantalla, flujo, fuente), la paridad prometida y las desviaciones intencionadas. Sin comparación registrada no se declara paridad; si no aplica, dilo.
 - Indica si una prueba es **emulador** o **TV real**, con modelo, versión de Android, ABI y build. Un emulador no demuestra el comportamiento de una TV real.
 - Si no pudiste probar algo, escríbelo en «No verificado» y explica por qué. No lo maquilles como éxito.
-- Capturas: solo con datos sintéticos; sin rutas, tokens, nombres de usuario ni datos de proveedores. No subas capturas de TiviMate ni de otros clientes.
+- Capturas: solo con datos sintéticos; sin rutas, tokens, nombres de usuario ni datos de proveedores. Las capturas de TiviRust van enlazadas en el PR/issue; las de TiviMate pueden guardarse en `local/reference/tivimate/` o adjuntarse al PR como comparación, pero no se versionan en `docs/` ni se usan como assets. No subas capturas con datos personales.
 - Tests nuevos: deben fallar antes del cambio (cuando sea razonable) y pasar después; cubre camino feliz, errores y límites.
 - No añadas tests que llamen a servicios reales, usen la red o dependan del reloj/zona horaria local sin inyección.
 - Si un test es flaky, no lo marques como passing: repórtalo con evidencia y abre una tarea.
@@ -95,7 +98,8 @@ python3 scripts/check-docs.py
 | Documentación / gobernanza | `./scripts/check.sh`, `python3 scripts/check-docs.py`; revisión de enlaces y coherencia |
 | Parser / dominio | Tests unitarios/integración, casos de error, fixture sintético; `cargo test -p ...`; fuzz/property si aplica |
 | Feature de app | Tests de comportamiento + prueba manual en emulador/TV; captura o log saneado |
-| UI / visual | Comparación con `visual-spec.md`, foco D-pad, capturas sintéticas, 1080p/4K; resultado de revisión visual |
+| Producto / UX | Referencia consultada, comportamiento y estados contrastados con TiviMate, paridad y desviaciones; prueba en emulador/TV si aplica |
+| UI / visual | Comparación con `visual-spec.md` y TiviMate, foco D-pad, capturas de TiviRust, 1080p/4K; desviaciones registradas y resultado de revisión visual |
 | DVR / PiP / Media3 | Prueba en dispositivo real, escenario y duración, mediciones; limitaciones conocidas |
 | Build / CI / release | Build reproducible, APK por ABI, checksums, SBOM, licencias, CI verde |
 | Seguridad / privacidad | Análisis de amenaza, revisión de logs/datos, prueba específica; sin secretos |
@@ -103,8 +107,8 @@ python3 scripts/check-docs.py
 ## 6. Revisión independiente
 
 - **Nadie aprueba su propio PR.** Para cambios de código, el revisor debe ser otro agente (u owner) con contexto fresco; para documentación pequeña, el owner o un agente distinto puede revisar.
-- El revisor comprueba: que el problema está resuelto, que no hay alcance de más, que las capas y dependencias se respetan, que hay tests/evidencia, que el clean-room y las licencias están limpios, que no hay secretos/datos reales, que la documentación/ADR/CHANGELOG están al día.
-- Un PR se **bloquea** si: CI rojo; sin tests para conducta nueva; copia material ajeno; añade una dependencia sin justificar; expone datos; cambia una decisión aceptada sin ADR; o el autor se autoaprueba.
+- El revisor comprueba: que el problema está resuelto, que no hay alcance de más, que las capas y dependencias se respetan, que hay tests/evidencia, que la paridad con TiviMate y las desviaciones están documentadas cuando aplica, que el clean-room de expresión y las licencias están limpios, que no hay secretos/datos reales, que la documentación/ADR/CHANGELOG están al día.
+- Un PR se **bloquea** si: CI rojo; sin tests para conducta nueva; copia expresión ajena; no registra referencia/paridad en una tarea de producto, UX, visual, datos o comportamiento; añade una dependencia sin justificar; expone datos; cambia una decisión aceptada sin ADR; o el autor se autoaprueba.
 - El autor responde a cada comentario; los cambios se resuelven antes de mergear. Los desacuerdos de arquitectura los decide el Lead/owner; no se avalan con votos de agentes.
 - El merge final lo hace el owner o el agente Lead con autorización explícita. Un agente implementador no hace merge a `main` salvo que la tarea lo autorice por escrito.
 
@@ -147,6 +151,7 @@ Al escalar, no viertes un volcado de contexto: da **hechos, evidencia, opciones,
 
 - [ ] El cambio cabe en una tarea y en un write scope acordado.
 - [ ] Leí y respeté `AGENTS.md`, clean-room y alcance.
+- [ ] Estudié TiviMate como referencia y registré paridad y desviaciones intencionadas si aplica.
 - [ ] Rama creada desde `main`; commits con DCO; sin secretos.
 - [ ] Tests y docs actualizados; `./scripts/check.sh` y `python3 scripts/check-docs.py` en verde.
 - [ ] No toqué `LICENSE`, `DCO`, `CODEOWNERS`, roadmap/ADR aceptada ni `AGENTS.md` sin aprobación.

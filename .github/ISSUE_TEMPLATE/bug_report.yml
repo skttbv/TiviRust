@@ -6,7 +6,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        Gracias por informar. **No incluyas credenciales, URLs de suscripción, listas reales, capturas con datos personales ni contenido de terceros.** Para vulnerabilidades usa el aviso privado de seguridad.
+        Gracias por informar. **No incluyas credenciales, URLs de suscripción, listas reales, capturas con datos personales ni contenido de terceros que se incorpore sin licencia.** Para vulnerabilidades usa el aviso privado de seguridad.
 
   - type: textarea
     id: resumen

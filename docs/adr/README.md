@@ -7,7 +7,8 @@ Un ADR registra una decisión técnica relevante, el contexto que la justifica y
 | [0001](0001-rust-first-android-host.md) | Núcleo Rust-first con host Android fino y Media3 | Aceptado |
 | [0002](0002-ui-shell-spike.md) | Elegir shell de UI tras un spike: NSH frente a Compose for TV | Propuesto |
 | [0003](0003-license.md) | Licencia GPL-3.0-or-later | Aceptado |
-| [0004](0004-visual-parity-and-open-assets.md) | Alta fidelidad visual con identidad propia y assets abiertos | Aceptado |
+| [0004](0004-visual-parity-and-open-assets.md) | Alta fidelidad visual con identidad propia y assets abiertos | Aceptado; complementado por 0005 |
+| [0005](0005-tivimate-as-primary-reference.md) | TiviMate como referencia principal y clean-room de expresión | Aceptado |
 
 ## Cuándo crear uno
 

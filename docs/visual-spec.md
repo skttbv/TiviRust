@@ -2,9 +2,10 @@
 
 **Estado:** borrador de trabajo · Fase 0 · **Última revisión:** 2026-12-24
 
-**Objetivo:** conseguir una experiencia visual de **alta fidelidad, casi 1:1** con la de TiviMate en composición, densidad, foco, movimiento y pulido, pero con **diseño, marca, textos, iconografía y assets propios**. No es una copia píxel a píxel ni un port de recursos ajenos.
+**Objetivo:** conseguir una experiencia visual de **alta fidelidad, casi 1:1** con la de TiviMate en composición, densidad, foco, movimiento y pulido, con **diseño, marca, textos, iconografía y assets propios**. La referencia visual es TiviMate: se consulta y se mide; no es un port de recursos ajenos ni una copia literal píxel a píxel.
 
 - Decisión y límites legales: [ADR-0004](adr/0004-visual-parity-and-open-assets.md).
+- Acceso a la referencia y clean-room de expresión: [ADR-0005](adr/0005-tivimate-as-primary-reference.md) y [tivimate-reference.md](tivimate-reference.md).
 - Reglas de procedencia: [clean-room.md](clean-room.md).
 - Tarea para completar esta spec: **AG-008** en [docs/agents/backlog.md](agents/backlog.md).
 - Este documento es un contrato vivo: si una decisión visual cambia, se actualiza aquí y en el PR que la implementa.
@@ -13,21 +14,24 @@
 
 La experiencia tiene que sentirse como un producto de TV maduro, no como una app móvil estirada:
 
+- **La referencia es TiviMate.** Antes de diseñar una pantalla, un estado o una interacción, revisa cómo lo resuelve TiviMate y toma como referencia su comportamiento y acabado; las diferencias se justifican sin reinventar por gusto.
 - **La guía manda.** La pantalla principal es una guía útil: qué se emite ahora, qué viene después, preview del canal y detalle del programa.
 - **El mando es la interfaz principal.** El foco siempre se ve, se mueve con previsibilidad y no se pierde al recargar, cambiar de grupo o volver atrás.
 - **Densidad de TV.** Más información que en un móvil, sin apretar: filas compactas, tipografía legible a distancia de sofá, superficies oscuras con contraste suficiente.
 - **Rápido se siente mejor.** Transiciones cortas, sin animaciones decorativas que hagan esperar; el foco responde antes que el ojo.
-- **Identidad propia.** Misma sensación de calidad, no la misma marca: logo, icono, textos, iconografía, ilustraciones y animaciones son nuestros.
+- **Identidad propia.** Misma sensación de calidad, no la misma marca: logo, icono, textos, iconografía, ilustraciones y animaciones son nuestros. La identidad propia es de expresión, no una excusa para reinterpretar la experiencia.
 
 ## 2. Referencias permitidas y prohibidas
 
-**Permitido como inspiración:** comportamiento observable, descripciones del owner, principios de diseño 10-foot, estándares de Android TV/Media3, capturas propias de nuestro prototipo y referencias públicas de diseño de TV.
+**La referencia visual es TiviMate.** Se puede consultar en la app, en su material de trabajo (APK mod y decompilados), en capturas de referencia y en documentación pública. El procedimiento completo está en [tivimate-reference.md](tivimate-reference.md).
 
-**Prohibido:** copiar archivos de layout, iconos, ilustraciones, fuentes, textos, traducciones, animaciones exportadas, logo, icono de app, paquete o capturas de TiviMate; usar recursos extraídos de su APK; usar informes internos de reversing o costes; o guardar capturas de TiviMate en el repositorio. Si un agente necesita una referencia que no tiene, pide una descripción al owner; no la extraiga del APK.
+**Permitido como referencia:** consultar la app, el APK mod y los decompilados para obtener información; medir composición, jerarquía, paleta, dimensiones, radios, tipografía, timing y estados; usar capturas de TiviMate para comparar; apoyarse en comportamiento observable, descripciones del owner, principios de diseño 10-foot, estándares de Android TV/Media3 y capturas de TiviRust del prototipo.
+
+**Prohibido:** copiar o incorporar como assets archivos de layout, iconos, ilustraciones, fuentes, textos, traducciones, animaciones, logo, icono de app, paquete o capturas de TiviMate; usar recursos del APK como assets; leer `INFORME_*.md`, `docs/internal/` o análisis internos del owner; o versionar capturas de TiviMate en `docs/`. Las capturas de referencia pueden guardarse en `local/reference/tivimate/` (ignorado por Git) o adjuntarse al PR; las capturas de TiviRust con datos sintéticos son las que se publican. Si falta acceso a la referencia, pídelo al owner; no la inventes.
 
 ## 3. Tokens de arranque
 
-> Los valores de esta sección son **propuestas iniciales para empezar a prototipar**, no una copia de la paleta de TiviMate. AG-008 los valida con el owner y los ajusta con pruebas en TV. No se aceptan como definitivos sin revisión visual.
+> Los valores de esta sección son **propuestas iniciales para empezar a prototipar**. AG-008 los contrasta con TiviMate y con pruebas en TV, y los ajusta para maximizar la fidelidad visual con tokens propios. No se aceptan como definitivos sin revisión visual.
 
 ### 3.1 Color
 
@@ -79,11 +83,11 @@ Los tamaños son un punto de partida: validar a 2–3 m, con 1080p/4K, overscan 
 - **Phosphor Icons (MIT)**: elegir un set consistente (Regular/Fill o Bold) y no mezclar familias; tamaños de 24/28/32 dp según contexto. Los iconos deben tener etiqueta o texto accesible cuando no sean obvios.
 - **Iconos de acción** (favorito, reproducir, grabar, ajustes, búsqueda, filtros) con estado normal y activo; en RTL, espejar los direccionales (flechas, atrás) y no los que representan objetos.
 - **Marca:** logo, icono de app, banner de TV, splash e ilustraciones son propios. Phosphor no sustituye a la marca.
-- Nada de iconos exportados de TiviMate ni de su APK.
+- Nada de iconos de TiviMate incorporados como assets.
 
 ### 3.5 Movimiento
 
-- Respuesta de foco **inmediata** (objetivo: ≤120 ms percibidos); transiciones de panel ~180 ms; cambios de pantalla ~220 ms. Son puntos de partida de diseño, no una copia de timings ajenos: se ajustan con medición y se aplican de forma consistente.
+- Respuesta de foco **inmediata** (objetivo: ≤120 ms percibidos); transiciones de panel ~180 ms; cambios de pantalla ~220 ms. Son puntos de partida: AG-008 los contrasta con la referencia y los ajusta con medición, y se aplican de forma consistente.
 - Easing suave, sin rebotes ni overshoot en navegación TV; no animar propiedades que provoquen jank en TV de gama media.
 - Respetar la escala de animación del sistema y ofrecer una opción de movimiento reducido si aporta valor. Las animaciones nunca bloquean la entrada del usuario.
 - Evitar animaciones largas al cargar datos; usar skeleton/shimmer solo si no compite con el foco.
@@ -137,24 +141,27 @@ Cada pantalla debe cubrir: estado normal, carga, vacío, error, foco, selección
 
 ### Cómo se revisa
 
-1. Revisar contra esta spec y contra la lista de criterios de aceptación de la tarea.
-2. Comparación lado a lado con la referencia **sin incorporar capturas ajenas al repo**; el objetivo es parecido perceptual a distancia de sofá, no un píxel diff cero.
-3. Guardar capturas propias con datos sintéticos, sin rutas, tokens ni usuarios; enlazarlas en el PR/issue.
-4. Registrar diferencias intencionadas (marca, iconos, tipografía, copy) y defectos conocidos. Un defecto visual no se cierra como «estética» si rompe foco, legibilidad o accesibilidad.
+1. Revisar contra esta spec, contra TiviMate y contra la lista de criterios de aceptación de la tarea.
+2. Comparación lado a lado con TiviMate (app en marcha o capturas de referencia) usando datos sintéticos; el objetivo es parecido perceptual a distancia de sofá, no un píxel diff cero. Las capturas de TiviMate son referencia local o adjunta al PR, no se versionan en `docs/`.
+3. Guardar capturas de TiviRust con datos sintéticos, sin rutas, tokens ni usuarios; enlazarlas en el PR/issue.
+4. Registrar diferencias intencionadas (marca, iconos, tipografía, copy, restricciones de plataforma o decisiones del owner) y defectos conocidos. Una diferencia no explicada es un defecto; un defecto visual no se cierra como «estética» si rompe foco, legibilidad o accesibilidad.
 
 ## 8. Decisiones abiertas (AG-008)
 
-- [ ] Valores definitivos de paleta y contraste, revisados en TV real.
+- [ ] Valores definitivos de paleta y contraste, contrastados con TiviMate y revisados en TV real.
 - [ ] Medidas definitivas: fila, columnas, preview, panel de información, safe area, tamaños tipográficos.
 - [ ] Mapa concreto de iconos Phosphor por acción y estados; juego de iconos propio para marca.
 - [ ] Timings/easing definitivos y política de movimiento reducido.
-- [ ] Inventario de pantallas y estados de Fase 1–3 con wireframes propios.
+- [ ] Inventario de pantallas y estados de Fase 1–3 recreado a partir de la referencia TiviMate, con wireframes y assets propios.
+- [ ] Matriz de desviaciones intencionadas respecto a TiviMate, revisada por el owner.
 - [ ] Revisión del owner y del abogado de PI sobre la comparación visual/trade dress antes de la primera release pública.
 - [ ] Prueba de legibilidad a 2–3 m y con diferentes tamaños de pantalla.
 
 ## 9. Relación con otras decisiones
 
 - [ADR-0004](adr/0004-visual-parity-and-open-assets.md): objetivo de alta fidelidad, assets propios, licencias y límites.
+- [ADR-0005](adr/0005-tivimate-as-primary-reference.md): TiviMate como referencia principal, APK/decompilados y clean-room de expresión.
+- [tivimate-reference.md](tivimate-reference.md): fuentes permitidas, método de trabajo y evidencia de paridad.
 - [ADR-0002](adr/0002-ui-shell-spike.md): la shell de UI aún no está decidida; esta spec no la elige.
 - [docs/clean-room.md](clean-room.md): reglas de procedencia y material prohibido.
 - [docs/agents/backlog.md](agents/backlog.md): AG-008 (spec/tokens) y AG-004 (guía a escala).

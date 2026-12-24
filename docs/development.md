@@ -1,6 +1,6 @@
 # Guía de desarrollo
 
-Esta guía explica cómo preparar el entorno, ejecutar la calidad y contribuir sin romper los límites de la arquitectura. Antes de tu primer PR, lee también [CONTRIBUTING.md](../CONTRIBUTING.md) y [clean-room.md](clean-room.md). **Si eres un agente de IA, empieza por [`AGENTS.md`](../AGENTS.md) y [`docs/agents/workflow.md`](agents/workflow.md); este documento es la referencia técnica de entorno y calidad.**
+Esta guía explica cómo preparar el entorno, ejecutar la calidad y contribuir sin romper los límites de la arquitectura. Antes de tu primer PR, lee también [CONTRIBUTING.md](../CONTRIBUTING.md), [clean-room.md](clean-room.md) y [tivimate-reference.md](tivimate-reference.md). **Si eres un agente de IA, empieza por [`AGENTS.md`](../AGENTS.md) y [`docs/agents/workflow.md`](agents/workflow.md); este documento es la referencia técnica de entorno y calidad.**
 
 ## Requisitos
 
@@ -28,7 +28,7 @@ rustup show
 python3 scripts/check-docs.py
 ```
 
-`rustup show` instala y activa la toolchain declarada por el repositorio. `./scripts/check.sh` ejecuta formato, Clippy, tests, doctests, rustdoc y la comprobación de documentación. `python3 scripts/check-docs.py` se puede ejecutar por separado: valida ficheros obligatorios, enlaces relativos, índice de ADR y ausencia de rutas locales absolutas.
+`rustup show` instala y activa la toolchain declarada por el repositorio. `./scripts/check.sh` ejecuta formato, Clippy, tests, doctests, rustdoc y la comprobación de documentación. `python3 scripts/check-docs.py` se puede ejecutar por separado: valida ficheros obligatorios, enlaces relativos, índice de ADR, ausencia de rutas locales absolutas y que la guía y las plantillas conserven la política de referencia TiviMate.
 
 Si `cargo` no está en tu `PATH` pero `rustup` sí, el script localiza la toolchain y añade sus binarios al `PATH` automáticamente. Para ejecutar los comandos a mano en ese caso, haz lo mismo o añade el directorio de la toolchain a tu `PATH`:
 
@@ -61,7 +61,8 @@ docs/
   architecture.md    Límites, flujos y decisiones abiertas
   product-brief.md   Visión, principios y alcance del MVP
   roadmap.md         Fases y criterios de salida
-  clean-room.md      Reglas de procedencia
+  clean-room.md      Clean-room de expresión y procedencia
+  tivimate-reference.md  TiviMate como referencia: fuentes, método y paridad
   visual-spec.md     Objetivo visual, tokens, foco, movimiento y QA
   development.md     Esta guía
 .github/             CI, plantillas, Dependabot, CODEOWNERS
@@ -72,7 +73,7 @@ scripts/check-docs.py Comprobación de documentación
 
 ## Flujo de trabajo
 
-0. **Lee y reclama.** Si eres un agente, lee [`AGENTS.md`](../AGENTS.md), [`docs/agents/status.md`](agents/status.md), [`docs/agents/workflow.md`](agents/workflow.md) y la tarea/issue. Acuerda el write scope antes de editar.
+0. **Lee y reclama.** Si eres un agente, lee [`AGENTS.md`](../AGENTS.md), [`docs/agents/status.md`](agents/status.md), [`docs/agents/workflow.md`](agents/workflow.md), [`tivimate-reference.md`](tivimate-reference.md) y la tarea/issue. Acuerda el write scope antes de editar.
 1. **Elige o abre una issue.** Las funcionalidades y spikes deben estar acordados antes de escribir código; los arreglos pequeños y las mejoras de documentación pueden ir directos a PR. Usa las plantillas.
 2. **Crea una rama corta desde `main`:** `feat/<tema>`, `fix/<tema>`, `docs/<tema>` o `spike/<tema>`.
 3. **Haz un cambio pequeño y coherente.** Evita mezclar refactors masivos con funcionalidad.
@@ -134,9 +135,10 @@ cargo test -p tivirust-m3u --test m3u
 ## Documentación y ADRs
 
 - Actualiza `docs/` junto con el código cuando cambie el alcance, la arquitectura, la seguridad o el flujo de desarrollo.
+- En producto, UX, visual, datos o comportamiento, documenta la referencia TiviMate consultada, la paridad esperada y las desviaciones intencionadas. Las capturas de TiviMate son referencia local o adjunta al PR; no se versionan en `docs/`.
 - Una decisión cara de revertir —tecnología, límite entre módulos, modelo de datos, licencias, empaquetado— requiere un ADR en [`docs/adr/`](adr/). Copia la plantilla y enlázalo desde la issue o PR.
 - Las ADR aceptadas no se reescriben: si cambia la decisión, se crea otra y se marca la anterior como sustituida.
-- No copies documentos, textos legales, traducciones ni capturas de terceros sin licencia compatible.
+- No incorpores documentos, textos legales, traducciones ni capturas de terceros sin licencia compatible; consultar la referencia TiviMate no es incorporarla.
 
 ## Seguridad y privacidad
 
@@ -160,7 +162,7 @@ Dependabot abre PRs semanales para Cargo y GitHub Actions. Se revisan como cualq
 
 ## Releases
 
-Todavía no hay releases ni APK. Cuando existan:
+Todavía no hay releases ni APK propios. Cuando existan:
 
 - Se seguirá SemVer para el código y se mantendrá [CHANGELOG.md](../CHANGELOG.md).
 - Las etiquetas irán firmadas y asociadas a un commit de `main` con CI verde.

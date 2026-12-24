@@ -4,11 +4,11 @@ Gracias por querer aportar. TiviRust es un proyecto open source, local-first y c
 
 Al participar aceptas el [Código de Conducta](CODE_OF_CONDUCT.md) y las reglas de [clean-room](docs/clean-room.md).
 
-> **Si eres un agente de IA:** [`AGENTS.md`](AGENTS.md) es tu entrada obligatoria y tiene prioridad sobre este documento. Lee también [`docs/agents/workflow.md`](docs/agents/workflow.md), [`docs/agents/status.md`](docs/agents/status.md) y la tarea asignada. No leas `TivimateMod`, APKs, decompilados, `INFORME_*.md` ni `docs/internal/`.
+> **Si eres un agente de IA:** [`AGENTS.md`](AGENTS.md) es tu entrada obligatoria y tiene prioridad sobre este documento. Lee también [`docs/agents/workflow.md`](docs/agents/workflow.md), [`docs/agents/status.md`](docs/agents/status.md), [`docs/tivimate-reference.md`](docs/tivimate-reference.md) y la tarea asignada. TiviMate es la referencia: la app y su material de trabajo están disponibles para consulta; no copies su expresión. `INFORME_*.md` y `docs/internal/` siguen fuera.
 
 ## Antes de empezar
 
-1. Lee [`AGENTS.md`](AGENTS.md), [docs/product-brief.md](docs/product-brief.md), [docs/roadmap.md](docs/roadmap.md) y [docs/architecture.md](docs/architecture.md) para entender el alcance y los límites. Si implementas UI, lee también [docs/visual-spec.md](docs/visual-spec.md).
+1. Lee [`AGENTS.md`](AGENTS.md), [docs/product-brief.md](docs/product-brief.md), [docs/roadmap.md](docs/roadmap.md) y [docs/architecture.md](docs/architecture.md) para entender el alcance y los límites. Si implementas producto o UI, lee también [docs/tivimate-reference.md](docs/tivimate-reference.md) y [docs/visual-spec.md](docs/visual-spec.md).
 2. Busca una issue existente o abre una nueva con la plantilla adecuada. Para funcionalidades y spikes, **acuerda el enfoque antes de escribir código**.
 3. Para cambios pequeños (typos, enlaces, un test que falta) puedes abrir directamente un PR.
 
@@ -20,6 +20,7 @@ Las etiquetas `status/good-first-issue` y `status/help-wanted` señalan tareas a
 - Proponer mejoras de producto con el problema antes que la solución.
 - Escribir o ampliar tests y fixtures sintéticos.
 - Implementar tareas del backlog o spikes de la hoja de ruta.
+- Estudiar TiviMate (app y material de trabajo) y convertir hallazgos en especificaciones, paridad y QA propios.
 - Mejorar documentación, accesibilidad, traducciones y plantillas.
 - Revisar PRs de otras personas con respeto y detalle.
 
@@ -50,7 +51,7 @@ El repositorio fija Rust 1.98.1 y la CI ejecuta formato, Clippy, tests y rustdoc
 - El `Signed-off-by` debe usar la identidad autorizada por el owner. Un agente no inventa una identidad humana ni firma como modelo; si no hay identidad configurada, deja los cambios sin commit y avisa. Puedes añadir `Assisted-by:` para transparencia.
 - Con esa firma certificas el [Developer Certificate of Origin 1.1](DCO): tienes derecho a aportar el trabajo bajo la licencia del proyecto.
 - No hay CLA. Las contribuciones se licencian bajo **GPL-3.0-or-later**, la misma que el resto del repositorio.
-- Material de terceros: solo con licencia compatible, aviso de atribución y aprobación previa de los maintainers.
+- Material de terceros que se incorpore: solo con licencia compatible, aviso de atribución y aprobación previa de los maintainers. La referencia TiviMate se consulta, no se incorpora.
 
 ### Commits
 
@@ -61,9 +62,10 @@ Usamos Conventional Commits de forma orientativa (`feat(m3u): ...`, `fix(epg): .
 TiviRust está diseñado para que el desarrollo diario lo hagan agentes de IA, con el owner en las decisiones irreversibles. Los agentes deben:
 
 - leer [`AGENTS.md`](AGENTS.md), [`docs/agents/workflow.md`](docs/agents/workflow.md) y [`docs/agents/status.md`](docs/agents/status.md) antes de actuar;
+- tomar TiviMate como referencia —app, material de trabajo y capturas— y registrar referencia, paridad y desviaciones intencionadas en tareas de producto, UX, visual, datos o comportamiento;
 - trabajar con write scopes acordados, ramas cortas y PR pequeños; no autoproveerse ni autoaprobarse;
 - ejecutar y reportar la verificación real; no inventar tests, dispositivos ni resultados;
-- respetar el clean-room: no leer ni copiar material de TiviMate, `TivimateMod`, Patina u otros clientes, ni informes internos;
+- respetar el clean-room de expresión: la app y su material de trabajo son consultables, pero no se copia código, assets, textos, iconos, fuentes, layouts, animaciones ni marca de TiviMate, Patina u otro cliente; no leer `INFORME_*.md` ni `docs/internal/`;
 - usar la identidad DCO autorizada por el owner; si no está disponible, no commitear y avisar;
 - declarar en el PR qué agente/rol ha trabajado y qué no se ha podido verificar (`Assisted-by:` en el commit o en el PR).
 
@@ -71,7 +73,7 @@ Quien firma el DCO sigue siendo responsable de que el contenido sea original y c
 
 ## Qué no se acepta
 
-- Código, recursos, textos, iconos, traducciones, layouts o claves provenientes de TiviMate u otro cliente propietario, incluido material «reescrito» o generado a partir de código descompilado.
+- Copia literal de código, recursos, textos, iconos, traducciones, layouts, animaciones o claves provenientes de TiviMate u otro cliente propietario, aunque se presente como «reescrita». Sí se acepta una reimplementación propia en Rust informada por la referencia.
 - Listas reales, credenciales, URLs de suscripción, EPG de proveedores, backups `.tmb`, capturas con datos personales o contenido de usuarios.
 - Bypass de licencias, anti-tamper, DRM circumvention o ingeniería social.
 - Cambios que rompan la arquitectura de capas sin ADR, tests que llamen a servicios reales o pánicos ante entrada inválida.
@@ -83,6 +85,7 @@ Ante una duda de procedencia, pregunta antes de enviar.
 
 - El feedback busca mejorar el cambio, no atacar a la persona. Sé concreto y propón alternativas.
 - Un maintainer puede pedir cambios, cerrar un PR fuera de alcance o Posponerlo. No hay obligación de aceptar una contribución.
+- En producto, UX, visual, datos o comportamiento el revisor comprueba la referencia TiviMate consultada, la paridad prometida, las desviaciones justificadas y que no se haya copiado expresión ajena.
 - La revisión es best-effort; no hay SLA. Si un PR queda parado, un recordatorio respetuoso pasada una semana es bienvenido.
 - Las decisiones de arquitectura relevantes se documentan en [`docs/adr/`](docs/adr/), no solo en el hilo del PR.
 

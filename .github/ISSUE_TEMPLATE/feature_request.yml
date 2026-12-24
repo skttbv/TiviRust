@@ -50,7 +50,7 @@ body:
     id: contexto
     attributes:
       label: Contexto adicional
-      description: Referencias públicas, estándares, bocetos propios o criterios de aceptación.
+      description: Referencias públicas, estándares, pantalla o flujo de TiviMate (en palabras propias, sin pegar código ni recursos), bocetos propios o criterios de aceptación.
 
   - type: checkboxes
     id: comprobaciones
@@ -59,7 +59,7 @@ body:
       options:
         - label: He leído el brief de producto y la hoja de ruta.
           required: true
-        - label: La propuesta es original y no incluye código, recursos, textos ni capturas de otro cliente.
+        - label: La propuesta es original y no copia código, recursos ni textos de otro cliente; las capturas de referencia de TiviMate pueden adjuntarse solo para comparar.
           required: true
         - label: No incluyo credenciales, listas reales ni datos personales.
           required: true

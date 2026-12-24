@@ -6,7 +6,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        Antes de rellenar: lee `AGENTS.md` y `docs/agents/workflow.md`. No incluyas credenciales, listas reales, URLs de proveedores, capturas con datos personales ni material de TiviMate/otros clientes.
+        Antes de rellenar: lee `AGENTS.md`, `docs/tivimate-reference.md` y `docs/agents/workflow.md`. No incluyas credenciales, listas reales, URLs de proveedores ni capturas con datos personales. Puedes citar la referencia TiviMate (app, APK mod, decompilados, capturas); describe en palabras propias y no pegues código, ficheros de recursos ni cadenas propietarias. Las capturas de referencia sí pueden adjuntarse para comparar.
 
   - type: input
     id: id
@@ -50,7 +50,16 @@ body:
     id: contexto
     attributes:
       label: Contexto y problema
-      description: Qué hay que resolver, por qué ahora y qué decisión desbloquea. Enlaza estándares/documentación pública, no material de TiviMate.
+      description: Qué hay que resolver, por qué ahora y qué decisión desbloquea. Enlaza docs, estándares y, si aplica, la referencia TiviMate (pantalla/flujo/fuente); no pegues material propietario.
+    validations:
+      required: true
+
+  - type: textarea
+    id: referencia_tivimate
+    attributes:
+      label: Referencia TiviMate y paridad
+      description: Si toca producto, UX, visual, datos o comportamiento, indica pantalla/flujo/regla, fuente (app, APK mod, decompilado, captura), paridad esperada y desviaciones intencionadas. Si no aplica, escribe "No aplica".
+      placeholder: "Guía principal, foco y zapping; referencia: app + APK mod; desviaciones: marca y copy propios."
     validations:
       required: true
 
@@ -100,7 +109,7 @@ body:
       options:
         - label: He leído AGENTS.md y docs/agents/workflow.md.
           required: true
-        - label: La tarea no requiere material propietario, credenciales reales ni datos personales.
+        - label: La tarea no requiere credenciales reales ni datos personales; la referencia TiviMate que pueda usar no se copia.
           required: true
         - label: El write scope no se solapa con otra tarea activa (o lo he indicado arriba).
           required: true

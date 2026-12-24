@@ -6,8 +6,8 @@
 
 ## Resumen
 
-- **Repo:** TiviRust, workspace Rust con `tivirust-core` y `tivirust-m3u`, documentación, CI y gobernanza. **No hay app Android/APK ni UI todavía.**
-- **Último hito:** commit fundacional `38f40c6` (código, docs, CI, licencia, DCO, plantillas) + incorporación del manual de agentes (`AGENTS.md`, `docs/agents/`, `docs/visual-spec.md`, ADR-0004 y verificación de documentación).
+- **Repo:** TiviRust, workspace Rust con `tivirust-core` y `tivirust-m3u`, documentación, CI y gobernanza. **No hay app Android/APK propio ni UI todavía.**
+- **Último hito:** manual de agentes, `docs/visual-spec.md` y ADR-0004 + **TiviMate como referencia**: APK mod y decompilados consultables, clean-room de expresión, guía `docs/tivimate-reference.md` y ADR-0005.
 - **Agentes activos:** ninguno. La cola de arranque está en [`backlog.md`](backlog.md).
 - **Siguiente ola recomendada:** AG-008 (spec visual), AG-007 (persistencia/credenciales), AG-001 (spike de shell), AG-002 (PoC Media3), AG-003 (spike FFI). Las tareas que requieren TV real deben coordinarse con el owner.
 
@@ -16,8 +16,9 @@
 - [x] Licencia GPL-3.0-or-later, DCO, código de conducta, política de seguridad, CODEOWNERS.
 - [x] `tivirust-core` (dominio sin I/O) y `tivirust-m3u` (parser M3U/M3U8) con tests y fixtures sintéticos.
 - [x] CI de formato, Clippy, tests, doctests, rustdoc, `check-docs.py` y dependencias fijadas (`Cargo.lock`).
-- [x] Documentación: producto, arquitectura, roadmap, clean-room, desarrollo y ADRs 0001–0004.
+- [x] Documentación: producto, arquitectura, roadmap, clean-room, desarrollo y ADRs 0001–0005.
 - [x] Operación con agentes: `AGENTS.md`, workflow, roles, backlog, plantillas y este estado.
+- [x] TiviMate como referencia: app, APK mod y decompilados permitidos para obtener información; clean-room de expresión y evidencia de paridad en el flujo de agentes.
 - [ ] Cerrar el resto de la cola de Fase 0 (ver [`roadmap.md`](../roadmap.md)).
 
 ## En curso
