@@ -44,7 +44,7 @@ tools/fixtures/out/sources/
 └── manifest.json                # counts, inputs y artifacts con bytes y SHA-256
 ```
 
-El `tools/fixtures/.gitignore` del Lead re-incluye `sources/**/*.m3u` y `sources/**/*.m3u8` y mantiene `out/` ignorado. Los `.m3u`/`.m3u8` de `fixtures/m3u/` aparecen como ficheros versionables; `fixtures/m3u/.gitattributes` anula la normalización de finales de línea solo en ese subárbol para que el fixture con BOM + CRLF y los que contienen tabuladores o espacios finales se conserven byte a byte. No se ha modificado `.gitignore` ni `.gitattributes` raíz.
+El `tools/fixtures/.gitignore` del Lead re-incluye solo `sources/fixtures/m3u/**/*.m3u` y `sources/fixtures/m3u/**/*.m3u8` y mantiene `out/` ignorado; cualquier otra `.m3u` bajo `sources/` seguiría bloqueada por el `.gitignore` raíz. Los `.m3u`/`.m3u8` de `fixtures/m3u/` aparecen como ficheros versionables; `fixtures/m3u/.gitattributes` anula la normalización de finales de línea solo en ese subárbol para que el fixture con BOM + CRLF y los que contienen tabuladores o espacios finales se conserven byte a byte. No se ha modificado `.gitignore` ni `.gitattributes` raíz.
 
 ## Comandos
 

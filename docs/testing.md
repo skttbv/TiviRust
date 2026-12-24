@@ -57,7 +57,8 @@ python3 tools/fixtures/sources/generate.py --check
 - **`--out-root DIR`** en el entrypoint (o `--out DIR` en cada área) permite generar en otro directorio, por ejemplo para comparar dos generaciones.
 - **`--check`** de cada área valida las salidas existentes y, además, regenera en un directorio temporal y compara SHA-256 para demostrar determinismo; no reescribe la salida.
 - **`verify`** equivale a `--check` en todas las áreas; cuando están las tres, comprueba además que el manifiesto agregado `out/manifest.json` coincide con los manifiestos de área.
-- **Sin red:** los generadores no descargan nada. El servidor de loopback de streams solo se arranca a mano para probar escenarios de error/recuperación (sección 4) y escucha únicamente en `127.0.0.1`.
+- **`clean`** solo borra `<out-root>/<área>/` si contiene un `manifest.json` con el `area` esperado (y el agregado si tiene `area: "all"`); si no, deja el directorio intacto y termina con error. No sigue enlaces simbólicos. Así `clean --out-root` no puede arrasar un directorio ajeno que casualmente tenga `streams/`.
+- **Sin red:** los generadores no descargan nada. El servidor de loopback de streams sirve todos los escenarios S01–S19 (no solo los de error) y se arranca a mano; escucha únicamente en `127.0.0.1`. Para alcanzarlo desde un emulador/TV hay que crear un puente `adb reverse` (sección 7).
 
 Flujo reproducible desde estado limpio:
 
@@ -88,7 +89,7 @@ Las salidas viven en `tools/fixtures/out/` y están ignoradas. La fuente de verd
 - **Semilla:** `20261224` (registrada en `out/streams/manifest.json`).
 - **Conteo:** exactamente 20 escenarios: 14 reproducibles, 4 de error (`S15`, `S16`, `S17`, `S20`) y 2 de recuperación (`S18`, `S19`). La matriz versionada está en `tools/fixtures/streams/scenarios.json` y en el README; las salidas generadas incluyen `out/streams/scenarios.json`, manifiesto y medios.
 - **Cobertura:** HLS live y HLS VOD, MPEG-TS progresivo, VOD MP4 faststart y catch-up; 1080p, 4K y una variante 720p/1080p50; audio AAC estéreo, AAC 5.1, AC-3 5.1 y MP2; subtítulos WebVTT in-band, `mov_text` y sidecar SRT/WebVTT; errores HTTP 404, playlist malformada, timeout/stall y DNS `.invalid`; fallo transitorio 503×3→200 y caída a mitad de stream con reintento. La tabla de los 20 escenarios, con resultado esperado y modo de fallo, está en el README de streams.
-- **Servidor de loopback:** `tools/fixtures/streams/serve.py` sirve las salidas y los endpoints de fallo deterministas en `127.0.0.1:8765` (configurable). Solo se usa para probar errores y recuperación; nunca se arranca durante la generación. Consulta el README para las rutas exactas.
+- **Servidor de loopback:** `tools/fixtures/streams/serve.py` sirve las salidas y los endpoints de fallo deterministas en `127.0.0.1:8765` (configurable). Lo usan **todos** los escenarios S01–S19 (los 14 reproducibles y los de error/recuperación); nunca se arranca durante la generación. En un emulador o TV, `127.0.0.1` es el propio dispositivo: hace falta `adb reverse tcp:8765 tcp:8765` en el host para que ese puerto llegue al servidor (ver §7; no probado en esta sesión por falta de dispositivo). Consulta el README para las rutas exactas.
 - **Naturaleza de los medios:** clips cortos 100 % sintéticos (patrones de vídeo `lavfi`, audio sintetizado y subtítulos inventados), pensados como prueba de formato. La validación del host incluye 35 llamadas a `ffprobe` y 53 decodificaciones software con `ffmpeg -f null`; eso acredita el archivo, no el decodificador de un dispositivo ni Media3. Las recetas del README indican cómo alargar/loopear para la sesión de una hora de AG-002. Los resultados esperados de error/recuperación son **hipótesis de diseño** hasta que se midan con Media3.
 - **No verificado:** reproducción real, estabilidad de 1 h, soporte de códecs en un dispositivo, semántica de catch-up de un proveedor real (el esquema es sintético) ni comportamiento de Media3 ante los fallos inyectados.
 
@@ -116,7 +117,7 @@ Las salidas viven en `tools/fixtures/out/` y están ignoradas. La fuente de verd
 
 Ejecución del 2026-12-24 en el host de la sección 2 (macOS arm64, Python 3.10.2, ffmpeg/ffprobe 8.0.1), con las salidas ignoradas por Git:
 
-- `python3 tools/fixtures/generate.py clean && python3 tools/fixtures/generate.py all` → código 0 en ~54 s; `python3 tools/fixtures/generate.py verify` posterior → código 0 en ~28 s.
+- `python3 tools/fixtures/generate.py clean && python3 tools/fixtures/generate.py all` → código 0 en ~50–60 s; `python3 tools/fixtures/generate.py verify` posterior → código 0 en ~28 s.
 - Segunda generación completa con un `--out-root` distinto → `diff -rq` sin diferencias y mismo `manifest_sha256` agregado.
 - Comprobaciones independientes del Lead: 20 escenarios, 3.000 canales y 50.000 programas, 3.000 entradas M3U, `gzip -t` y `xmllint --noout` OK, 28 ficheros JSON válidos, 0 URLs externas en 43 binarios y hosts permitidos en 88 ficheros de datos.
 - `python3 tools/fixtures/sources/verify_with_parser.py` → 13/13 M3U válidos (35 canales) y 21/21 inválidos contra el parser Rust real (`rustc 1.98.1`).
@@ -183,7 +184,7 @@ Reglas:
 
 - **Dispositivo real vs. emulador:** indica siempre el tipo exacto. Un emulador de móvil no es Android TV; un emulador no demuestra el comportamiento de una TV real.
 - **Datos:** cita el dataset, la semilla, el escenario y el `manifest_sha256`; no pegues el dataset generado ni lo commitas.
-- **No maquilles:** si no se ejecutó, escribe «no verificado» y por qué. No se puede declarar «18/20 estables 1 h» sin 20 ejecuciones identificadas, build, dispositivo y duración; documenta la causa de cada fallo.
+- **No maquilles:** si no se ejecutó, escribe «no verificado» y por qué. No se puede declarar un umbral agregado sin ejecuciones identificadas, build, dispositivo y duración; documenta la causa de cada fallo. La matriz de streams tiene 14 reproducibles y 6 de fallo/recuperación: **«18/20 estables 1 h» no se puede obtener contando S15–S20 como éxitos** (ver la nota de §7).
 - **Fechas:** registra la fecha de la ejecución. El generador de guía usa un `reference_time` fijo, no el reloj: si el consumidor usa otro «ahora», decláralo.
 - **Saneado:** solo URLs `.invalid`/`.test` o loopback; sin tokens, credenciales, seriales de dispositivo, MAC, rutas personales ni datos de usuario; logs y capturas saneados. Nada de capturas de TiviMate en `docs/`.
 - **Procedencia:** si usas material de referencia de TiviMate para una comparación, indícalo como referencia y no lo incorpores como asset (véase [`tivimate-reference.md`](tivimate-reference.md)). Para esta tarea de infraestructura no aplica comparación de paridad.
@@ -194,7 +195,7 @@ Contrato común: **dataset + semilla + `manifest_sha256` + escenario/ventana**. 
 
 - **AG-002 (Media3, [#2](https://github.com/skttbv/TiviRust/issues/2))**
   1. Genera y verifica streams: `python3 tools/fixtures/generate.py generate streams` y `python3 tools/fixtures/generate.py verify streams`.
-  2. Arranca el servidor de loopback de streams (`tools/fixtures/streams/serve.py`, ver su README) y usa las URLs de `tools/fixtures/out/streams/scenarios.json`.
+  2. Arranca el servidor de loopback de streams en el host (`tools/fixtures/streams/serve.py`, ver su README) y usa las URLs de `tools/fixtures/out/streams/scenarios.json`. En un emulador/TV, `127.0.0.1:8765` apunta al propio dispositivo: antes de reproducir ejecuta `adb reverse tcp:8765 tcp:8765` en el host (y compruébalo con `adb reverse --list`) para que el loopback del dispositivo llegue al servidor del host. Si el puerto cambia, invierte el mismo puerto. No se ha podido probar el puente en esta sesión (sin dispositivo). La alternativa `10.0.2.2` solo existe en algunos emuladores y exigiría reescribir las URLs de la matriz; no está soportada.
   3. Identifica cada resultado con el ID de escenario (`S01`–`S20`), el resultado esperado y el observado, la duración, el dispositivo (D01–D04 o el que confirme el owner), Android, ABI, pantalla, red y build.
   4. Cita `out/streams/manifest.json` (o el `manifest_sha256` que imprime `verify`). Para la sesión de una hora, aplica las recetas de prolongación del README y registra la duración real; los clips por defecto son cortos.
   5. No copies los medios generados a `spikes/playback/` ni al PR: enlaza el manifiesto, la receta y el escenario.
@@ -205,6 +206,8 @@ Contrato común: **dataset + semilla + `manifest_sha256` + escenario/ventana**. 
   4. Un cambio de semilla, esquema o ventana invalida comparaciones previas: actualiza el manifiesto, la evidencia y avisa a AG-002/AG-004.
 - **Resultados de ambos PoC:** no se incluyen en este documento ni en los generadores. Se registran en sus propios `docs/spikes/…` y PR; aquí solo se define el contrato de datos y la evidencia.
 
+> **Decisión abierta del owner — encaje con el criterio «18/20» de AG-002.** La matriz S01–S20 es **14 reproducibles + 4 de error + 2 de recuperación** (6 de fallo/recuperación). El criterio de `docs/roadmap.md` e issue #2 («al menos 18 de 20 streams representativos abren y aguantan una hora») **no se puede cumplir contando los 20 de esta matriz como éxitos**: S15, S17 y S20 no reproducen por diseño, S16 es un stall de 30 s y S18/S19 dependen de que el reproductor reintente. AG-009 no modifica `docs/roadmap.md` ni la issue #2; es una decisión del owner/coordinación. Opciones: (a) que AG-002 reporte los 14 reproducibles por separado (14/14) y S15–S20 como pruebas de error/recuperación, y mida el 18/20 sobre un conjunto adicional de 6 streams reproducibles (variantes/recetas de los existentes); o (b) que el owner revise el criterio 18/20 de #2/roadmap. Hasta que se decida, **no debe declararse 18/20 ni contar S15–S20 como estables**; la evidencia debe separar 14 reproducibles y 6 de fallo/recuperación, con IDs y causa.
+
 El manifiesto agregado `tools/fixtures/out/manifest.json` (generado por `generate.py all`) reúne los `manifest_sha256` de streams, guía y fuentes; es la referencia corta para citar en un PR.
 
 ## 8. Política de saneado y clean-room
@@ -214,7 +217,7 @@ El manifiesto agregado `tools/fixtures/out/manifest.json` (generado por `generat
 - **Credenciales:** solo marcadores inventados y explícitamente no secretos (por ejemplo `synthetic_user_ag009` / `synthetic-pass-not-a-secret`); no son válidos en ninguna parte y no deben sustituirse por valores reales. Nunca se imprimen URLs completas con credenciales en logs o evidencia.
 - **Contenido:** vídeo/audio generados localmente con `lavfi` y subtítulos inventados; sin clips, listas, EPG, fuentes, iconos ni assets de TiviMate, proveedores o terceros. Sin contenido real ni `INFORME_*`; los informes internos y análisis de costes no se leen ni se enlazan.
 - **Datos de usuario:** nada de listas reales, backups `.tmb`, cuentas, tokens, capturas con datos personales, seriales, MAC ni rutas personales.
-- **Git:** `tools/fixtures/out/` y `tools/fixtures/**/__pycache__/` están ignorados. El `.gitignore` raíz bloquea `*.m3u`/`*.m3u8`; solo el `.gitignore` anidado de `tools/fixtures` re-incluye los fixtures sintéticos pequeños de `sources/`. No se usa `git add -f` para saltarse esa política. Las salidas generadas y los binarios de medios no se commitean.
+- **Git:** `tools/fixtures/out/` y `tools/fixtures/**/__pycache__/` están ignorados. El `.gitignore` raíz bloquea `*.m3u`/`*.m3u8`; solo el `.gitignore` anidado de `tools/fixtures` re-incluye `sources/fixtures/m3u/**` (los fixtures pequeños y revisados), no cualquier lista que se deje en `sources/`. No se usa `git add -f` para saltarse esa política. Las salidas generadas y los binarios de medios no se commitean.
 - **Si aparece material sospechoso o un secreto:** no se publica en un issue; sigue [`SECURITY.md`](../SECURITY.md) y [`clean-room.md`](clean-room.md).
 
 ## 9. Limitaciones conocidas
@@ -225,6 +228,7 @@ El manifiesto agregado `tools/fixtures/out/manifest.json` (generado por `generat
 - **Fuentes:** el contrato Xtream es una propuesta para el futuro adaptador; no se pierde de vista que Xtream no es un estándar único ni se prueba contra proveedores reales. El parser M3U actual ignora atributos `catchup*`/`tvg-chno`, no modela pistas de audio/subtítulo ni VOD/series y no valida hosts; estas limitaciones se documentan, no se cambian aquí.
 - **Determinismo:** byte a byte en el mismo host y versiones de herramientas. La salida de vídeo depende de `ffmpeg`/`libx264`/`libx265` (versión registrada en el manifiesto de streams); otra versión puede cambiar los bytes. El gzip de la guía es determinista con `mtime=0`.
 - **Matriz:** fabricante/modelo/Android/ABI/pantalla/red de los dispositivos reales están por confirmar y no se inventan; el owner debe completarlos y confirmar acceso.
+- **Criterio 18/20 de AG-002:** la matriz tiene 14 reproducibles + 6 de fallo/recuperación; el 18/20 de #2/roadmap no se alcanza contando S15–S20 como estables y queda pendiente de decisión del owner (nota en §7). Tampoco se ha probado el puente `adb reverse` (sin dispositivo).
 - **Handoff:** `docs/agents/status.md` y `CHANGELOG.md` no se editan en esta tarea (fuera de write scope); el texto sugerido para `status.md` va en el PR.
 
 ## 10. Referencias

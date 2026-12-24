@@ -291,6 +291,23 @@ python3 tools/fixtures/streams/serve.py [--out DIR] [--port 8765] [--host 127.0.
   `--out`: se rechazan `..` (también codificados), NUL, backslashes, rutas absolutas y enlaces que escapen.
 - **No** se arranca durante `generate.py`/`--check`; para la sesión de AG-002 se lanza a mano.
 
+### Acceso desde emulador o TV: `adb reverse`
+
+`serve.py` escucha solo en el **loopback del host** (`127.0.0.1:8765`). En un emulador o en una TV,
+`127.0.0.1:8765` es el propio dispositivo, no el host: sin un puente, las URLs de S01–S19 no llegan al
+servidor. Antes de reproducir, con el dispositivo/emulador conectado por `adb`:
+
+```bash
+adb reverse tcp:8765 tcp:8765    # loopback del dispositivo -> loopback del host
+adb reverse --list               # debe aparecer tcp:8765 tcp:8765
+```
+
+El `adb reverse` se pierde al desconectar o reiniciar el dispositivo; repítelo. Si arrancas `serve.py --port
+8766`, usa el mismo puerto en ambos lados del puente. `10.0.2.2` es una alternativa específica de algunos
+emuladores que exigiría reescribir las URLs de la matriz; no está soportada por `scenarios.json` ni por
+`serve.py`. **Este puente no se ha probado en esta sesión** (no hay emulador/TV conectado; ver
+`docs/testing.md` §7).
+
 ### Rutas de control
 
 | Ruta | Método | Efecto |
@@ -354,7 +371,7 @@ sesión de 1 h de AG-002 no hace falta cambiar el generador. Opciones, de menos 
    de origen ya está filtrado). A 1 h ocupa ~0,9 GiB y tarda décimas de segundo. (Para un `.ts` progresivo,
    repetir en el reproductor o reencodear; no se recomienda `-stream_loop` con `-c copy` sobre TS por los
    saltos de PTS.)
-3. **HLS live de 1 h** (playlist «viva» sin `#EXT-X-ENDLIST`, 4 s por segmento):
+3. **HLS live de 1 h** (playlist `EVENT` sin `#EXT-X-ENDLIST`, 4 s por segmento):
    ```bash
    mkdir -p local/ag-009/long/hls-live-1080p
    ffmpeg -hide_banner -loglevel error -nostdin -y -fflags +bitexact \
@@ -367,7 +384,7 @@ sesión de 1 h de AG-002 no hace falta cambiar el generador. Opciones, de menos 
      -force_key_frames "expr:gte(t,n_forced*4)" \
      -c:a aac -b:a 128k -ac 2 -ar 48000 -flags:a +bitexact -metadata:s:a:0 language=spa \
      -map_metadata -1 -fflags +bitexact \
-     -f hls -hls_time 4 -hls_playlist_type vod \
+     -f hls -hls_time 4 -hls_playlist_type event \
      -hls_segment_filename "local/ag-009/long/hls-live-1080p/seg-%03d.ts" \
      -muxdelay 0 -muxpreload 0 local/ag-009/long/hls-live-1080p/index.m3u8
    python3 - <<'PY'
@@ -378,8 +395,9 @@ sesión de 1 h de AG-002 no hace falta cambiar el generador. Opciones, de menos 
    ```
    Medido a 30 s: 1,34 s, 8 segmentos, 5,59 MiB, 0 URLs/banners en los segmentos y decodificación OK del
    primer segmento → 1 h ≈ 160 s y ~670 MiB (estimación lineal; no se ejecutó 1 h). Es una ventana finita
-   de 1 h sin `ENDLIST`: el servidor no añade segmentos nuevos, así que sirve para medir reproducción
-   sostenida, no el borde de un directo que avanza. El `-bsf:v filter_units=remove_types=6` mantiene la
+   de 1 h sin `ENDLIST` y con `#EXT-X-PLAYLIST-TYPE:EVENT` (coherente con una playlist que aún crecería):
+   el servidor no añade segmentos nuevos, así que sirve para medir reproducción sostenida, no el borde de
+   un directo que avanza. El `-bsf:v filter_units=remove_types=6` mantiene la
    política de cero URLs externas también en el HLS largo.
 4. **Servir el directorio largo** (ignorado; fuera del manifiesto) en otro puerto:
    ```bash
