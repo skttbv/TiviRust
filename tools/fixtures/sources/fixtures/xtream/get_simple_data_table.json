@@ -1,0 +1,60 @@
+{
+  "epg_listings": [
+    {
+      "id": "5201",
+      "epg_id": "news.archive",
+      "title": "Archive News: Dawn Edition",
+      "lang": "en",
+      "start": "2026-01-15 08:00:00",
+      "end": "2026-01-15 09:00:00",
+      "description": "Invented early bulletin kept in the synthetic archive.",
+      "channel_id": "105",
+      "start_timestamp": "1768464000",
+      "stop_timestamp": "1768467600",
+      "now_playing": 0,
+      "has_archive": 1
+    },
+    {
+      "id": "5202",
+      "epg_id": "news.archive",
+      "title": "Archive News: Morning Edition",
+      "lang": "en",
+      "start": "2026-01-15 09:00:00",
+      "end": "2026-01-15 10:00:00",
+      "description": "Invented morning bulletin kept in the synthetic archive.",
+      "channel_id": "105",
+      "start_timestamp": "1768467600",
+      "stop_timestamp": "1768471200",
+      "now_playing": 0,
+      "has_archive": 1
+    },
+    {
+      "id": "5203",
+      "epg_id": "news.archive",
+      "title": "Archive News: The Long Read",
+      "lang": "en",
+      "start": "2026-01-15 10:00:00",
+      "end": "2026-01-15 11:00:00",
+      "description": "Invented long-form bulletin available from the synthetic catch-up archive.",
+      "channel_id": "105",
+      "start_timestamp": "1768471200",
+      "stop_timestamp": "1768474800",
+      "now_playing": 1,
+      "has_archive": 1
+    },
+    {
+      "id": "5204",
+      "epg_id": "news.archive",
+      "title": "Archive News: Next Edition",
+      "lang": "en",
+      "start": "2026-01-15 11:00:00",
+      "end": "2026-01-15 12:00:00",
+      "description": "Invented upcoming bulletin that is not yet available for catch-up.",
+      "channel_id": "105",
+      "start_timestamp": "1768474800",
+      "stop_timestamp": "1768478400",
+      "now_playing": 0,
+      "has_archive": 0
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+﻿#EXTM3U x-tvg-url="https://epg.invalid/guide.xml" url-tvg="https://epg.invalid/guide.xml"
+# Synthetic M3U fixture: UTF-8 BOM + CRLF line endings. Hosts are .invalid.
+
+#EXTINF:-1 tvg-id="news.one" tvg-name="News One" tvg-logo="https://cdn.xtream.invalid/logos/news-one.png" group-title="News, Live",News One
+#EXTVLCOPT:http-referrer=https://referrer.invalid/
+https://stream.xtream.invalid/live/101.m3u8
+
+#EXTINF:12.5 tvg-id="sports.two" group-title="Sports",Sports, Live — 1080p
+#KODIPROP:inputstream.adaptive.manifest_type=hls
+https://stream.xtream.invalid/live/102.m3u8

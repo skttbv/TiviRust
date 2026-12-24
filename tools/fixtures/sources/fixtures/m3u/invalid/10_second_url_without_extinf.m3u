@@ -1,0 +1,4 @@
+#EXTM3U
+#EXTINF:-1,First
+https://stream.xtream.invalid/live/first.m3u8
+https://stream.xtream.invalid/live/orphan.m3u8

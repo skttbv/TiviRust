@@ -1,0 +1,7 @@
+#EXTM3U
+#EXTINF:-1 tvg-id="news.one" tvg-name="News One" tvg-logo="https://cdn.xtream.invalid/logos/news-one.png" group-title="News",News One
+https://stream.xtream.invalid/live/101.m3u8
+#EXTINF:-1 tvg-id="sports.two" tvg-name="Sports Two" tvg-logo="https://cdn.xtream.invalid/logos/sports-two.png" group-title="Sports",Sports Two
+https://stream.xtream.invalid/live/102.m3u8
+#EXTINF:0 tvg-id="docs.one" tvg-logo="https://cdn.xtream.invalid/logos/docs-one.png" group-title="Documentaries",Docs Channel
+https://stream.xtream.invalid/live/104.m3u8

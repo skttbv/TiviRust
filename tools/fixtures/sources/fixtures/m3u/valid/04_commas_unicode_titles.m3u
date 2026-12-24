@@ -1,0 +1,9 @@
+#EXTM3U
+#EXTINF:-1 tvg-id="canal.ñ" group-title="Noticias España",Canal Ñandú — Noticias, 24h
+https://stream.xtream.invalid/live/107.m3u8?canal=ñandú
+#EXTINF:-1 tvg-id="tokyo.uno" group-title="国際, 東京",Tokyo, 東京 & 世界
+https://stream.xtream.invalid/live/tokyo.m3u8
+#EXTINF:-1 tvg-id="cyrillic.one" group-title="Кино, ночь",Кино, ночь — 4K
+https://stream.xtream.invalid/live/cyr.m3u8
+#EXTINF:-1 tvg-id="emoji.one" group-title="Familia 🎬",Cine en casa 🍿, 24/7
+https://stream.xtream.invalid/live/emoji.m3u8

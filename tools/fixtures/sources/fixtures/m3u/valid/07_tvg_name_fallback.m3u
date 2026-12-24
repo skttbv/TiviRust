@@ -1,0 +1,7 @@
+#EXTM3U
+#EXTINF:-1 tvg-id="news.one" tvg-name="Fallback News",   
+https://stream.xtream.invalid/live/fallback-news.m3u8
+#EXTINF:-1 tvg-id="  sports.two  " tvg-name="Fallback Sports" tvg-logo=" https://cdn.xtream.invalid/logos/sports-two.png " group-title=" Sports ",Displayed Sports
+https://stream.xtream.invalid/live/displayed-sports.m3u8
+#EXTINF:-1 tvg-id="" tvg-name="Docs Channel" tvg-logo="   " group-title="",
+https://stream.xtream.invalid/live/docs-fallback.m3u8
