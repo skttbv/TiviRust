@@ -27,22 +27,22 @@
 | Fichero | Dispositivo / formato | Pantalla y estado | Qué aporta | Limitaciones |
 |---|---|---|---|---|
 | `01_5554_fresh_main_no_terms.png` | emulador 5554 · 2340×1080 | Principal vacía sin fuentes: icono, titular, subtítulo y dos botones (primario claro, secundario oscuro). | Estado vacío; jerarquía; foco/énfasis del primario; colores base sin velo. | Barra negra a la izquierda de 136 px (letterbox desigual). |
-| `02_5554_about.png` | emulador 5554 · 2340×1080 | Hoja *About* sobre la principal atenuada. | Geometría de hoja, velo, tipografía, ausencia de tarjetas. | Contenido mínimo; conserva la barra negra. |
+| `02_5554_about.png` | emulador 5554 · 2340×1080 | Hoja «Acerca de» sobre la principal atenuada. | Geometría de hoja, velo, tipografía, ausencia de tarjetas. | Contenido mínimo; conserva la barra negra. |
 | `03_5556_fresh_main_no_terms.png` | emulador 5556 · 2340×1080 | Principal vacía a ancho completo. | Medición limpia de vacío y botones. | Solo estado vacío. |
-| `04_5556_about.png` | emulador 5556 · 2340×1080 | Hoja *About* sobre vacío a ancho completo. | Confirma hoja anclada a la derecha. | — |
+| `04_5556_about.png` | emulador 5556 · 2340×1080 | Hoja «Acerca de» sobre vacío a ancho completo. | Confirma hoja anclada a la derecha. | — |
 | `05_5556_playlist_settings_update_on_app_start.png` | emulador 5556 · 2340×1080 | Guía con EPG vacío + hoja de opciones de lista; preview en negro. | Composición de guía, rail/grupos, timeline, preview 16:9, hoja con tarjetas y cabecera de sección azul. | Guía bajo velo; sin foco; preview sin señal; panel de info tapado en parte; nombres reales. |
-| `06_adt3_about.png` | ADT-3 · 1920×1080 | Guía con preview en reproducción + hoja *About*; toast inferior de long-Back. | Composición de guía a 960 dp; preview; hoja; toast. | EPG vacío; sin foco; panel de info tapado. |
+| `06_adt3_about.png` | ADT-3 · 1920×1080 | Guía con preview en reproducción + hoja «Acerca de»; toast inferior de long-Back. | Composición de guía a 960 dp; preview; hoja; toast. | EPG vacío; sin foco; panel de info tapado. |
 | `07_adt3_playlist_settings.png` | ADT-3 · 1920×1080 | Guía + hoja de opciones de lista, **con una fila enfocada** (relleno claro, texto oscuro). | Única captura de foco real en fila; estilos de fila normal/foco/cabecera/toggle; recorte de guía a 584 dp por la hoja. | EPG vacío; panel de info tapado; sin foco en la guía; nombres reales. |
 | `08_adt3_start_playback.png` | ADT-3 · 1920×1080 | Reproductor a pantalla completa con overlay de información al arrancar. | Composición y medidas del reproductor: logo, título, meta, píldoras, siguiente programa, reloj, barra superior. | Sin controles, timebar ni OSD de zapping; sin menús; contenido real. |
 
-### 2.2 `screenshots/verify/` (15 ficheros, solo 2 imágenes propias)
+### 2.2 `screenshots/verify/` (15 ficheros; 3 hashes únicos, 1 imagen nueva)
 
-Verificación del 2026-12-23 («quiet net»). No aporta estados nuevos:
+Verificación del 2026-12-23 («quiet net»). No aporta estados nuevos: 13 ficheros repiten tomas de `ui/` y solo `c1/c2/c3_settings` (un único hash) es nuevo:
 
 | Grupo (SHA-256 corto) | Ficheros | Equivale a | Nota |
 |---|---|---|---|
-| `87eeb928…` | `c1_01_main`, `c1_main`, `c1_main_final`, `c2_01_main`, `c2_main`, `c2_main_final`, `c3_01_main`, `c3_main`, `c3_main_final` | `ui/01…` | 9 ficheros idénticos byte a byte; tres ciclos sin cambios. |
-| `e8ac2e14…` | `c1_about`, `c2_about`, `c3_about` | `ui/02…` | Idénticos a 02. |
+| `87eeb928…` | `c1_01_main`, `c1_main`, `c1_main_final`, `c2_01_main`, `c2_main`, `c2_main_final`, `c3_01_main`, `c3_main`, `c3_main_final` | `ui/01…` | 9 ficheros de `verify/` idénticos byte a byte (10 con `ui/01…`); tres ciclos sin cambios. |
+| `e8ac2e14…` | `c1_about`, `c2_about`, `c3_about` | `ui/02…` | 3 ficheros de `verify/` idénticos a `ui/02…` (4 con ella). |
 | `55c8e7a0…` | `c1_settings`, `c2_settings`, `c3_settings` | — | **Hoja de Ajustes** sobre la principal vacía (inglés), 2340×1080, sin foco visible; índice de 10 secciones. Única captura de Ajustes. |
 
 ### 2.3 Estados que NO aparecen en el corpus
@@ -50,7 +50,7 @@ Verificación del 2026-12-23 («quiet net»). No aporta estados nuevos:
 - **Carga:** ningún spinner, skeleton o `DelayedProgressBar` visible.
 - **Vacío:** solo el vacío sin fuentes. No hay vacío de grupo, búsqueda, favoritos, historial ni EPG ausente (sí EPG con marcadores, que no es lo mismo).
 - **Error/offline:** ninguno. En recursos existen overlay de error y de bloqueo/PIN del reproductor; no capturados.
-- **Foco:** solo en el botón primario del vacío y en una fila de la hoja de opciones. No hay foco en grupos, filas de canal, celdas de programa, cabecera, rail, Ajustes, About, toggles, botones secundarios ni diálogos.
+- **Foco:** solo en el botón primario del vacío y en una fila de la hoja de opciones. No hay foco en grupos, filas de canal, celdas de programa, cabecera, rail, Ajustes, «Acerca de», toggles, botones secundarios ni diálogos.
 - **Selección vs foco:** ninguna captura muestra ambos a la vez en la guía; la distinción se apoya en `07` (foco claro en hoja) y en la selección oscura de grupo/canal actual bajo velo.
 - **Navegación:** sin overlay de canales sobre vídeo, menús contextuales, detalle de programa, búsqueda, teclado, diálogos, PIN ni «menu tiles».
 - **Reproductor:** sin controles, timebar, OSD de zapping, selector de audio/subtítulos, PiP ni error.
@@ -79,7 +79,7 @@ Capas de fondo a frente:
 
 Composición vertical centrada: icono de añadir lista (tres barras + signo más) en blanco, tinta ~88×65 dp (el layout reserva un drawable de 112 dp); titular de 24 sp (`#F0F1F1`); subtítulo de 16 sp (`#9FA1A2`); dos botones en fila con 16 dp de separación: primario en **píldora clara** `#E0E2E4` (~100×40 dp, radio 20 dp, texto oscuro) y secundario `#25272A` (~80×40 dp, texto claro). Sin tarjeta ni borde; el bloque flota sobre `#101316`. El primario está en estado de foco/énfasis (foco inicial).
 
-### 3.3 Hoja lateral común (Ajustes, About, opciones de lista; `02`, `04`, `05`, `06`, `07`, `c1_settings`)
+### 3.3 Hoja lateral común (Ajustes, «Acerca de», opciones de lista; `02`, `04`, `05`, `06`, `07`, `c1_settings`)
 
 - **Contenedor:** 720×1016 px = **360×508 dp**, anclado a la derecha, márgenes 16 dp arriba/abajo/derecha, **radio 12 dp**, fondo `#1D2023`, sombra difusa de ~8–12 px, sin borde. Velo negro ≈60 % sobre toda la pantalla (el fondo pasa de `#101316` a `#060809`; el relleno seleccionado de `#25272A` a `#0F1011`).
 - **Cabecera:** título 20 sp (`#F1F1F1`) a 24 dp del borde de la hoja; sin botón de cerrar visible (se sale con Back).
@@ -87,7 +87,7 @@ Composición vertical centrada: icono de añadir lista (tres barras + signo más
 - **Filas:** 40 dp de alto y paso; texto 16 sp a 24 dp del borde (16 dp dentro de la tarjeta); valor a la derecha en gris; toggles azules alineados a la derecha. Fila enfocada: 344×40 dp, relleno `#E1E3E5`, radio 8 dp, texto casi negro; sin borde, sombra ni cambio de tamaño.
 - **Cabeceras de sección:** ~14 sp, color acento `#90CAF9`, fuera de las tarjetas, alineadas a 24 dp.
 - **Ajustes (`c1_settings`):** una tarjeta con 10 filas (índice de secciones de la app).
-- **About (`02`, `04`, `06`):** sin tarjeta; título y dos pares etiqueta/valor (16 sp); versión y etiqueta de producto de pago. Sin logos ni botones.
+- **«Acerca de» (`02`, `04`, `06`):** sin tarjeta; título y dos pares etiqueta/valor (16 sp); versión y etiqueta de producto de pago. Sin logos ni botones.
 - **Opciones de lista (`05`, `07`):** título con el nombre de la lista; tarjeta con filas de opciones; cabecera azul de «opciones de actualización»; tarjeta con actualizar, intervalo (valor 24) y actualizar al abrir (toggle); tarjeta con acción destructiva; estado de la última actualización debajo. En `07` la fila enfocada mide 344×40 dp en y≈282–321,5 dp.
 - **Toggles:** píldora azul (acento) con pomo claro a la derecha en activo; tamaño exacto no medido (~44×24 dp a ojo; `NO VERIFICADO`).
 
@@ -111,7 +111,27 @@ Composición vertical centrada: icono de añadir lista (tres barras + signo más
 - **Diálogos:** recursos de programación de grabación (fecha, hora, duración, repetición, nombre; guardar/eliminar) — fuera de Fase 1.
 - **Controles del reproductor:** rejilla horizontal de 186/162 dp, textos 32 sp, botones circulares con etiqueta de hasta 160 dp; no capturado.
 - **Ajustes:** pantallas de preferencias (`PreferenceScreen`/`PreferenceCategory`/`SwitchPreference`), no layouts a medida; su aspecto no está capturado salvo el índice de Ajustes sin foco.
-- **Pantallas fuera de alcance:** hay recursos de Premium/cuenta/billing, grabación, parental y remapeo de mando; **no se replican** (ver §8.1 de la spec).
+- **Pantallas fuera de alcance:** hay recursos de Premium/cuenta/facturación, grabación, control parental y remapeo de mando; **no se replican** (ver §8.1 de la spec).
+
+### 3.7 Mediciones agregadas de recursos (`OBSERVADO`; sonda local sobre los 119 XML)
+
+Recuento de atributos en los 119 XML descifrados con la sonda local de lectura AXML (no se versiona; solo agregados). Es la base de los histogramas que cita la spec (§3.2, §3.3) y de la afirmación sobre `marquee`:
+
+| Atributo / familia | Recuento |
+|---|---|
+| `textSize` | 16 sp ×61 · 12 sp ×37 · 14 sp ×35 · 24 sp ×13 · 18 sp ×12 · 13 sp ×9 · 20 sp ×8 · 32 sp ×2 · 28 sp ×2 · 11 sp ×1 (más 4 referencias a estilo sin literal) |
+| `*dp` más frecuentes | 0 dp ×229 · 8 dp ×155 · 16 dp ×142 · 12 dp ×98 · 24 dp ×81 · 20 dp ×59 · 1 dp ×47 · 2 dp ×45 · 4 dp ×45 · 6 dp ×39 · 40 dp ×29 · 14 dp ×29 · 3 dp ×16 · 10 dp ×15 · 48 dp ×14 |
+| `maxLines` | 1 ×48 · 2 ×5 · 3 ×3 · 4 ×2 |
+| `ellipsize` | `END` (3) ×58 · `MARQUEE` (4) ×23 atributos, repartidos en **21 ficheros XML** (la cadena «marquee» aparece en 21 ficheros; 23 es el número de atributos, no de ficheros) |
+| `paddingStart` | 16 dp ×19 · 12 dp ×9 · 8 dp ×7 · 24 dp ×4 · 20 dp ×4 (más 3 referencias) |
+| `paddingTop` | 8 dp ×15 · 80 dp ×4 · 6 dp ×4 · 12 dp ×3 · 20 dp ×3 |
+| `paddingBottom` | 16 dp ×12 · 8 dp ×9 · 24 dp ×5 · 9 dp ×3 · 2 dp ×3 |
+| `layout_marginStart` | 12 dp ×51 · 16 dp ×30 · 8 dp ×26 · 24 dp ×14 · 2 dp ×8 · 6 dp ×6 |
+| `layout_marginTop` | 8 dp ×34 · 1 dp ×26 · 24 dp ×16 · 4 dp ×16 · 16 dp ×14 · 6 dp ×12 |
+| `layout_marginEnd` | 8 dp ×24 · 24 dp ×17 · 16 dp ×14 · 12 dp ×14 · 40 dp ×7 · 6 dp ×5 |
+| Duraciones de animación en XML | Ninguna (`duration` no aparece en los 119 recursos); los timings de §8 salen de smali |
+
+**Filas visibles en la referencia (`INFERIDO`):** con preview de 180 dp en y=12, cabecera temporal en y≈216–230 dp y filas de 40 dp de paso, en un lienzo de 960×540 dp caben **7 filas completas y una parcial** (≈232–540 dp). No es un dato medido directamente: se deriva de la geometría observada y de la calibración 2 px/dp.
 
 ## 4. Paleta observada
 
@@ -180,10 +200,10 @@ Medidas en px y su equivalente en dp con 2 px/dp (las coordenadas son del lienzo
 | Uso | Tamaño observado |
 |---|---|
 | Vacío: titular / subtítulo | 24 sp / 16 sp |
-| Título de hoja (About/Ajustes/lista) | 20 sp |
+| Título de hoja («Acerca de»/Ajustes/lista) | 20 sp |
 | Filas de hoja y grupos | 16 sp |
 | Cabecera de sección en hoja | ~14 sp |
-| About: etiqueta / valor | 16 sp / 16 sp |
+| «Acerca de»: etiqueta / valor | 16 sp / 16 sp |
 | Guía: fecha/hora y marcas | 16 sp |
 | Guía: número / nombre de canal | ~14 sp / ~16 sp |
 | Programa en celda | ~16 sp; el actual, algo más claro, no más grande |
@@ -242,7 +262,7 @@ Medidas en px y su equivalente en dp con 2 px/dp (las coordenadas son del lienzo
 - **Arranque sin listas:** principal vacía con dos acciones (añadir lista / ajustes); foco inicial en añadir. No hay evidencia de cómo se llega a términos.
 - **Guía con lista:** rail de secciones + grupos + canales + timeline + preview + panel de info; la lista de canales y la parrilla comparten scroll vertical; el tiempo es horizontal; el panel se actualiza con el canal/programa; el preview puede reproducir o estar negro; hay ajustes de auto-reproducción y permanencia.
 - **Opciones de lista:** hoja lateral con ajustes de la fuente, actualización (manual, intervalo por horas con valor 24, actualizar al abrir), borrado y estado de la última actualización.
-- **Ajustes:** índice de 10 secciones; cada una abre su propia pantalla de preferencias; **no hay capturas** de ninguna sección abierta. La sección About extendida (actualizaciones, cuenta, billing, términos) está en su mayoría fuera de alcance.
+- **Ajustes:** índice de 10 secciones; cada una abre su propia pantalla de preferencias; **no hay capturas** de ninguna sección abierta. La sección «Acerca de» extendida (actualizaciones, cuenta, facturación, términos) está en su mayoría fuera de alcance.
 - **Reproductor:** overlay de información al iniciar (08); controles y timebar en recursos, no capturados; overlay de error y bloqueo/PIN en `PlayerLayout`; dos `ViewSwitcher` para paneles de info; `ViewStub` para panel de canales.
 
 ### 9.1 Opciones de la referencia relevantes para Fase 1
@@ -253,7 +273,7 @@ Medidas en px y su equivalente en dp con 2 px/dp (las coordenadas son del lienzo
 - **Reproductor:** prioridades HW/SW, auto frame rate, resolución, tunneled, audio (idioma automático, surround, passthrough), subtítulos (idioma automático, CC), búfer, timeshift (off por defecto), saltos, detener inactivo, reproductor externo.
 - **Mando:** remapeo de OK/OK largo, Back/Back largo, Izq./Der., Arriba/Abajo, Page Up/Down, Menú/Menú largo, Play/Pausa, Stop, Rewind, Fast Forward, Record, Backspace, Info, Guía, Subtítulos, Audio, Último canal, Marcador, teclas de color, teclas 0–9 y añadir tecla; entrada de número de canal; usar RW/FF/Pausa en catch-up; Izq./Der./Arriba/Abajo para seek o zapping.
 - **Otros:** búsqueda por voz, historial de búsqueda, favoritos primero en búsqueda; recordatorios; auto-arranque; acción de inicio; backup local/auto-backup; PiP al pulsar Home (off por defecto); confirmar salida con segundo Back (off por defecto); User-Agent; proxy UDP.
-- **Fuera de Fase 1 o fuera de alcance:** grabación/DVR, parental/PIN, Premium/cuenta/billing (excluido por producto), catch-up, timeshift, Stalker, Trakt/OpenSubtitles/Drive, móvil/tablet.
+- **Fuera de Fase 1 o fuera de alcance:** grabación/DVR, parental/PIN, Premium/cuenta/facturación (excluido por producto), catch-up, timeshift, Stalker, Trakt/OpenSubtitles/Drive, móvil/tablet.
 
 ### 9.2 Pistas de botones, Back y overlays
 
@@ -282,10 +302,10 @@ Medidas en px y su equivalente en dp con 2 px/dp (las coordenadas son del lienzo
 10. **Tipografía real**: familia, pesos, interlineado, 2 líneas y textos largos; escalado de las 4 opciones.
 11. **Idiomas**: solo inglés y español; sin RTL, textos largos ni traducciones incompletas.
 12. **EPG real**: los programas están vacíos; no se puede medir truncado de títulos, descripción, progreso ni iconos de estado.
-13. **About/Ajustes completos** y qué debe mostrar el About de TiviRust (versión, build, licencias, privacidad).
+13. **«Acerca de»/Ajustes completos** y qué debe mostrar el «Acerca de» de TiviRust (versión, build, licencias, privacidad).
 14. **TV real**: 1080p/4K, overscan, legibilidad a 2–3 m, mando físico y rendimiento.
 
-**Preguntas al owner derivadas (la spec las resuelve como propuesta en §8.2):** patrón de foco invertido + selección oscura; calibración 2 px/dp y medidas; qué hacer con las opciones de Premium/cuenta/billing (excluidas); contenido del About; mapa de botones/Back y easing propios; preview 16:9 en vivo o estático.
+**Preguntas al owner derivadas (la spec las resuelve como propuesta en §8.2):** patrón de foco invertido + selección oscura; calibración 2 px/dp y medidas; qué hacer con las opciones de Premium/cuenta/facturación (excluidas); contenido de «Acerca de»; mapa de botones/Back y easing propios; preview 16:9 en vivo o estático.
 
 **Lo que este anexo no hace:** no fija tokens, geometría, copy ni decisiones de producto; no es una comparación en app real; no declara paridad; no sustituye la revisión del owner ni la revisión independiente.
 
@@ -311,7 +331,7 @@ Medidas en px y su equivalente en dp con 2 px/dp (las coordenadas son del lienzo
 | Reproducción (prefs) | `decompiled/resources/res_3ilc2hdN.xml` |
 | Mando (remapeo) | `decompiled/resources/res_h475lc5.xml` |
 | General / backup / PiP / doble Back | `decompiled/resources/res_29vdlcmk.xml` |
-| About extendido | `decompiled/resources/res_2ctphj8n.xml` |
+| «Acerca de» extendido | `decompiled/resources/res_2ctphj8n.xml` |
 | Listas / grupos (prefs) | `decompiled/resources/res_19ku584s.xml`, `res_rmuq6E.xml` |
 | Opciones por canal | `decompiled/resources/res_1lmkbbrg.xml` |
 | Grabación / programación; parental | `res_2en4h40F.xml`, `res_24a6rinE.xml`, `res_3lnp48uS.xml`; `res_ujqmj9-.xml` |

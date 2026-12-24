@@ -99,7 +99,7 @@ Tipos: `text` = texto normal (AA ≥4.5; AAA ≥7.0); `large` = texto grande (AA
 
 ## 2. Paleta propuesta (normativa en la spec §3.1)
 
-> Los valores y nombres de esta sección son los de [docs/visual-spec.md §3.1](../visual-spec.md#31-color). En las tablas, «placa de medios» = `overlay.media.plate` (`#060809` al 88 %), «scrim fuerte» = `overlay.media.strong` (`#060809` al 94 %), «atenuación de fondo tras diálogo» = `overlay.media.dim` (`#060809` al 80 %); `bg.scrim` es el color compuesto `#060809` del velo modal sobre `bg.base`.
+> Los valores y nombres de esta sección son los de [docs/visual-spec.md §3.1](../visual-spec.md#31-color). En las tablas, «placa de medios» = `overlay.media.plate` (`#060809` al 88 %), «scrim fuerte» = `overlay.media.strong` (`#060809` al 94 %), «atenuación de fondo tras diálogo» = `overlay.media.dim` (`#060809` al 80 %). `bg.scrim` es una **capa negra (`#000000`) al 60 %**: su compuesto sobre `bg.base` (`#101316`) es `#060809`, que es el fondo que usan las filas de `bg.scrim` (texto que se apoye en el velo; en la spec el texto va sobre paneles opacos o sobre `overlay.media.*`). No confundir con `#060809` al 60 %, que daría `#0A0C0E`.
 
 
 | Token | Hex | Luminancia relativa | Uso |
@@ -117,7 +117,7 @@ Tipos: `text` = texto normal (AA ≥4.5; AAA ≥7.0); `large` = texto grande (AA
 | `text.primary` | `#E8EBEE` | 0.8275 | Títulos, nombres de canal, etiquetas de acción, texto de diálogo. |
 | `text.secondary` | `#B4BEC9` | 0.5075 | Descripciones, metadatos, horas, ayudas. |
 | `text.tertiary` | `#9CA7B3` | 0.3796 | Texto auxiliar de menor énfasis (contadores, textos de apoyo no críticos). |
-| `text.disabled` | `#8C97A3` | 0.3035 | Contenido no disponible; informativo: cumple AA sobre base/surface/raised y bg.scrim. No usar en selection.fill ni como única señal de estado. |
+| `text.disabled` | `#8C97A3` | 0.3035 | Contenido no disponible; informativo: cumple AA sobre base/surface/raised. No usar en selection.fill, bg.scrim ni como única señal de estado. |
 | `text.inverse` | `#0B0E12` | 0.0043 | Texto oscuro sobre superficies claras (foco, botón primario, chips). |
 | `text.on-accent` | `#06121E` | 0.0057 | Texto/icono oscuro sobre relleno accent. |
 | `text.on-media` | `#FFFFFF` | 1.0000 | Texto principal sobre vídeo o placa de medios (siempre con scrim/placa). |
@@ -210,12 +210,11 @@ Tipos: `text` = texto normal (AA ≥4.5; AAA ≥7.0); `large` = texto grande (AA
 | text.disabled sobre bg.base | text | `#8C97A3` | `#101316` | 0.3035 | 0.0063 | **6.28:1** | ✓ | ✓ | ✗ |
 | text.disabled sobre bg.surface | text | `#8C97A3` | `#1D2023` | 0.3035 | 0.0142 | **5.51:1** | ✓ | ✓ | ✗ |
 | text.disabled sobre bg.raised | text | `#8C97A3` | `#2B2E31` | 0.3035 | 0.0269 | **4.60:1** | ✓ | ✓ | ✗ |
-| text.primary sobre bg.scrim (#060809 opaco) | text | `#E8EBEE` | `#060809` | 0.8275 | 0.0023 | **16.77:1** | ✓ | ✓ | ✓ |
-| text.secondary sobre bg.scrim (#060809 opaco) | text | `#B4BEC9` | `#060809` | 0.5075 | 0.0023 | **10.65:1** | ✓ | ✓ | ✓ |
-| text.tertiary sobre bg.scrim (#060809 opaco) | text | `#9CA7B3` | `#060809` | 0.3796 | 0.0023 | **8.21:1** | ✓ | ✓ | ✓ |
-| text.disabled sobre bg.scrim (#060809 opaco) | text | `#8C97A3` | `#060809` | 0.3035 | 0.0023 | **6.76:1** | ✓ | ✓ | ✗ |
-| accent sobre bg.scrim (#060809 opaco) | text | `#90CAF9` | `#060809` | 0.5501 | 0.0023 | **11.47:1** | ✓ | ✓ | ✓ |
-| danger sobre bg.scrim (#060809 opaco) | text | `#FF8A85` | `#060809` | 0.4113 | 0.0023 | **8.82:1** | ✓ | ✓ | ✓ |
+| text.primary sobre bg.scrim (compuesto #060809 sobre bg.base) | text | `#E8EBEE` | `#060809` | 0.8275 | 0.0023 | **16.77:1** | ✓ | ✓ | ✓ |
+| text.secondary sobre bg.scrim (compuesto #060809 sobre bg.base) | text | `#B4BEC9` | `#060809` | 0.5075 | 0.0023 | **10.65:1** | ✓ | ✓ | ✓ |
+| text.tertiary sobre bg.scrim (compuesto #060809 sobre bg.base) | text | `#9CA7B3` | `#060809` | 0.3796 | 0.0023 | **8.21:1** | ✓ | ✓ | ✓ |
+| accent sobre bg.scrim (compuesto #060809 sobre bg.base) | text | `#90CAF9` | `#060809` | 0.5501 | 0.0023 | **11.47:1** | ✓ | ✓ | ✓ |
+| danger sobre bg.scrim (compuesto #060809 sobre bg.base) | text | `#FF8A85` | `#060809` | 0.4113 | 0.0023 | **8.82:1** | ✓ | ✓ | ✓ |
 
 ### B. Texto y semántica sobre fondos teñidos (.subtle)
 
@@ -277,8 +276,8 @@ Tipos: `text` = texto normal (AA ≥4.5; AAA ≥7.0); `large` = texto grande (AA
 | player.progress.track sobre scrim fuerte 94 % · peor caso vídeo blanco | ui | `#77828E` | `#151718` | 0.2184 | 0.0084 | **4.60:1** | ✓ | ✓ | ✗ |
 | player.progress.fill sobre scrim fuerte 94 % · peor caso vídeo blanco | ui | `#FFFFFF` | `#151718` | 1.0000 | 0.0084 | **17.99:1** | ✓ | ✓ | ✓ |
 | player.progress.track sobre placa 88 % · peor caso vídeo blanco | ui | `#77828E` | `#242627` | 0.2184 | 0.0191 | **3.89:1** | ✗ | ✓ | ✗ |
-| player.progress.track sobre bg.scrim opaco | ui | `#77828E` | `#060809` | 0.2184 | 0.0023 | **5.13:1** | ✓ | ✓ | ✗ |
-| player.progress.fill sobre bg.scrim opaco | ui | `#FFFFFF` | `#060809` | 1.0000 | 0.0023 | **20.07:1** | ✓ | ✓ | ✓ |
+| player.progress.track sobre bg.scrim (compuesto #060809) | ui | `#77828E` | `#060809` | 0.2184 | 0.0023 | **5.13:1** | ✓ | ✓ | ✗ |
+| player.progress.fill sobre bg.scrim (compuesto #060809) | ui | `#FFFFFF` | `#060809` | 1.0000 | 0.0023 | **20.07:1** | ✓ | ✓ | ✓ |
 
 ### E. Foco y controles: anillo, relleno invertido y filo sobre fondos y vídeo
 
@@ -331,7 +330,7 @@ Tipos: `text` = texto normal (AA ≥4.5; AAA ≥7.0); `large` = texto grande (AA
 
 ## 4. Comprobación y lectura
 
-**0 parejas exigibles por debajo del umbral.** Todas las parejas de tipo `text` cumplen AA ≥4.5:1; todas las `large`/`ui` cumplen ≥3.0:1. Mínimos de la propuesta: `text.disabled` sobre `bg.raised` 4.60:1 (texto no esencial; el resto de texto ≥4.64:1), `border.control` sobre `selection.fill` 3.07:1 (UI), `focus.fill` sobre `bg.raised` 10.61:1, anillo de foco ≥12.0:1 sobre superficies oscuras, filo `focus.edge` 20.07:1 sobre vídeo blanco, texto sobre placa de medios 13.68–15.20:1 en el peor caso.
+**0 parejas exigibles por debajo del umbral.** Todas las parejas de tipo `text` cumplen AA ≥4.5:1; todas las `large`/`ui` cumplen ≥3.0:1. Mínimos de la propuesta: `text.disabled` sobre `bg.raised` 4.60:1 (texto no esencial; el resto de texto ≥4.64:1), `border.control` sobre `selection.fill` 3.07:1 (UI), `focus.fill` sobre `bg.raised` 10.61:1, anillo de foco ≥12.0:1 sobre superficies oscuras, filo `focus.edge` 20.07:1 sobre vídeo blanco, texto principal sobre placa de medios 15.20:1 en el peor caso (secundario 10.81:1, terciario 8.43:1).
 
 **Fallos del borrador que motivaron el cambio:** `accent` `#3B82F6` sobre `bg.raised` 4.35:1 y sobre `bg.focus` 3.52:1; texto blanco sobre `accent` 3.68:1; `text.disabled` 4.11 / 3.76 / 3.38 / 2.73:1; `stroke.subtle` 1.52 / 1.40 / 1.25:1 como borde de control; `bg.focus` frente a base/surface/raised 1.50 / 1.38 / 1.24:1; `focus.ring` blanco sobre vídeo blanco 1.00:1 sin filo. Todos ellos quedan corregidos en la propuesta (sección 2 y 3).
 
