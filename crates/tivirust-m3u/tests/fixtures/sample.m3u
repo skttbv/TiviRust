@@ -1,0 +1,25 @@
+﻿#EXTM3U x-tvg-url="https://epg.invalid/guide.xml"
+# Synthetic fixture for TiviRust parser tests. All hosts use the reserved .invalid TLD.
+
+#EXTINF:-1 tvg-id="news.one" tvg-name="News One" tvg-logo="https://cdn.invalid/logos/news-one.png" group-title="News",News One
+#EXTVLCOPT:http-referrer=https://referrer.invalid/
+https://stream.invalid/news-one.m3u8
+
+#EXTINF:0 tvg-id="sports.two" tvg-logo="https://cdn.invalid/logos/sports-two.png" group-title="Sports, Live",Sports Two: Live & Loud
+#KODIPROP:inputstream.adaptive.manifest_type=hls
+https://stream.invalid/sports-two.m3u8
+
+#EXTINF:-1 tvg-id="" tvg-name="Docs Channel" tvg-logo="https://cdn.invalid/logos/docs.png" tvg-chno="7",   
+#EXTGRP:Documentaries
+https://stream.invalid/docs.m3u8
+
+#EXTINF:-1,Local Radio, UK & IE
+#EXTGRP:Radio
+https://radio.invalid/local-radio
+
+#EXTINF:-1 tvg-name="Fallback Name",   
+https://stream.invalid/fallback.m3u8
+
+#EXTGRP:Music
+#EXTINF:12.5,Music One
+https://music.invalid/one

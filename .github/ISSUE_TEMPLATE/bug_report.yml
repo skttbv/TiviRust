@@ -1,0 +1,77 @@
+name: Informe de error
+description: Algo no funciona como se espera en el código, las herramientas o la documentación.
+title: "[Bug]: "
+labels: ["type/bug", "status/needs-triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Gracias por informar. **No incluyas credenciales, URLs de suscripción, listas reales, capturas con datos personales ni contenido de terceros.** Para vulnerabilidades usa el aviso privado de seguridad.
+
+  - type: textarea
+    id: resumen
+    attributes:
+      label: Resumen
+      description: ¿Qué falla y qué impacto tiene?
+      placeholder: Al importar una lista M3U con atributos sin comillas...
+    validations:
+      required: true
+
+  - type: textarea
+    id: pasos
+    attributes:
+      label: Pasos para reproducir
+      description: Usa datos sintéticos y el mínimo necesario.
+      placeholder: |
+        1. ...
+        2. ...
+        3. ...
+    validations:
+      required: true
+
+  - type: textarea
+    id: esperado
+    attributes:
+      label: Resultado esperado
+    validations:
+      required: true
+
+  - type: textarea
+    id: obtenido
+    attributes:
+      label: Resultado obtenido
+    validations:
+      required: true
+
+  - type: input
+    id: version
+    attributes:
+      label: Versión o commit
+      description: SHA del commit, rama o futura versión. Si aún no hay app, indica el comando que falla.
+    validations:
+      required: true
+
+  - type: input
+    id: entorno
+    attributes:
+      label: Entorno
+      description: SO, Rust, dispositivo/Android/ABI o cualquier dato relevante. No incluyas datos personales.
+
+  - type: textarea
+    id: evidencia
+    attributes:
+      label: Evidencia saneada (opcional)
+      description: Logs, salida de error o captura con datos inventados. Revisa que no haya tokens ni URLs privadas.
+      render: text
+
+  - type: checkboxes
+    id: comprobaciones
+    attributes:
+      label: Comprobaciones
+      options:
+        - label: He buscado issues existentes y no he encontrado este problema.
+          required: true
+        - label: El informe no contiene secretos, credenciales, listas reales ni datos personales.
+          required: true
+        - label: He leído la hoja de ruta y entiendo si esta función está dentro del alcance actual.
+          required: true

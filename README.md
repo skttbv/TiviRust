@@ -1,0 +1,104 @@
+# TiviRust
+
+[![CI](https://github.com/skttbv/TiviRust/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/skttbv/TiviRust/actions/workflows/ci.yml)
+[![Licencia: GPL-3.0-or-later](https://img.shields.io/badge/license-GPL--3.0--or--later-blue)](LICENSE)
+
+**Reproductor IPTV para Android TV, local-first, gratuito y open source.**
+
+TiviRust nace para llevar a la televisión una experiencia de guía, directo y mando tan cuidada como la de las mejores apps del sector, pero con código, diseño y marca propios. El proyecto se inspira en la experiencia de usuario de TiviMate; **no está afiliado a Armobsoft ni reutiliza su código, recursos o marca**.
+
+> **Estado: Fase 0 — fundaciones y PoC.** Todavía no hay una app instalable ni un APK. Esta primera base deja el terreno preparado para validar el stack y empezar el MVP sin deuda innecesaria.
+
+## Enfoque
+
+- **Rust-first, no Rust-only.** La lógica de producto, los proveedores, el EPG, la biblioteca, las reglas de DVR y la persistencia viven en Rust. Un host Android fino en Kotlin asume lo que Android resuelve mejor: Media3, ciclo de vida, alarmas, Keystore, PiP y servicios en primer plano. Véase [ADR-0001](docs/adr/0001-rust-first-android-host.md).
+- **Local-first y sin cuentas.** Sin registro, activación, billing, nube propia ni telemetría. Las credenciales y los datos se quedan en el dispositivo. El usuario aporta sus propias fuentes legales; TiviRust no incluye ni distribuye listas ni contenido.
+- **La guía y el mando son el producto.** D-pad, foco, rendimiento en TV y una guía cómoda con miles de canales son requisitos de primera clase, no un pulido posterior.
+- **Clean-room.** Implementación independiente a partir de estándares públicos, documentación y comportamiento observable. Nada de código, assets ni secretos ajenos. Véase [docs/clean-room.md](docs/clean-room.md).
+
+La shell de UI —NSH en Rust o Jetpack Compose for TV en Kotlin— está deliberadamente **pendiente de un spike**; no se fija en código hasta validarla con mando y TV real. Véase [ADR-0002](docs/adr/0002-ui-shell-spike.md).
+
+## Qué hay ya en el repositorio
+
+| Pieza | Estado |
+|---|---|
+| [`crates/tivirust-core`](crates/tivirust-core) | Modelo de dominio mínimo, sin I/O ni dependencias de Android |
+| [`crates/tivirust-m3u`](crates/tivirust-m3u) | Parser de listas M3U/M3U8 extendidas con pruebas y fixtures sintéticos |
+| [Documentación](docs) | Alcance, arquitectura, hoja de ruta, clean-room, desarrollo y ADRs |
+| [CI y plantillas](.github) | Formato, Clippy, tests, rustdoc, plantillas de issues/PR y Dependabot |
+| Gobernanza | Licencia GPL-3.0-or-later, DCO, código de conducta y política de seguridad |
+
+**Todavía no existe:** app Android/APK, reproductor Media3, UI de guía, parser XMLTV, cliente Xtream, base de datos, DVR ni sistema de diseño. La app Android se creará cuando el [spike de UI](https://github.com/skttbv/TiviRust/issues) y los PoC de Fase 0 den luz verde; hasta entonces [`apps/android-tv`](apps/android-tv/README.md) queda reservado.
+
+## Empezar en local
+
+Requisitos: Git y [Rust](https://rustup.rs). El repositorio fija la toolchain en [`rust-toolchain.toml`](rust-toolchain.toml) (Rust 1.98.1 con `rustfmt` y `clippy`).
+
+```bash
+git clone https://github.com/skttbv/TiviRust.git
+cd TiviRust
+
+rustup show
+./scripts/check.sh
+```
+
+Si prefieres ejecutar los pasos a mano (o si `cargo` no está en tu `PATH`, caso que el script resuelve):
+
+```bash
+cargo fmt --all -- --check
+cargo clippy --workspace --all-targets --all-features -- -D warnings
+cargo test --workspace --all-targets --all-features
+cargo doc --workspace --no-deps --open
+```
+
+El host Android necesitará además JDK, Android SDK/NDK y la integración Rust↔Kotlin, que se incorporarán tras el spike. La guía completa está en [docs/development.md](docs/development.md).
+
+## Estructura
+
+```text
+.
+├── crates/
+│   ├── tivirust-core/      Dominio puro y tipos compartidos (empieza aquí)
+│   └── tivirust-m3u/       Adaptador M3U/M3U8 → dominio
+├── apps/
+│   └── android-tv/         Reservado para el host Android (tras el spike)
+├── docs/
+│   ├── adr/                Decisiones de arquitectura
+│   ├── architecture.md     Límites, puertos, datos y reproducción
+│   ├── clean-room.md       Reglas de procedencia e independencia
+│   ├── development.md      Entorno, calidad, pruebas y flujo de trabajo
+│   ├── product-brief.md    Visión, principios y alcance del MVP
+│   └── roadmap.md          Fases, criterios de salida y siguientes pasos
+├── .github/                CI, plantillas, Dependabot y CODEOWNERS
+├── CONTRIBUTING.md         Cómo proponer y enviar cambios
+├── DCO                     Developer Certificate of Origin 1.1
+├── SECURITY.md             Cómo reportar una vulnerabilidad
+└── LICENSE                 GPL-3.0-or-later
+```
+
+## Hoja de ruta en una mirada
+
+| Fase | Resultado | Estado |
+|---|---|---|
+| **0 · Fundaciones y PoC** | Stack validado, decisiones cerradas y base reproducible | **En curso** |
+| **1 · MVP publicable** | M3U/Xtream, EPG, guía, directo, favoritos/historial, búsqueda y UI de TV; es/en; Android 9–15 | Planificado |
+| **2 · v1 recortada** | VOD/series, catch-up, grabar ahora, PiP/multiview, parental, backup y 4–6 idiomas | Planificado |
+| **3 · v1 núcleo** | DVR programado/recurrente, timeshift, recordatorios, Stalker, integraciones principales | Planificado |
+| **4 · Casi 1:1 funcional** | Trakt, OpenSubtitles, SMB, voz, cast, 32 idiomas, Android 7+ y móvil/tablet | Exploratorio |
+
+Las fases y sus criterios de *go/no-go* están en [docs/roadmap.md](docs/roadmap.md); el trabajo accionable vive en [Issues](https://github.com/skttbv/TiviRust/issues) y [Milestones](https://github.com/skttbv/TiviRust/milestones).
+
+## Contribuir
+
+Antes de abrir un issue o un PR, lee [CONTRIBUTING.md](CONTRIBUTING.md), [docs/clean-room.md](docs/clean-room.md) y el [código de conducta](CODE_OF_CONDUCT.md). Los commits deben ir firmados con `git commit -s` (DCO). No publiques listas reales, URLs con credenciales, capturas con datos personales ni material de terceros.
+
+¿Has encontrado un problema de seguridad? No abras un issue público: sigue [SECURITY.md](SECURITY.md).
+
+## Licencia, marca y aviso legal
+
+- El código de este repositorio se distribuye bajo **GNU GPL v3.0 o posterior** (`GPL-3.0-or-later`); consulta [LICENSE](LICENSE). Las contribuciones se aceptan bajo la misma licencia y con DCO.
+- **TiviRust es un nombre de trabajo** y puede cambiar antes de una release pública. El proyecto no está afiliado ni patrocinado por Armobsoft FZE. «TiviMate» se menciona únicamente de forma descriptiva; no se usan su logo, icono, paquete ni recursos.
+- TiviRust es un reproductor neutral: no incluye, vende ni facilita listas, contenido ni acceso a servicios de terceros. Cada usuario es responsable de usar fuentes legales y de cumplir sus términos.
+- Fuera de alcance por diseño: cuentas, activación de dispositivos, billing, sincronización en nube, telemetría, publicidad, bypass de licencias o anti-tamper y DRM circumvention.
+
+La documentación está en español y el código, los identificadores y el rustdoc en inglés. Las traducciones de la documentación son bienvenidas.

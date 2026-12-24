@@ -1,0 +1,64 @@
+name: Propuesta de funcionalidad
+description: Propón una mejora de producto, de experiencia o de documentación.
+title: "[Propuesta]: "
+labels: ["type/feature", "status/needs-triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Empieza por el problema, no por la solución. Recuerda que el MVP es deliberadamente estrecho; las ideas para fases posteriores son bienvenidas, pero se etiquetan y planifican aparte. **No incluyas datos, listas ni contenido real.**
+
+  - type: textarea
+    id: problema
+    attributes:
+      label: Problema o necesidad
+      description: ¿Qué dificultad tiene hoy el usuario? ¿A quién afecta y en qué contexto?
+    validations:
+      required: true
+
+  - type: textarea
+    id: propuesta
+    attributes:
+      label: Propuesta
+      description: ¿Qué comportamiento propones? Describe la experiencia, no una implementación concreta si no es imprescindible.
+    validations:
+      required: true
+
+  - type: textarea
+    id: alternativas
+    attributes:
+      label: Alternativas consideradas
+      description: Qué otras opciones existen y por qué esta es preferible.
+
+  - type: dropdown
+    id: fase
+    attributes:
+      label: Fase sugerida
+      description: Consulta docs/roadmap.md. Si no lo sabes, elige la última opción.
+      options:
+        - Fase 0 · Fundaciones y PoC
+        - Fase 1 · MVP publicable
+        - Fase 2 · v1 recortada
+        - Fase 3 · v1 núcleo
+        - Fase 4 · Casi 1:1 funcional
+        - No lo sé / a valorar
+    validations:
+      required: true
+
+  - type: textarea
+    id: contexto
+    attributes:
+      label: Contexto adicional
+      description: Referencias públicas, estándares, bocetos propios o criterios de aceptación.
+
+  - type: checkboxes
+    id: comprobaciones
+    attributes:
+      label: Comprobaciones
+      options:
+        - label: He leído el brief de producto y la hoja de ruta.
+          required: true
+        - label: La propuesta es original y no incluye código, recursos, textos ni capturas de otro cliente.
+          required: true
+        - label: No incluyo credenciales, listas reales ni datos personales.
+          required: true

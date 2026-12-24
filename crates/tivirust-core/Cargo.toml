@@ -1,0 +1,13 @@
+[package]
+name = "tivirust-core"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+description = "I/O-free domain types shared by the TiviRust IPTV player."
+publish = false
+
+[lints]
+workspace = true

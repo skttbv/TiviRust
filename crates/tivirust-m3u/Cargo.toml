@@ -1,0 +1,16 @@
+[package]
+name = "tivirust-m3u"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+description = "Zero-dependency parser for extended M3U/M3U8 IPTV playlists."
+publish = false
+
+[dependencies]
+tivirust-core.workspace = true
+
+[lints]
+workspace = true

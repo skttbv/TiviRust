@@ -1,0 +1,22 @@
+# Decisiones de arquitectura (ADR)
+
+Un ADR registra una decisión técnica relevante, el contexto que la justifica y sus consecuencias. Las decisiones vivas se pueden revisar con otro ADR; no se reescribe la historia.
+
+| ADR | Título | Estado |
+|---|---|---|
+| [0001](0001-rust-first-android-host.md) | Núcleo Rust-first con host Android fino y Media3 | Aceptado |
+| [0002](0002-ui-shell-spike.md) | Elegir shell de UI tras un spike: NSH frente a Compose for TV | Propuesto |
+| [0003](0003-license.md) | Licencia GPL-3.0-or-later | Aceptado |
+
+## Cuándo crear uno
+
+Crea un ADR si el cambio afecta a límites entre módulos, elección de dependencia o tecnología, modelo de datos, seguridad/privacidad, empaquetado, licencias o una decisión cara de revertir. Para cambios locales y reversibles, basta con la issue y el PR.
+
+## Proceso
+
+1. Copia [`template.md`](template.md) a `NNNN-titulo-corto.md` con el siguiente número libre.
+2. Empieza en estado **Propuesto** y ábrelo como PR para discutirlo.
+3. Al aceptarse, actualiza el estado y el índice de este directorio; enlaza la issue o PR relacionado.
+4. Si una decisión se sustituye, añade un ADR nuevo y marca el anterior como **Sustituido por ADR-NNNN**.
+
+Los números no se reutilizan. Los ADR se escriben en español; los identificadores de código, en inglés.

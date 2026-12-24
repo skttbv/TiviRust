@@ -1,0 +1,51 @@
+# Rust
+/target/
+**/*.rs.bk
+**/*.pdb
+
+# Android / Gradle (host futuro)
+.gradle/
+**/build/
+local.properties
+*.apk
+*.aab
+*.ap_
+*.dex
+*.class
+*.keystore
+*.jks
+keystore.properties
+captures/
+.externalNativeBuild/
+.cxx/
+
+# Entornos, secretos y credenciales
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+secrets/
+credentials/
+
+# Datos de usuario y contenido real
+local/
+fixtures-private/
+*.tmb
+*.m3u
+*.m3u8
+!crates/**/fixtures/**/*.m3u
+!crates/**/fixtures/**/*.m3u8
+
+# Informes internos (no forman parte del repositorio público)
+INFORME_*.md
+docs/internal/
+
+# Editores y sistema
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.iml
+*.swp
+*~

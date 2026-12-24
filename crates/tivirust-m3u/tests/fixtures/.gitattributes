@@ -1,0 +1,4 @@
+# sample.m3u is intentionally stored with a UTF-8 BOM and CRLF line endings so
+# the fixture exercises both on checkout. Keep Git from normalizing it to LF
+# (the repository-level `.gitattributes` sets `* text=auto eol=lf`).
+*.m3u -text

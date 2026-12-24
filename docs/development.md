@@ -1,0 +1,171 @@
+# Guía de desarrollo
+
+Esta guía explica cómo preparar el entorno, ejecutar la calidad y contribuir sin romper los límites de la arquitectura. Antes de tu primer PR, lee también [CONTRIBUTING.md](../CONTRIBUTING.md) y [clean-room.md](clean-room.md).
+
+## Requisitos
+
+### Ahora (núcleo Rust)
+
+- Git.
+- [rustup](https://rustup.rs) con la toolchain fijada en [`rust-toolchain.toml`](../rust-toolchain.toml): **Rust 1.98.1**, `rustfmt` y `clippy`.
+- Opcional: `cargo doc --open` para navegar la API.
+
+No hace falta Android SDK ni emulador para trabajar en `tivirust-core` o `tivirust-m3u`.
+
+### Cuando exista el host Android
+
+JDK 21, Android SDK/NDK, `adb` y las versiones que fije el proyecto. Se documentarán aquí y en [`apps/android-tv/README.md`](../apps/android-tv/README.md) al crear el esqueleto tras el spike de UI. No instales nada por adelantado basándote en supuestos.
+
+## Puesta en marcha
+
+```bash
+git clone https://github.com/skttbv/TiviRust.git
+cd TiviRust
+
+rustup show
+./scripts/check.sh
+```
+
+`rustup show` instala y activa la toolchain declarada por el repositorio. `./scripts/check.sh` ejecuta formato, Clippy, tests y rustdoc con warnings como errores.
+
+Si `cargo` no está en tu `PATH` pero `rustup` sí, el script localiza la toolchain y añade sus binarios al `PATH` automáticamente. Para ejecutar los comandos a mano en ese caso, haz lo mismo o añade el directorio de la toolchain a tu `PATH`:
+
+```bash
+cargo fmt --all -- --check
+cargo clippy --workspace --all-targets --all-features --locked -- -D warnings
+cargo test --workspace --all-targets --all-features --locked
+cargo test --workspace --doc --all-features --locked
+RUSTDOCFLAGS="-D warnings" cargo doc --workspace --no-deps --locked
+```
+
+Para desarrollo local, el atajo más habitual:
+
+```bash
+cargo fmt --all
+cargo test --workspace
+```
+
+## Estructura del repositorio
+
+```text
+crates/
+  tivirust-core/     Dominio puro; sin I/O ni Android
+  tivirust-m3u/      Parser M3U/M3U8, tests y fixtures sintéticos
+apps/
+  android-tv/        Reservado para host + UI (tras ADR-0002)
+docs/
+  adr/               Decisiones de arquitectura
+  architecture.md    Límites, flujos y decisiones abiertas
+  product-brief.md   Visión, principios y alcance del MVP
+  roadmap.md         Fases y criterios de salida
+  clean-room.md      Reglas de procedencia
+  development.md     Esta guía
+.github/             CI, plantillas, Dependabot, CODEOWNERS
+scripts/check.sh     La misma calidad que CI en local
+```
+
+## Flujo de trabajo
+
+1. **Elige o abre una issue.** Las funcionalidades y spikes deben estar acordados antes de escribir código; los arreglos pequeños y las mejoras de documentación pueden ir directos a PR. Usa las plantillas.
+2. **Crea una rama corta desde `main`:** `feat/<tema>`, `fix/<tema>`, `docs/<tema>` o `spike/<tema>`.
+3. **Haz un cambio pequeño y coherente.** Evita mezclar refactors masivos con funcionalidad.
+4. **Añade o actualiza pruebas y documentación.** Toda conducta nueva debe quedar cubierta; las decisiones relevantes necesitan un ADR.
+5. **Pasa la calidad:** `./scripts/check.sh`.
+6. **Firma tus commits:** `git commit -s` añade `Signed-off-by` según el [DCO](../DCO). Sin firma, el PR no se puede integrar.
+7. **Abre el PR** con la plantilla, enlaza la issue y explica qué has probado.
+8. **Revisión y merge.** Se busca al menos una revisión humana; se prefiere squash o rebase con historia lineal. No se hace merge de PRs con CI rojo.
+
+### Commits
+
+Usamos [Conventional Commits](https://www.conventionalcommits.org/) de forma orientativa:
+
+```text
+feat(m3u): aceptar atributos sin comillas
+fix(m3u): reportar la línea del EXTINF sin URL
+docs(adr): registrar la decisión de licencia
+chore(ci): actualizar actions/checkout
+```
+
+El asunto en imperativo, claro y en inglés o español; el repositorio ya mezcla documentación en español y código/identificadores en inglés. El cuerpo explica el **por qué** cuando no sea obvio.
+
+## Convenciones de código
+
+- **Rust 2024**, formateado con `rustfmt`; sin opciones inestables.
+- **Clippy sin warnings** en CI (`-D warnings`).
+- **`unsafe` prohibido** en las crates de dominio y parsers mediante `forbid(unsafe_code)`. Cualquier necesidad futura de FFI debe aislarse en una crate específica y justificarse en un ADR.
+- **Rustdoc y API pública en inglés**, con ejemplos cuando ayuden. La documentación de producto y las decisiones se escriben en español.
+- **Errores tipados** con `Display` y `std::error::Error`; sin `unwrap()`/`expect()` en código de producción, sin pánicos ante entrada de usuario.
+- **Sin I/O oculto:** un parser recibe datos y devuelve dominio o error. La red, disco y reloj se inyectan como puertos en capas superiores.
+- **Validación en el dominio:** los tipos expresan invariantes; no se confía en que la UI o el parser las respeten.
+- **Dependencias justificadas:** cada crate nueva debe resolver un problema real. Se evitan dependencias en el núcleo salvo que aporten un valor claro.
+
+### Añadir una crate o un adaptador
+
+1. Comprueba en [architecture.md](architecture.md) que el límite tiene sentido y que no invade otra capa.
+2. Añádela a `[workspace].members` y reutiliza la configuración de `[workspace.package]` y `[workspace.lints]`.
+3. Depende de `tivirust-core` si necesitas dominio; nunca al revés.
+4. Define la API mínima, documentada, con errores explícitos y sin acoplar UI/Android.
+5. Añade tests de camino feliz y error con **fixtures sintéticos**; incluye entradas límite y malformadas.
+6. Actualiza la documentación de arquitectura y el CHANGELOG si el cambio es visible.
+
+## Pruebas y fixtures
+
+- Los tests viven junto a la crate (`#[cfg(test)]`) o en `tests/` para integración.
+- Los fixtures van en `crates/<crate>/tests/fixtures/` y se versionan. Deben ser inventados, mínimos y legibles; usa dominios `.invalid` o `.test`.
+- **Nunca** uses listas reales, URLs con credenciales, EPG de un proveedor, capturas personales ni datos de usuarios.
+- Los tests no acceden a la red ni dependen de la hora local; los casos de zona horaria se harán con datos explícitos.
+- Cubre entradas inválidas y límites: BOM, CRLF, líneas vacías, comillas, comas, Unicode, tamaños grandes.
+- Los parsers de formatos abiertos son buenos candidatos a property tests/fuzzing cuando el formato lo justifique.
+
+Ejecutar solo una crate:
+
+```bash
+cargo test -p tivirust-m3u
+cargo test -p tivirust-m3u --test m3u
+```
+
+## Documentación y ADRs
+
+- Actualiza `docs/` junto con el código cuando cambie el alcance, la arquitectura, la seguridad o el flujo de desarrollo.
+- Una decisión cara de revertir —tecnología, límite entre módulos, modelo de datos, licencias, empaquetado— requiere un ADR en [`docs/adr/`](adr/). Copia la plantilla y enlázalo desde la issue o PR.
+- Las ADR aceptadas no se reescriben: si cambia la decisión, se crea otra y se marca la anterior como sustituida.
+- No copies documentos, textos legales, traducciones ni capturas de terceros sin licencia compatible.
+
+## Seguridad y privacidad
+
+- Nunca escribas credenciales, tokens, URLs completas de proveedores ni datos personales en logs, tests, issues o commits.
+- No incluyas `local.properties`, keystores, `.env` ni ficheros de usuario; están en `.gitignore`, pero la responsabilidad final es de quien commitea.
+- Para vulnerabilidades, sigue [SECURITY.md](../SECURITY.md); no abras un issue público.
+- Si añades una dependencia, revisa su licencia, mantenimiento y superficie de ataque. La cadena de suministro se auditará antes de releases.
+
+## Integración continua
+
+El workflow [`.github/workflows/ci.yml`](../.github/workflows/ci.yml) se ejecuta en cada push a `main` y en cada PR:
+
+1. instalación de la toolchain declarada en el repositorio;
+2. `cargo fmt --all -- --check`;
+3. `cargo clippy --workspace --all-targets --all-features --locked -- -D warnings`;
+4. tests (incluidos doctests);
+5. `cargo doc` con `RUSTDOCFLAGS="-D warnings"`.
+
+Dependabot abre PRs semanales para Cargo y GitHub Actions. Se revisan como cualquier otro cambio.
+
+## Releases
+
+Todavía no hay releases ni APK. Cuando existan:
+
+- Se seguirá SemVer para el código y se mantendrá [CHANGELOG.md](../CHANGELOG.md).
+- Las etiquetas irán firmadas y asociadas a un commit de `main` con CI verde.
+- Cada release incluirá binarios/APK por ABI, checksums, avisos de licencias, SBOM y notas de cambios.
+- La primera distribución será GitHub Releases y/o F-Droid; Play Store u otras tiendas se evaluarán aparte.
+- Antes de publicar se revisarán marca, privacidad, procedencia y cumplimiento de licencias.
+
+## Problemas frecuentes
+
+**`cargo: command not found`.** `rustup` puede estar instalado sin los shims de Cargo en `PATH`. Usa `./scripts/check.sh`: detecta la toolchain fijada, añade sus binarios al `PATH` y ejecuta todo. Como alternativa, añade el directorio de binarios de Rust a tu `PATH` o instala Rust con [rustup.rs](https://rustup.rs).
+
+**`error: no such command: fmt` o `clippy` con `rustup run`.** `rustup run` no añade el directorio `bin` de la toolchain al `PATH`, y Cargo busca `rustfmt`/`clippy` como subcomandos externos. Usa `./scripts/check.sh` o ejecuta `PATH="$(rustup run 1.98.1 rustc --print sysroot)/bin:$PATH" cargo ...`.
+
+**Cambió la toolchain y falla un lint.** `rust-toolchain.toml` fija la versión para todo el repositorio. Ejecuta `rustup show` y borra artefactos solo si es imprescindible (`cargo clean`).
+
+**Un fixture `.m3u` no aparece en `git status`.** `.gitignore` bloquea listas reales por defecto; los fixtures versionados bajo `crates/**/fixtures/` están permitidos. Comprueba la ruta antes de forzar nada con `git add -f`.

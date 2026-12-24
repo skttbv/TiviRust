@@ -1,0 +1,16 @@
+* text=auto eol=lf
+
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.gif binary
+*.ico binary
+*.jar binary
+*.keystore binary
+*.jks binary
+
+Cargo.lock linguist-generated=true
+
+# El fixture conserva BOM y CRLF byte a byte para probar esos casos.
+crates/tivirust-m3u/tests/fixtures/*.m3u -text

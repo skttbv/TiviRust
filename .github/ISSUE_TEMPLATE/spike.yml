@@ -1,0 +1,65 @@
+name: Spike / investigación
+description: Una pregunta técnica acotada que hay que responder con evidencia antes de decidir.
+title: "[Spike]: "
+labels: ["type/spike", "status/needs-triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Un spike produce **conocimiento y una decisión**, no una feature pulida. Acota la pregunta, el tiempo y la evidencia que permitirá decidir.
+
+  - type: textarea
+    id: pregunta
+    attributes:
+      label: Pregunta a responder
+      description: Debe poder responderse con un sí/no argumentado o una elección entre opciones.
+    validations:
+      required: true
+
+  - type: textarea
+    id: por_que
+    attributes:
+      label: Por qué importa ahora
+      description: Qué decisión o fase está bloqueada por esta pregunta.
+    validations:
+      required: true
+
+  - type: input
+    id: timebox
+    attributes:
+      label: Límite de tiempo
+      description: Por ejemplo, 3 días o 1 semana; incluye el momento de parar y reportar.
+    validations:
+      required: true
+
+  - type: textarea
+    id: criterios
+    attributes:
+      label: Criterios de evaluación y go/no-go
+      description: Qué hay que medir u observar para decidir. Si aplica, incluye escenarios y umbrales.
+    validations:
+      required: true
+
+  - type: textarea
+    id: entregable
+    attributes:
+      label: Entregable
+      description: Informe, demo, ADR, issues de seguimiento o prototipo desechable.
+    validations:
+      required: true
+
+  - type: textarea
+    id: notas
+    attributes:
+      label: Notas y riesgos
+      description: Dependencias, dispositivos necesarios, licencias o riesgos conocidos.
+
+  - type: checkboxes
+    id: comprobaciones
+    attributes:
+      label: Comprobaciones
+      options:
+        - label: El spike es temporal y no pretende convertirse en código de producto sin revisión.
+          required: true
+        - label: No requiere material propietario ni datos reales; si lo requiere, lo consultaré antes en privado.
+          required: true
