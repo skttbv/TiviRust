@@ -1,0 +1,104 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.5",
+  "serialNumber": "urn:uuid:a7d3387e-0227-545c-9154-e1a17c995b65",
+  "version": 1,
+  "metadata": {
+    "tools": {
+      "components": [
+        {
+          "type": "application",
+          "name": "tivirust-sbom-generator",
+          "version": "0.1.0",
+          "description": "Deterministic generator for the TiviRust CycloneDX 1.5 JSON subset profile (tivirust-cdx-1.5-subset-v1)."
+        }
+      ]
+    },
+    "component": {
+      "type": "application",
+      "bom-ref": "workspace:tivirust",
+      "name": "tivirust-workspace",
+      "version": "0.1.0",
+      "description": "TiviRust Cargo workspace root; covers workspace member crates only.",
+      "licenses": [
+        {
+          "expression": "GPL-3.0-or-later"
+        }
+      ]
+    },
+    "properties": [
+      {
+        "name": "tivirust:sbom:profile",
+        "value": "tivirust-cdx-1.5-subset-v1"
+      },
+      {
+        "name": "tivirust:sbom:input:cargo-lock:sha256",
+        "value": "59f0520fe38df54d7e187879a5816379a56a96656c10a047f504f506d1d2e539"
+      },
+      {
+        "name": "tivirust:sbom:input:cargo-toml:sha256",
+        "value": "c7a1bcbc14ea9902a45f194894de053014227800f72968896efb0ffb9e2d8a1d"
+      }
+    ]
+  },
+  "components": [
+    {
+      "type": "library",
+      "bom-ref": "pkg:cargo/tivirust-core@0.1.0",
+      "name": "tivirust-core",
+      "version": "0.1.0",
+      "description": "I/O-free domain types shared by the TiviRust IPTV player.",
+      "licenses": [
+        {
+          "expression": "GPL-3.0-or-later"
+        }
+      ],
+      "purl": "pkg:cargo/tivirust-core@0.1.0",
+      "properties": [
+        {
+          "name": "tivirust:sbom:input:crate-cargo-toml:path",
+          "value": "crates/tivirust-core/Cargo.toml"
+        },
+        {
+          "name": "tivirust:sbom:input:crate-cargo-toml:sha256",
+          "value": "73ed3a7e1ef3589122170ed7f7d51f3ebc83081a83ae03ee343ef1198b6a787a"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:cargo/tivirust-m3u@0.1.0",
+      "name": "tivirust-m3u",
+      "version": "0.1.0",
+      "description": "Zero-dependency parser for extended M3U/M3U8 IPTV playlists.",
+      "licenses": [
+        {
+          "expression": "GPL-3.0-or-later"
+        }
+      ],
+      "purl": "pkg:cargo/tivirust-m3u@0.1.0",
+      "properties": [
+        {
+          "name": "tivirust:sbom:input:crate-cargo-toml:path",
+          "value": "crates/tivirust-m3u/Cargo.toml"
+        },
+        {
+          "name": "tivirust:sbom:input:crate-cargo-toml:sha256",
+          "value": "6eb56c8b0db96020c56cbf97fbf6d5515f8eb651f73cf3f1f7f41578c4027b8a"
+        }
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "ref": "pkg:cargo/tivirust-core@0.1.0",
+      "dependsOn": []
+    },
+    {
+      "ref": "pkg:cargo/tivirust-m3u@0.1.0",
+      "dependsOn": [
+        "pkg:cargo/tivirust-core@0.1.0"
+      ]
+    }
+  ]
+}
