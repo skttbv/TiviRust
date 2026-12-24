@@ -27,7 +27,7 @@ La experiencia tiene que sentirse como un producto de TV maduro, no como una app
 
 **Permitido como referencia:** consultar la app, el APK mod y los decompilados para obtener información; medir composición, jerarquía, paleta, dimensiones, radios, tipografía, timing y estados; usar capturas de TiviMate para comparar; apoyarse en comportamiento observable, descripciones del owner, principios de diseño 10-foot, estándares de Android TV/Media3 y capturas de TiviRust del prototipo.
 
-**Prohibido:** copiar o incorporar como assets archivos de layout, iconos, ilustraciones, fuentes, textos, traducciones, animaciones, logo, icono de app, paquete o capturas de TiviMate; usar recursos del APK como assets; leer informes internos o análisis de costes del owner; o versionar capturas de TiviMate en `docs/`. Las capturas de referencia pueden guardarse en `local/reference/tivimate/` (ignorado por Git) o adjuntarse al PR; las capturas de TiviRust con datos sintéticos son las que se publican. Si falta acceso a la referencia, pídelo al owner; no la inventes.
+**Prohibido:** copiar o incorporar como assets archivos de layout, iconos, ilustraciones, fuentes, textos, traducciones, animaciones, logo, icono de app, paquete o capturas de TiviMate; usar recursos del APK como assets; leer informes internos o análisis de costes del owner; o versionar capturas de TiviMate en `docs/`. Las capturas de referencia pueden guardarse en `local/reference/tivimate/screenshots/` (ignorado por Git) o adjuntarse al PR; las capturas de TiviRust con datos sintéticos son las que se publican. Si falta acceso a la referencia, pídelo al owner; no la inventes.
 
 ## 3. Tokens de arranque
 

@@ -86,7 +86,7 @@ python3 scripts/check-docs.py
 - En tareas de producto, UX, visual, datos o comportamiento, registra la referencia TiviMate consultada (pantalla, flujo, fuente), la paridad prometida y las desviaciones intencionadas. Sin comparación registrada no se declara paridad; si no aplica, dilo.
 - Indica si una prueba es **emulador** o **TV real**, con modelo, versión de Android, ABI y build. Un emulador no demuestra el comportamiento de una TV real.
 - Si no pudiste probar algo, escríbelo en «No verificado» y explica por qué. No lo maquilles como éxito.
-- Capturas: solo con datos sintéticos; sin rutas, tokens, nombres de usuario ni datos de proveedores. Las capturas de TiviRust van enlazadas en el PR/issue; las de TiviMate pueden guardarse en `local/reference/tivimate/` o adjuntarse al PR como comparación, pero no se versionan en `docs/` ni se usan como assets. No subas capturas con datos personales.
+- Capturas: solo con datos sintéticos; sin rutas, tokens, nombres de usuario ni datos de proveedores. Las capturas de TiviRust van enlazadas en el PR/issue; las de TiviMate pueden guardarse en `local/reference/tivimate/screenshots/` o adjuntarse al PR como comparación, pero no se versionan en `docs/` ni se usan como assets. No subas capturas con datos personales.
 - Tests nuevos: deben fallar antes del cambio (cuando sea razonable) y pasar después; cubre camino feliz, errores y límites.
 - No añadas tests que llamen a servicios reales, usen la red o dependan del reloj/zona horaria local sin inyección.
 - Si un test es flaky, no lo marques como passing: repórtalo con evidencia y abre una tarea.

@@ -14,6 +14,7 @@ Todos los cambios notables de TiviRust se documentan aquí. El formato sigue [Ke
 - Operación con agentes de IA: `AGENTS.md`, workflow, roles, cola de arranque, estado, plantillas de tarea/handoff y punteros para herramientas.
 - Spec visual inicial y ADR-0004: alta fidelidad visual casi 1:1 con identidad propia, Phosphor Icons (MIT), Roboto (OFL-1.1) y Noto Sans (OFL-1.1).
 - TiviMate como referencia y clean-room de expresión: app, APK mod y decompilados consultables para obtener información, sin copiar expresión ni leer informes internos; guía `docs/tivimate-reference.md` y ADR-0005.
+- Ruta local autorizada de la referencia en `local/reference/tivimate/`: APK mod 6.0.0, decompilados y capturas, con manifiesto de enlaces y orígenes.
 - Plantillas de tarea, PR y handoff con referencia TiviMate, paridad y desviaciones intencionadas; `check-docs.py` valida la guía de referencia.
 - Comprobación automática de documentación (`scripts/check-docs.py`), integrada en `./scripts/check.sh` y en CI; plantilla de tarea para agentes.
 

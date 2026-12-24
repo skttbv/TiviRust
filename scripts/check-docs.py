@@ -66,6 +66,7 @@ AGENTS_KEYWORDS = [
     "clean-room",
     "referencia principal",
     "apk",
+    "local/reference/tivimate/",
     "gpl-3.0-or-later",
     "definition of done",
     "para y pregunta",
@@ -77,6 +78,7 @@ REFERENCE_KEYWORDS = [
     "referencia principal",
     "apk",
     "decompil",
+    "local/reference/tivimate/",
     "paridad",
 ]
 
