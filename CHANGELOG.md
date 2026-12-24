@@ -17,4 +17,15 @@ Todos los cambios notables de TiviRust se documentan aquí. El formato sigue [Ke
 - Plantillas de tarea, PR y handoff con referencia TiviMate, paridad y desviaciones intencionadas; `check-docs.py` valida la guía de referencia.
 - Comprobación automática de documentación (`scripts/check-docs.py`), integrada en `./scripts/check.sh` y en CI; plantilla de tarea para agentes.
 
+### Changed
+
+- Gobernanza: las decisiones de alcance, licencia, marca, roadmap, presupuesto, ADR aceptadas y `AGENTS.md` quedan reservadas al owner; el Lead designado solo puede mergear con CI verde y revisión independiente.
+- Documentación pública: se generalizan las referencias a material interno y se retiran las cifras de presupuesto/PM de ADR-0004.
+- `scripts/check.sh` deriva la toolchain que usa en el fallback de `rust-toolchain.toml`; `scripts/check-docs.py` exige `CODEOWNERS` y ya no omite ficheros por la ruta absoluta del checkout.
+
+### Fixed
+
+- El parser M3U rechaza `#EXTINF,Title` (sin dos puntos) como `MalformedExtInf` en la línea correcta, en lugar de ignorarlo como directiva desconocida.
+- `check-docs.py` y las plantillas dejan de depender de nombres concretos de informes internos; el `.gitignore` público ya no contiene patrones internos.
+
 [Unreleased]: https://github.com/skttbv/TiviRust/commits/main

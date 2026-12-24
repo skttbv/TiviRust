@@ -10,7 +10,7 @@ Este documento aplica a código, tests, fixtures, documentación, diseños, issu
 
 ## Qué se puede usar
 
-- **Referencia TiviMate:** la app en marcha, el APK mod, los decompilados de `TivimateMod` (smali/dex, Java/Kotlin, manifiesto, recursos, valores, layouts, animaciones y datos de referencia), capturas de referencia y documentación pública. Es la única fuente de referencia de producto acordada; Patina u otros clientes no se usan como base. El procedimiento está en [`docs/tivimate-reference.md`](tivimate-reference.md).
+- **Referencia TiviMate:** la app en marcha, el APK mod, los decompilados de referencia (smali/dex, Java/Kotlin, manifiesto, recursos, valores, layouts, animaciones y datos de referencia), capturas de referencia y documentación pública. Es la única fuente de referencia de producto acordada; Patina u otros clientes no se usan como base. El procedimiento está en [`docs/tivimate-reference.md`](tivimate-reference.md).
 - **Consulta para obtener información:** puedes leer el código y los recursos de referencia para entender funciones, pantallas, flujos, estados, defaults, límites, medidas, colores, timings, formatos y casos borde. Resume los hechos en palabras propias y reimplementa la lógica en Rust idiomático.
 - **Estándares y documentación pública:** M3U/M3U8, XMLTV, HLS, MPEG-TS, DASH, documentación pública de APIs de proveedores, documentación de Android, Media3, Rust y librerías conformes.
 - **Comportamiento observable:** que una guía muestre días, que el mando navegue por filas, que exista favoritos o búsqueda; también los recorridos D-pad, estados, defaults y la estructura de pantallas que se observa en TiviMate.
@@ -28,7 +28,7 @@ Este documento aplica a código, tests, fixtures, documentación, diseños, issu
 - **Marca y trade dress:** usar «TiviMate» como nombre de producto, su logo, icono, paquete, banner o una UI literal píxel a píxel. La alta fidelidad perceptual con expresión propia sí es el objetivo.
 - **Claves y secretos:** certificados fabricados, anti-tamper, claves de Firebase/Play/Billing/Trakt/OpenSubtitles, tokens, credenciales o secretos de cualquier servicio.
 - **Datos reales:** listas, credenciales, grabaciones, backups `.tmb`, logs, capturas con datos personales o cualquier contenido del usuario.
-- **Informes internos del owner:** `INFORME_*.md`, `docs/internal/` y los análisis internos, incluido el informe de costes. No se leen, no se usan como especificación, no se copian a docs públicas y no se enlazan.
+- **Informes internos del owner:** los informes internos y análisis de costes, incluido el informe de costes. No se leen, no se usan como especificación, no se copian a docs públicas y no se enlazan.
 - **Material de dudosa procedencia:** código copiado de foros, gists, repositorios sin licencia compatible o generado a partir de material propietario sin reexpresarlo.
 
 **La herramienta no cambia la procedencia.** Si un asistente de IA, un script o un colaborador se limitan a copiar, reformatear o traducir literalmente código o recursos propietarios, el resultado sigue siendo material derivado aunque se presente como «reescritura». La reimplementación informada por la referencia es otra cosa: comportamiento reexpresado con código, arquitectura, datos y assets propios.

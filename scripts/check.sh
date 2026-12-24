@@ -16,7 +16,12 @@ if command -v cargo >/dev/null 2>&1; then
 elif command -v rustup >/dev/null 2>&1; then
     # `rustup run` no añade los binarios de la toolchain al PATH y Cargo busca
     # rustfmt/clippy como subcomandos externos. Prependemos su directorio.
-    toolchain_bin="$(rustup run 1.98.1 rustc --print sysroot)/bin"
+    toolchain_channel="$(awk -F'"' '/^[[:space:]]*channel[[:space:]]*=/ { print $2; exit }' rust-toolchain.toml)"
+    if [ -z "$toolchain_channel" ]; then
+        printf 'Error: no se pudo leer la toolchain de rust-toolchain.toml\n' >&2
+        exit 1
+    fi
+    toolchain_bin="$(rustup run "$toolchain_channel" rustc --print sysroot)/bin"
     export PATH="$toolchain_bin:$PATH"
     cargo_cmd=(cargo)
 else

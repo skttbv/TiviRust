@@ -377,6 +377,22 @@ fn malformed_extinf_without_colon_is_reported() {
 }
 
 #[test]
+fn malformed_extinf_without_colon_but_with_comma_is_reported() {
+    let error = expect_error("#EXTM3U\n#EXTINF,News One\nhttps://stream.invalid/news-one.m3u8\n");
+
+    assert_eq!(error.line(), 2);
+    assert_eq!(error.kind(), M3uErrorKind::MalformedExtInf);
+}
+
+#[test]
+fn unknown_directives_sharing_the_extinf_prefix_are_ignored() {
+    let input = "#EXTM3U\n#EXTINFO:not an EXTINF directive\n#EXTINF:-1,News One\nhttps://stream.invalid/news-one.m3u8\n";
+    let playlist = parse(input).expect("unknown directive should be ignored");
+
+    assert_eq!(playlist.channels()[0].name(), "News One");
+}
+
+#[test]
 fn malformed_extinf_with_an_invalid_duration_is_reported() {
     for duration in ["abc", "12s", "NaN"] {
         let input =

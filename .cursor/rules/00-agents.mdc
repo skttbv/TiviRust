@@ -7,7 +7,7 @@ Antes de actuar, lee `AGENTS.md` completo y después `docs/agents/status.md`, `d
 
 Reglas críticas:
 
-- TiviMate es la referencia: la app y su material de trabajo están a disposición para obtener información; no copies código, assets, iconos, fuentes, textos, animaciones ni marca. Clean-room de expresión; `INFORME_*.md` y `docs/internal/` siguen fuera.
+- TiviMate es la referencia: la app y su material de trabajo están a disposición para obtener información; no copies código, assets, iconos, fuentes, textos, animaciones ni marca. Clean-room de expresión; los informes internos y análisis de costes siguen fuera.
 - Alcance: local-first, gratis, sin cuenta, activación, billing, nube, Google Drive, telemetría ni publicidad.
 - Rust-first, no Rust-only; shell de UI pendiente de ADR-0002; host Kotlin + Media3.
 - Usa `docs/tivimate-reference.md` y `docs/visual-spec.md`; registra la referencia consultada, la paridad y las desviaciones. Assets propios (Phosphor MIT, Roboto OFL-1.1, Noto OFL-1.1).

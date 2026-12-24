@@ -43,7 +43,7 @@ Closes #
 - [ ] He leído [CONTRIBUTING.md](https://github.com/skttbv/TiviRust/blob/main/CONTRIBUTING.md) y [docs/clean-room.md](https://github.com/skttbv/TiviRust/blob/main/docs/clean-room.md).
 - [ ] He leído [`AGENTS.md`](https://github.com/skttbv/TiviRust/blob/main/AGENTS.md) y he respetado alcance, roles, clean-room y límites de autonomía.
 - [ ] El cambio es original y tengo derecho a aportarlo bajo GPL-3.0-or-later; no copia código, assets, recursos ni textos ajenos y la referencia TiviMate consultada está reexpresada.
-- [ ] No pego smali/Java, ficheros de recursos ni cadenas de TiviMate en el PR; las capturas de referencia sí pueden adjuntarse para comparar. No he leído `INFORME_*.md` ni `docs/internal/`.
+- [ ] No pego smali/Java, ficheros de recursos ni cadenas de TiviMate en el PR; las capturas de referencia sí pueden adjuntarse para comparar. No he leído informes internos ni análisis de costes.
 - [ ] No incluyo listas reales, credenciales, URLs con tokens, backups ni datos personales.
 - [ ] Los commits están firmados con DCO (`git commit -s`).
 - [ ] La revisión independiente está solicitada; no me autoapruebo.
