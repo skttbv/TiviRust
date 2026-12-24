@@ -9,7 +9,7 @@
 - **Repo:** TiviRust, workspace Rust con `tivirust-core` y `tivirust-m3u`, documentación, CI y gobernanza. **No hay app Android/APK propio ni UI todavía.**
 - **Último hito:** manual de agentes, `docs/visual-spec.md` y ADR-0004 + **TiviMate como referencia**: APK mod y decompilados consultables, clean-room de expresión, guía `docs/tivimate-reference.md` y ADR-0005.
 - **Agentes activos:** ninguno. La cola de arranque está en [`backlog.md`](backlog.md).
-- **Siguiente ola recomendada:** AG-008 (spec visual), AG-007 (persistencia/credenciales), AG-001 (spike de shell), AG-002 (PoC Media3), AG-003 (spike FFI). Las tareas que requieren TV real deben coordinarse con el owner.
+- **Siguiente ola recomendada:** AG-008 ([#10](https://github.com/skttbv/TiviRust/issues/10)), AG-007 ([#18](https://github.com/skttbv/TiviRust/issues/18)), AG-001 ([#1](https://github.com/skttbv/TiviRust/issues/1)), AG-002 ([#2](https://github.com/skttbv/TiviRust/issues/2)), AG-003 ([#17](https://github.com/skttbv/TiviRust/issues/17)). Las tareas que requieren TV real deben coordinarse con el owner.
 
 ## Hecho en Fase 0
 
@@ -19,6 +19,7 @@
 - [x] Documentación: producto, arquitectura, roadmap, clean-room, desarrollo y ADRs 0001–0005.
 - [x] Operación con agentes: `AGENTS.md`, workflow, roles, backlog, plantillas y este estado.
 - [x] TiviMate como referencia: app, APK mod y decompilados permitidos para obtener información; clean-room de expresión y evidencia de paridad en el flujo de agentes.
+- [x] Mapeo de la cola AG-001…AG-010 a Issues y Milestones de GitHub; decisiones de owner aplicadas y flecos de la revisión cerrados.
 - [ ] Cerrar el resto de la cola de Fase 0 (ver [`roadmap.md`](../roadmap.md)).
 
 ## En curso

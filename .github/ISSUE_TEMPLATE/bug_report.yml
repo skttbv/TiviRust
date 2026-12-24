@@ -73,5 +73,5 @@ body:
           required: true
         - label: El informe no contiene secretos, credenciales, listas reales ni datos personales.
           required: true
-        - label: He leído la hoja de ruta y entiendo si esta función está dentro del alcance actual.
+        - label: He leído la hoja de ruta y entiendo si este problema está dentro del alcance actual.
           required: true

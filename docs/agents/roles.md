@@ -63,7 +63,7 @@ El owner puede delegar tareas concretas en un Lead (por ejemplo, merges con CI v
 - Comprueba corrección, alcance, capas, dependencias, tests, evidencia, paridad con TiviMate, clean-room de expresión, licencias, seguridad y docs.
 - Verifica que la referencia consultada, las desviaciones y la procedencia están registradas, y que no se ha copiado código, assets, textos, iconos, fuentes ni marca.
 - Puede bloquear; sus comentarios deben ser concretos y accionables. No aprueba por cortesía.
-- Las dudas de producto/arquitectura que no pueda resolver las escala al Lead/owner.
+- Las dudas de producto/arquitectura que no pueda resolver las escala al owner; las de coordinación, al Lead.
 
 ### Documentación / Release
 

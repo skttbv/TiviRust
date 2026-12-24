@@ -8,7 +8,7 @@ Este documento desarrolla cómo trabaja un agente en TiviRust. Las reglas que no
 
 1. **Una tarea = un cambio pequeño = un PR revisable.** Si no cabe en una sesión razonable o mezcla áreas, divídela.
 2. **Evidencia por encima de afirmaciones.** Un test que no se ejecutó no existe. Un dispositivo que no se probó no está verificado.
-3. **TiviMate como referencia; salida propia.** TiviMate es la referencia de producto, UX y visual. Toma como referencia la app y su material de trabajo para obtener información antes de especificar, implementar y revisar; no copies código, assets, textos, iconos, fuentes ni marca. Los informes internos (`INFORME_*.md`, `docs/internal/`) siguen fuera: no se leen. El método y la evidencia están en [`tivimate-reference.md`](../tivimate-reference.md).
+3. **TiviMate como referencia; salida propia.** TiviMate es la referencia de producto, UX y visual. Toma como referencia la app y su material de trabajo para obtener información antes de especificar, implementar y revisar; no copies código, assets, textos, iconos, fuentes ni marca. Los informes internos y análisis de costes siguen fuera: no se leen. El método y la evidencia están en [`tivimate-reference.md`](../tivimate-reference.md).
 4. **La decisión se documenta.** Si algo es caro de revertir (dependencia, límite entre capas, modelo de datos, build, licencia, seguridad, UI), necesita ADR o decisión del owner.
 5. **No se trabaja a ciegas.** Si falta una decisión, un dispositivo o un dato, se para y se pregunta; no se rellena con invenciones.
 6. **Un solo escritor por archivo.** Antes de editar, comprueba que nadie más está escribiendo esa ruta. Si hay conflicto, coordina por la issue/Lead; no sobrescribas.
@@ -32,7 +32,7 @@ No empieces por escribir código. Escribe primero un plan breve en la issue/PR:
 - pruebas que demostrarán que funciona;
 - riesgos, dependencias y lo que queda fuera.
 
-Para tareas de más de un día de trabajo, el plan debe estar aprobado por el Lead/owner antes de implementar.
+Para tareas de más de un día de trabajo, el plan debe estar aprobado por el Lead (coordinación) y, si cambia alcance, por el owner.
 
 ## 3. Ciclo de vida de una tarea
 
@@ -47,7 +47,7 @@ Para tareas de más de un día de trabajo, el plan debe estar aprobado por el Le
 | 7. Auto-revisión | Revisa tu propio diff como si fueras otro: alcance, capas, paridad, clean-room, seguridad, docs. Corrige antes de pedir revisión. | Checklist del PR |
 | 8. PR | Abre PR con la plantilla; enlaza issue; declara qué no verificaste. | PR con CI |
 | 9. Revisión independiente | Otro agente u owner revisa, incluida paridad y procedencia. Tú corriges; no te autoapruebas. | Aprobación y cambios resueltos |
-| 10. Merge | Owner o Lead autorizado hace merge tras CI verde. | Merge en `main` |
+| 10. Merge | Owner, o Lead designado, hace merge solo con CI verde y revisión independiente. | Merge en `main` |
 | 11. Handoff | Actualiza `status.md`; deja siguiente paso claro; cierra issue. | Handoff enlazado |
 
 ### Tamaño de tarea
@@ -109,8 +109,8 @@ python3 scripts/check-docs.py
 - **Nadie aprueba su propio PR.** Para cambios de código, el revisor debe ser otro agente (u owner) con contexto fresco; para documentación pequeña, el owner o un agente distinto puede revisar.
 - El revisor comprueba: que el problema está resuelto, que no hay alcance de más, que las capas y dependencias se respetan, que hay tests/evidencia, que la paridad con TiviMate y las desviaciones están documentadas cuando aplica, que el clean-room de expresión y las licencias están limpios, que no hay secretos/datos reales, que la documentación/ADR/CHANGELOG están al día.
 - Un PR se **bloquea** si: CI rojo; sin tests para conducta nueva; copia expresión ajena; no registra referencia/paridad en una tarea de producto, UX, visual, datos o comportamiento; añade una dependencia sin justificar; expone datos; cambia una decisión aceptada sin ADR; o el autor se autoaprueba.
-- El autor responde a cada comentario; los cambios se resuelven antes de mergear. Los desacuerdos de arquitectura los decide el Lead/owner; no se avalan con votos de agentes.
-- El merge final lo hace el owner o el agente Lead con autorización explícita. Un agente implementador no hace merge a `main` salvo que la tarea lo autorice por escrito.
+- El autor responde a cada comentario; los cambios se resuelven antes de mergear. Los desacuerdos de arquitectura los decide el owner con un ADR; el Lead coordina la ejecución; no se avalan con votos de agentes.
+- El merge final lo hace el owner o el Lead designado, solo con CI verde y revisión independiente. Un agente implementador no hace merge a `main` salvo autorización escrita del owner.
 
 ## 7. Handoff y estado
 
@@ -127,7 +127,7 @@ No dejes el estado solo en tu memoria ni en el chat: si no está en la issue/PR/
 
 ## 8. Límites de autonomía y escalado
 
-Escala al owner/Lead si:
+Escala al owner para decisiones de alcance, licencia, marca, presupuesto, ADR o gobernanza. Escala al Lead para coordinación operativa (write scopes, solapes, bloqueos). En particular, si:
 
 - la tarea exige cambiar alcance, fase, licencia, marca, ADR aceptada, `AGENTS.md` o gobernanza;
 - aparece una disyuntiva de arquitectura o una dependencia nueva importante;
@@ -154,7 +154,7 @@ Al escalar, no viertes un volcado de contexto: da **hechos, evidencia, opciones,
 - [ ] Estudié TiviMate como referencia y registré paridad y desviaciones intencionadas si aplica.
 - [ ] Rama creada desde `main`; commits con DCO; sin secretos.
 - [ ] Tests y docs actualizados; `./scripts/check.sh` y `python3 scripts/check-docs.py` en verde.
-- [ ] No toqué `LICENSE`, `DCO`, `CODEOWNERS`, roadmap/ADR aceptada ni `AGENTS.md` sin aprobación.
+- [ ] No toqué `LICENSE`, `DCO`, `CODEOWNERS`, roadmap/ADR aceptada ni `AGENTS.md` sin aprobación del owner.
 - [ ] El PR explica qué probé, qué **no** probé y qué riesgo queda.
 - [ ] Revisión independiente solicitada; sin autoaprobación.
 - [ ] `status.md` actualizado o handoff enlazado.

@@ -230,8 +230,10 @@ fn is_header(line: &str) -> bool {
 }
 
 /// Returns `true` for an `#EXTINF` line that lacks the `:` after the directive
-/// name and is therefore malformed rather than an unknown directive.
+/// name (including `#EXTINF,Title`) and is therefore malformed rather than an
+/// unknown directive.
 fn is_bare_extinf(line: &str) -> bool {
-    line.strip_prefix("#EXTINF")
-        .is_some_and(|rest| rest.is_empty() || rest.starts_with(char::is_whitespace))
+    line.strip_prefix("#EXTINF").is_some_and(|rest| {
+        rest.is_empty() || rest.starts_with(char::is_whitespace) || rest.starts_with(',')
+    })
 }

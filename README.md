@@ -16,7 +16,7 @@ TiviRust toma la experiencia de TiviMate como referencia e inspiración para una
 - **La guía y el mando son el producto.** D-pad, foco, rendimiento en TV y una guía cómoda con miles de canales son requisitos de primera clase, no un pulido posterior.
 - **TiviMate como referencia.** La app y su material de trabajo están disponibles para consulta y para contrastar comportamiento y acabado. Sin motivo no se rediseña y no se copia expresión ajena: la implementación, los assets, el copy y la marca son propios. Véanse [docs/tivimate-reference.md](docs/tivimate-reference.md) y [ADR-0005](docs/adr/0005-tivimate-as-primary-reference.md).
 - **Alta fidelidad visual con identidad propia.** La composición, densidad, foco, movimiento y QA visual buscan un parecido perceptual con TiviMate, medido y contrastado con la referencia, usando diseño y assets propios. Véanse [docs/visual-spec.md](docs/visual-spec.md) y [ADR-0004](docs/adr/0004-visual-parity-and-open-assets.md).
-- **Clean-room de expresión.** La app y su material de trabajo son referencia; no se copia código, assets, textos, iconos, fuentes ni marca. Los informes internos (`INFORME_*.md`, `docs/internal/`) siguen fuera. Véase [docs/clean-room.md](docs/clean-room.md).
+- **Clean-room de expresión.** La app y su material de trabajo son referencia; no se copia código, assets, textos, iconos, fuentes ni marca. Los informes internos y análisis de costes del owner siguen fuera. Véase [docs/clean-room.md](docs/clean-room.md).
 
 La shell de UI —NSH en Rust o Jetpack Compose for TV en Kotlin— está deliberadamente **pendiente de un spike**; no se fija en código hasta validarla con mando y TV real. Véase [ADR-0002](docs/adr/0002-ui-shell-spike.md).
 
@@ -61,10 +61,12 @@ python3 scripts/check-docs.py
 Si prefieres ejecutar los pasos a mano (o si `cargo` no está en tu `PATH`, caso que el script resuelve):
 
 ```bash
+python3 scripts/check-docs.py
 cargo fmt --all -- --check
-cargo clippy --workspace --all-targets --all-features -- -D warnings
-cargo test --workspace --all-targets --all-features
-cargo doc --workspace --no-deps --open
+cargo clippy --workspace --all-targets --all-features --locked -- -D warnings
+cargo test --workspace --all-targets --all-features --locked
+cargo test --workspace --doc --all-features --locked
+RUSTDOCFLAGS="-D warnings" cargo doc --workspace --no-deps --locked
 ```
 
 El host Android necesitará además JDK, Android SDK/NDK y la integración Rust↔Kotlin, que se incorporarán tras el spike. La guía completa está en [docs/development.md](docs/development.md).

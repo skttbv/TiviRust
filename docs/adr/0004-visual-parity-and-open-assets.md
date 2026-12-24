@@ -23,7 +23,7 @@ La documentación anterior hablaba de «casi 1:1 funcional» y dejaba el acabado
 3. **Prohibido:** usar Google Sans u otras fuentes propietarias, iconos, fuentes, archivos de layout, animaciones o capturas de TiviMate incorporados como assets; copiar su logo, nombre, icono o paquete; o perseguir una copia literal píxel a píxel. Las capturas de referencia pueden usarse para medir y comparar, no como assets del producto.
 4. **La especificación visual vive en [`docs/visual-spec.md`](../visual-spec.md).** Los tokens iniciales son una propuesta de arranque; AG-008 los contrasta con la referencia, los completa y los valida con el owner y con pruebas en TV. Las decisiones de layout/foco/movimiento se documentan allí y se implementan con el shell de UI que elija [ADR-0002](0002-ui-shell-spike.md).
 5. **El QA visual forma parte de la definición de hecho:** pruebas en 1080p/4K, overscan, foco con D-pad, RTL, textos largos, estados de carga/error y rendimiento en TV de gama media. La comparación con la referencia se hace por parecido perceptual a distancia de sofá, no por un diff de píxeles.
-6. **La alta fidelidad aumenta el riesgo legal y exige revisión específica.** Antes de una release pública se hará una revisión legal de comparación visual/trade dress y se confirmará que no se usan recursos o marcas ajenas. Presupuesto de referencia: 10–25 k€ iniciales para la revisión legal visual (frente a 5–15 k€ si se limita a lo funcional).
+6. **La alta fidelidad aumenta el riesgo legal y exige revisión específica.** Antes de una release pública se hará una revisión legal de comparación visual/trade dress y se confirmará que no se usan recursos o marcas ajenas. El alcance y el presupuesto de esa revisión se acuerdan aparte con el owner.
 7. **No cambia el alcance excluido:** sin cuentas, activación, billing, nube, Google Drive, telemetría, publicidad, anti-tamper ni DRM circumvention.
 
 ## Alternativas consideradas
@@ -36,5 +36,5 @@ La documentación anterior hablaba de «casi 1:1 funcional» y dejaba el acabado
 ## Consecuencias
 
 - **Positivas:** expectativa de producto clara; los agentes saben qué significa la paridad visual y que TiviMate es la referencia; las licencias de iconos/fuentes quedan resueltas; la spec visual se convierte en un contrato revisable.
-- **Costes y riesgos:** el add-on visual añade ~12–20 PM con Phosphor + Roboto (hasta 15–25 PM con arte a medida); el riesgo de similitud/trade dress sube y requiere revisión legal específica; el QA visual y de rendimiento es trabajo continuo, no una fase final.
+- **Costes y riesgos:** la alta fidelidad visual exige más trabajo de diseño, QA y revisión legal; el riesgo de similitud/trade dress sube y requiere revisión legal específica; el QA visual y de rendimiento es trabajo continuo, no una fase final.
 - **Seguimiento:** AG-008 (completar spec/tokens), AG-004 (guía a escala), AG-001 (spike de shell), revisión legal antes de la primera release y una tarea de auditoría visual por release. Este ADR no elige el shell de UI ni decide la paleta definitiva; eso queda en ADR-0002 y `docs/visual-spec.md`.

@@ -19,4 +19,6 @@ indent_style = space
 indent_size = 4
 
 [crates/tivirust-m3u/tests/fixtures/*.m3u]
+charset = utf-8-bom
 end_of_line = crlf
+trim_trailing_whitespace = false

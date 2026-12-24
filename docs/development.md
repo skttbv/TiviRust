@@ -81,7 +81,7 @@ scripts/check-docs.py Comprobación de documentación
 5. **Pasa la calidad:** `./scripts/check.sh` y `python3 scripts/check-docs.py`.
 6. **Firma tus commits:** `git commit -s` añade `Signed-off-by` según el [DCO](../DCO). Usa la identidad autorizada por el owner; si eres un agente y no está configurada, no inventes una firma: deja los cambios y avisa. Sin firma, el PR no se puede integrar.
 7. **Abre el PR** con la plantilla, enlaza la issue y explica qué has probado y qué no has podido verificar.
-8. **Revisión y merge.** Se busca una **revisión independiente** (otro agente o el owner; nunca el propio autor). Se prefiere squash o rebase con historia lineal. El merge lo hace el owner o el agente Lead autorizado; no se hace merge de PRs con CI rojo.
+8. **Revisión y merge.** Se busca una **revisión independiente** (otro agente o el owner; nunca el propio autor). Se prefiere squash o rebase con historia lineal. El merge corresponde al owner o al Lead designado, solo con CI verde y revisión independiente; no se hace merge de PRs con CI rojo.
 
 ### Commits
 

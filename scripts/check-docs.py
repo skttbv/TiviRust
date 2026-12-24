@@ -38,6 +38,7 @@ REQUIRED = [
     ".github/ISSUE_TEMPLATE/agent_task.yml",
     ".github/PULL_REQUEST_TEMPLATE.md",
     ".cursor/rules/00-agents.mdc",
+    ".github/CODEOWNERS",
     "docs/product-brief.md",
     "docs/architecture.md",
     "docs/roadmap.md",
@@ -104,11 +105,8 @@ OBSOLETE_REFERENCE_PATTERNS = [
     ),
     (re.compile(r"prohibido\s+acceder\s+al\s+repo", re.IGNORECASE), "prohibido acceder al repo"),
     (
-        re.compile(
-            r"no\s+leas\s+(?:`?tivimatemod`?|\bapks?\b|(?:los\s+)?decompilados?\b)",
-            re.IGNORECASE,
-        ),
-        "no leas TivimateMod/APKs/decompilados",
+        re.compile(r"no\s+leas\s+(?:\bapks?\b|(?:los\s+)?decompilados?\b)", re.IGNORECASE),
+        "no leas APKs/decompilados",
     ),
     (
         re.compile(r"no\s+leas\s+ni\s+copies[^\n]*tivimate", re.IGNORECASE),
@@ -255,9 +253,6 @@ def check_links(path: Path, errors: list[str]) -> int:
         if not target_path:
             continue
         target_path = urllib.parse.unquote(target_path)
-        if "INFORME_" in target_path or "docs/internal" in target_path:
-            errors.append(f"{rel}: enlaza material interno: {target}")
-            continue
         if target_path.startswith("/"):
             errors.append(f"{rel}: enlace con ruta absoluta: {target}")
             continue
@@ -311,8 +306,6 @@ def main() -> int:
     support = tracked_support_files()
     links = 0
     for path in markdown:
-        if "INFORME_" in path.name or "docs/internal" in path.as_posix():
-            continue
         links += check_links(path, errors)
         text = path.read_text(encoding="utf-8")
         for pattern in LOCAL_PATH_PATTERNS:
@@ -326,8 +319,6 @@ def main() -> int:
                 errors.append(f"{path.relative_to(ROOT)}: contiene una ruta local absoluta")
 
     for path in [*markdown, *support]:
-        if "INFORME_" in path.name or "docs/internal" in path.as_posix():
-            continue
         if is_historical(path):
             continue
         text = path.read_text(encoding="utf-8")

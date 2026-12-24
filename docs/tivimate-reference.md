@@ -22,15 +22,15 @@
 | Fuente | Para qué sirve | Límite |
 |---|---|---|
 | App TiviMate en dispositivo o emulador | Observar flujos, foco, estados, ajustes, tiempos y comportamiento real | Usa datos sintéticos; no uses la cuenta ni datos reales del owner |
-| APK mod y árbol decompilado en `TivimateMod` | Leer implementación y recursos para entender funciones, pantallas, estados, defaults, límites, medidas, colores, timing, formatos y casos borde | Es material de consulta, no base que se copie, redistribuya o incluya en el build |
-| Capturas de referencia: públicas, del material de `TivimateMod` o tomadas por el equipo | Comparar composición, densidad, foco, movimiento y estados | No son assets del producto ni se versionan en `docs/` |
+| APK mod y árbol decompilado de referencia | Leer implementación y recursos para entender funciones, pantallas, estados, defaults, límites, medidas, colores, timing, formatos y casos borde | Es material de consulta, no base que se copie, redistribuya o incluya en el build |
+| Capturas de referencia: públicas, del material de referencia o tomadas por el equipo | Comparar composición, densidad, foco, movimiento y estados | No son assets del producto ni se versionan en `docs/` |
 | Documentación pública, ayuda, ficha de tienda, vídeos y reseñas | Inventario de funciones, vocabulario de producto y expectativas de usuarios | No sustituye a la app, al APK ni a los decompilados cuando el detalle importa |
 
 El material de referencia incluye smali/dex, Java/Kotlin descompilado, manifiesto, recursos, valores, layouts, animaciones y datos de referencia. Se puede consultar para obtener información; el APK y sus ficheros no se incorporan al repositorio ni al APK de TiviRust. No fijes otra versión de referencia por tu cuenta.
 
-**Referencia vigente (a 2026-12-24):** TiviMate 6.0.0. El APK mod de trabajo es `tvmate-6.0.0-mod.apk` (SHA-256 `83c88691174e530b33784e2e61a6d82a75c2e533fddc1ac119a07a4ecd40bb79`), en el workspace hermano `TivimateMod` (fuera de Git), junto con su árbol decompilado. Si no tienes acceso, pídelo al owner. Si se actualiza la referencia, se revisa esta línea y la paridad afectada.
+**Referencia vigente (a 2026-12-24):** TiviMate 6.0.0. El material de trabajo (APK mod y árbol decompilado) se mantiene fuera de Git; su ubicación y acceso los coordina el owner. Si no tienes acceso, pídelo. Si se actualiza la referencia, se revisa esta línea y la paridad afectada.
 
-**Siguen fuera del clean-room:** `INFORME_*.md`, `docs/internal/` y los informes o análisis internos del owner, incluido el informe de costes. No los leas: son material interno, no especificación. No copies su contenido y no los enlaces en docs públicas. Tampoco uses credenciales, cuentas ni datos reales de TiviMate.
+**Siguen fuera del clean-room:** los informes internos y análisis de costes del owner, incluido el informe de costes. No los leas: son material interno, no especificación. No copies su contenido y no los enlaces en docs públicas. Tampoco uses credenciales, cuentas ni datos reales de TiviMate.
 
 ## 3. Qué puedes obtener y qué no puedes copiar
 
@@ -39,7 +39,7 @@ De la referencia se puede obtener información sobre: mapa de pantallas y flujos
 No copies:
 
 - **Código:** bloques de smali, dex, bytecode o Java/Kotlin descompilado, ni una traducción literal con la misma estructura de código, nombres y comentarios. Reimplementa la lógica en Rust idiomático, con nombres y organización propios.
-- **Assets:** iconos, ilustraciones, fuentes, sonidos, drawables, archivos de animación o layouts incorporados desde el APK o copiados de capturas. Usa Phosphor, Roboto y Noto según [ADR-0004](adr/0004-visual-parity-and-open-assets.md), o assets propios.
+- **Assets:** iconos, ilustraciones, fuentes, sonidos, drawables, archivos de animación o layouts incorporados desde el APK o copiados de capturas. Usa Phosphor, Roboto, Noto o Material Symbols según [ADR-0004](adr/0004-visual-parity-and-open-assets.md), o assets propios.
 - **Textos:** cadenas, traducciones, textos legales, descripciones y mensajes copiados de los recursos. Redacta copy propio que conserve el significado y la jerarquía; son inevitables términos funcionales genéricos como «Guía», «Ajustes» o «Buscar».
 - **Marca:** «TiviMate» como nombre de producto, logo, icono de app, paquete, banner o trade dress; tampoco recursos de Patina u otro cliente.
 - **Secretos y datos:** claves, certificados, tokens, credenciales, endpoints privados ligados a cuentas, bases de datos personales o cualquier dato de usuario.
@@ -51,10 +51,10 @@ No copies:
 
 ## 4. Procedimiento de trabajo
 
-1. **Localiza la referencia.** Identifica la pantalla, el flujo o la regla en la app y en el material de `TivimateMod`. Si no tienes acceso al APK mod, a los decompilados o a una captura, pídelo al owner; no rellenes con invenciones.
+1. **Localiza la referencia.** Identifica la pantalla, el flujo o la regla en la app y en el material de referencia. Si no tienes acceso al APK mod, a los decompilados o a una captura, pídelo al owner; no rellenes con invenciones.
 2. **Consulta antes de planificar.** Observa el comportamiento, prueba la app con datos sintéticos si es posible y revisa el material de referencia cuando haga falta. Separa hechos observados de inferencias.
 3. **Deja notas propias en la tarea.** Resume en la issue/PR: pantalla o flujo, fuente consultada, comportamiento, estados, medidas y paridad esperada. No pegues volcados de smali/Java, ficheros de recursos ni cadenas; las capturas de referencia sí pueden adjuntarse al PR.
-4. **Planifica la paridad.** Incluye en el plan los criterios funcionales y visuales que vas a igualar y las desviaciones intencionadas. Si una diferencia es de alcance, arquitectura o marca, la aprueba el owner/Lead.
+4. **Planifica la paridad.** Incluye en el plan los criterios funcionales y visuales que vas a igualar y las desviaciones intencionadas. Si una diferencia es de alcance, arquitectura o marca, la decide el owner (con ADR si aplica).
 5. **Implementa con expresión propia.** Reimplementa en Rust y en la shell de UI elegida; escribe tests y fixtures sintéticos. La composición y la estructura de pantalla pueden ser equivalentes; la estructura del código, los nombres y los comentarios son propios.
 6. **Compara antes de cerrar.** Contrasta comportamiento y acabado con TiviMate (app o capturas de referencia) en la medida de lo posible: foco, recorridos, estados, textos largos, RTL, 1080p/4K. Registra la evidencia y las diferencias.
 7. **Revisión independiente.** El revisor verifica que la paridad prometida se cumple, que las desviaciones están justificadas y que no se ha colado expresión ajena.
@@ -90,5 +90,5 @@ Cuando la tarea sea solo de infraestructura, documentación o CI, indica «no ap
 - **No consultar TiviMate** y diseñar «a ciegas»: se aparta del objetivo y produce diferencias no justificadas.
 - **Leer solo el código** y olvidar el comportamiento visible: foco, movimiento, estados y accesibilidad también son producto.
 - **Copiar la referencia** en código, textos o assets: deja de ser una reimplementación propia.
-- **Leer `INFORME_*.md` o `docs/internal/`** como atajo: siguen fuera del clean-room y no se leen.
+- **Leer informes internos o análisis de costes** como atajo: siguen fuera del clean-room y no se leen.
 - **Declarar paridad** sin comparación registrada o sin TV real cuando la tarea lo exige.

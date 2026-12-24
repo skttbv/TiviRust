@@ -32,7 +32,7 @@ Después lee, por este orden:
 
 ## La regla que resume todo
 
-**TiviMate es la referencia; su expresión no se copia.** La app y su material de trabajo están disponibles para obtener información y reproducir comportamiento y acabado. No copies código, assets, iconos, fuentes, textos, animaciones ni marca; la implementación, el copy y los assets son propios. `INFORME_*.md` y `docs/internal/` siguen fuera del clean-room y no se leen. El origen de cada línea y cada asset debe poder explicarse.
+**TiviMate es la referencia; su expresión no se copia.** La app y su material de trabajo están disponibles para obtener información y reproducir comportamiento y acabado. No copies código, assets, iconos, fuentes, textos, animaciones ni marca; la implementación, el copy y los assets son propios. Los informes internos y análisis de costes siguen fuera del clean-room y no se leen. El origen de cada línea y cada asset debe poder explicarse.
 
 ## Nota para herramientas
 

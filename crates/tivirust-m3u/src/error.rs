@@ -26,8 +26,10 @@ pub enum M3uErrorKind {
     EmptyName,
     /// The playlist has an `#EXTM3U` header but no channel entries.
     EmptyPlaylist,
-    /// A parsed entry could not be turned into a
-    /// [`Channel`](tivirust_core::Channel).
+    /// Reserved for a future domain validation failure.
+    ///
+    /// The current parser validates names and URLs before reaching this point,
+    /// so it does not emit this variant today.
     InvalidChannel(ValidationError),
 }
 

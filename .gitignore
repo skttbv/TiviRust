@@ -44,10 +44,6 @@ fixtures-private/
 !crates/**/fixtures/**/*.m3u
 !crates/**/fixtures/**/*.m3u8
 
-# Informes internos (no forman parte del repositorio público)
-INFORME_*.md
-docs/internal/
-
 # Editores y sistema
 .DS_Store
 Thumbs.db

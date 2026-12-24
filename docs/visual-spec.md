@@ -27,7 +27,7 @@ La experiencia tiene que sentirse como un producto de TV maduro, no como una app
 
 **Permitido como referencia:** consultar la app, el APK mod y los decompilados para obtener información; medir composición, jerarquía, paleta, dimensiones, radios, tipografía, timing y estados; usar capturas de TiviMate para comparar; apoyarse en comportamiento observable, descripciones del owner, principios de diseño 10-foot, estándares de Android TV/Media3 y capturas de TiviRust del prototipo.
 
-**Prohibido:** copiar o incorporar como assets archivos de layout, iconos, ilustraciones, fuentes, textos, traducciones, animaciones, logo, icono de app, paquete o capturas de TiviMate; usar recursos del APK como assets; leer `INFORME_*.md`, `docs/internal/` o análisis internos del owner; o versionar capturas de TiviMate en `docs/`. Las capturas de referencia pueden guardarse en `local/reference/tivimate/` (ignorado por Git) o adjuntarse al PR; las capturas de TiviRust con datos sintéticos son las que se publican. Si falta acceso a la referencia, pídelo al owner; no la inventes.
+**Prohibido:** copiar o incorporar como assets archivos de layout, iconos, ilustraciones, fuentes, textos, traducciones, animaciones, logo, icono de app, paquete o capturas de TiviMate; usar recursos del APK como assets; leer informes internos o análisis de costes del owner; o versionar capturas de TiviMate en `docs/`. Las capturas de referencia pueden guardarse en `local/reference/tivimate/` (ignorado por Git) o adjuntarse al PR; las capturas de TiviRust con datos sintéticos son las que se publican. Si falta acceso a la referencia, pídelo al owner; no la inventes.
 
 ## 3. Tokens de arranque
 
@@ -80,7 +80,7 @@ Los tamaños son un punto de partida: validar a 2–3 m, con 1080p/4K, overscan 
 
 ### 3.4 Iconografía
 
-- **Phosphor Icons (MIT)**: elegir un set consistente (Regular/Fill o Bold) y no mezclar familias; tamaños de 24/28/32 dp según contexto. Los iconos deben tener etiqueta o texto accesible cuando no sean obvios.
+- **Phosphor Icons (MIT)**: elegir un set consistente (Regular/Fill o Bold) y no mezclar familias; tamaños de 24/28/32 dp según contexto. **Material Symbols (Apache-2.0)** es la alternativa abierta aprobada en [ADR-0004](adr/0004-visual-parity-and-open-assets.md) si el spike visual lo justifica. Los iconos deben tener etiqueta o texto accesible cuando no sean obvios.
 - **Iconos de acción** (favorito, reproducir, grabar, ajustes, búsqueda, filtros) con estado normal y activo; en RTL, espejar los direccionales (flechas, atrás) y no los que representan objetos.
 - **Marca:** logo, icono de app, banner de TV, splash e ilustraciones son propios. Phosphor no sustituye a la marca.
 - Nada de iconos de TiviMate incorporados como assets.

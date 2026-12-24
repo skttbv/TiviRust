@@ -4,7 +4,7 @@ Gracias por querer aportar. TiviRust es un proyecto open source, local-first y c
 
 Al participar aceptas el [Código de Conducta](CODE_OF_CONDUCT.md) y las reglas de [clean-room](docs/clean-room.md).
 
-> **Si eres un agente de IA:** [`AGENTS.md`](AGENTS.md) es tu entrada obligatoria y tiene prioridad sobre este documento. Lee también [`docs/agents/workflow.md`](docs/agents/workflow.md), [`docs/agents/status.md`](docs/agents/status.md), [`docs/tivimate-reference.md`](docs/tivimate-reference.md) y la tarea asignada. TiviMate es la referencia: la app y su material de trabajo están disponibles para consulta; no copies su expresión. `INFORME_*.md` y `docs/internal/` siguen fuera.
+> **Si eres un agente de IA:** [`AGENTS.md`](AGENTS.md) es tu entrada obligatoria y tiene prioridad sobre este documento. Lee también [`docs/agents/workflow.md`](docs/agents/workflow.md), [`docs/agents/status.md`](docs/agents/status.md), [`docs/tivimate-reference.md`](docs/tivimate-reference.md) y la tarea asignada. TiviMate es la referencia: la app y su material de trabajo están disponibles para consulta; no copies su expresión. Los informes internos y análisis de costes siguen fuera.
 
 ## Antes de empezar
 
@@ -43,7 +43,7 @@ El repositorio fija Rust 1.98.1 y la CI ejecuta formato, Clippy, tests y rustdoc
 4. Ejecuta `./scripts/check.sh` y corrige todo lo que falle.
 5. Firma los commits con `git commit -s` (DCO). El PR debe explicar qué problema resuelve, cómo se ha probado y cualquier decisión relevante.
 6. Abre el PR con la plantilla y enlaza la issue (`Closes #N`).
-7. Atiende la revisión. Los cambios de código requieren **revisión independiente** (otro agente o el owner; nunca el propio autor) y la aprobación final del owner o del Lead designado. Los maintainers pueden pedir pruebas, un ADR o dividir el cambio.
+7. Atiende la revisión. Los cambios de código requieren **revisión independiente** (otro agente o el owner; nunca el propio autor). El merge corresponde al owner o al Lead designado, solo con CI verde y revisión independiente. Los maintainers pueden pedir pruebas, un ADR o dividir el cambio.
 
 ### DCO y licencia
 
@@ -65,7 +65,7 @@ TiviRust está diseñado para que el desarrollo diario lo hagan agentes de IA, c
 - tomar TiviMate como referencia —app, material de trabajo y capturas— y registrar referencia, paridad y desviaciones intencionadas en tareas de producto, UX, visual, datos o comportamiento;
 - trabajar con write scopes acordados, ramas cortas y PR pequeños; no autoproveerse ni autoaprobarse;
 - ejecutar y reportar la verificación real; no inventar tests, dispositivos ni resultados;
-- respetar el clean-room de expresión: la app y su material de trabajo son consultables, pero no se copia código, assets, textos, iconos, fuentes, layouts, animaciones ni marca de TiviMate, Patina u otro cliente; no leer `INFORME_*.md` ni `docs/internal/`;
+- respetar el clean-room de expresión: la app y su material de trabajo son consultables, pero no se copia código, assets, textos, iconos, fuentes, layouts, animaciones ni marca de TiviMate, Patina u otro cliente; no leer informes internos ni análisis de costes;
 - usar la identidad DCO autorizada por el owner; si no está disponible, no commitear y avisar;
 - declarar en el PR qué agente/rol ha trabajado y qué no se ha podido verificar (`Assisted-by:` en el commit o en el PR).
 
