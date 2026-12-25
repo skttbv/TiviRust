@@ -42,6 +42,7 @@ El desarrollo diario está pensado para hacerse con agentes de IA, con el owner 
 | [Operación con agentes](docs/agents) | `AGENTS.md`, workflow, roles, backlog, estado y plantillas |
 | [CI y plantillas](.github) | Formato, Clippy, tests, rustdoc, comprobación de documentación, plantillas de issues/PR y Dependabot |
 | Gobernanza | Licencia GPL-3.0-or-later, DCO, código de conducta y política de seguridad |
+| [Cumplimiento y cadena de suministro](docs/compliance/README.md) | Revisión preliminar de licencias, procedencia, gobernanza, privacidad y SBOM inicial (issue #8) |
 
 **Todavía no existe:** app Android/APK, reproductor Media3, UI de guía, parser XMLTV, cliente Xtream, base de datos, DVR ni sistema de diseño implementado. La app Android se creará cuando el [spike de UI](https://github.com/skttbv/TiviRust/issues) y los PoC de Fase 0 den luz verde; hasta entonces [`apps/android-tv`](apps/android-tv/README.md) queda reservado.
 
@@ -80,11 +81,14 @@ El host Android necesitará además JDK, Android SDK/NDK y la integración Rust�
 │   └── tivirust-m3u/       Adaptador M3U/M3U8 → dominio
 ├── apps/
 │   └── android-tv/         Reservado para el host Android (tras el spike)
+├── tools/
+│   └── sbom/               Generador y validación del SBOM del workspace
 ├── docs/
 │   ├── adr/                Decisiones de arquitectura
 │   ├── agents/             Manual de operación con agentes
 │   ├── architecture.md     Límites, puertos, datos y reproducción
 │   ├── clean-room.md       Clean-room de expresión y procedencia
+│   ├── compliance/         Licencias, gobernanza, privacidad y SBOM
 │   ├── development.md      Entorno, calidad, pruebas y flujo de trabajo
 │   ├── product-brief.md    Visión, principios y alcance del MVP
 │   ├── roadmap.md          Fases, criterios de salida y siguientes pasos
@@ -111,9 +115,23 @@ El host Android necesitará además JDK, Android SDK/NDK y la integración Rust�
 
 Las fases y sus criterios de *go/no-go* están en [docs/roadmap.md](docs/roadmap.md); el trabajo accionable vive en [Issues](https://github.com/skttbv/TiviRust/issues) y [Milestones](https://github.com/skttbv/TiviRust/milestones).
 
+## Cumplimiento, licencias y cadena de suministro
+
+La revisión preliminar de Fase 0 (issue #8) deja documentadas las licencias, la procedencia y la cadena de suministro. Es una revisión de ingeniería documentada, **no un dictamen legal ni una afirmación de cumplimiento absoluto**; sus límites y las decisiones que necesita el owner están en el documento de resumen.
+
+- [Cumplimiento y cadena de suministro](docs/compliance/README.md) — propósito, alcance, método, hallazgos, decisiones del owner y límites.
+- [Inventario de dependencias y licencias](docs/compliance/dependency-inventory.md) — qué hay hoy y qué está planificado, con fuentes y compatibilidad con GPL-3.0-or-later.
+- [Revisión de gobernanza y procedencia](docs/compliance/governance-review.md) — clean-room, DCO, plantillas, avisos y política de assets.
+- [Registro de riesgos de privacidad](docs/compliance/privacy-risk-register.md) — credenciales, backups y logs a alto nivel.
+- [Avisos de terceros](docs/compliance/third-party-notices.md) — registro inicial y obligaciones al incorporar componentes o assets.
+- [Registro de assets](docs/compliance/asset-register.md) — semilla para la procedencia de iconos, fuentes y recursos propios o de terceros.
+- [SBOM inicial](docs/compliance/sbom/README.md) — formato, regeneración reproducible, validación y limitaciones.
+
 ## Contribuir
 
 Antes de abrir un issue o un PR, lee [`AGENTS.md`](AGENTS.md), [CONTRIBUTING.md](CONTRIBUTING.md), [docs/clean-room.md](docs/clean-room.md), [docs/tivimate-reference.md](docs/tivimate-reference.md) y el [código de conducta](CODE_OF_CONDUCT.md). Si trabajas con un agente, este debe seguir [docs/agents/workflow.md](docs/agents/workflow.md). Los commits deben ir firmados con `git commit -s` (DCO). No publiques listas reales, URLs con credenciales, capturas con datos personales ni material de terceros que se incorpore sin licencia.
+
+Si añades dependencias, assets de terceros o cambias `Cargo.toml`/`Cargo.lock`, revisa antes [docs/compliance/README.md](docs/compliance/README.md): el inventario y los avisos deben actualizarse y el SBOM regenerarse.
 
 ¿Has encontrado un problema de seguridad? No abras un issue público: sigue [SECURITY.md](SECURITY.md).
 
