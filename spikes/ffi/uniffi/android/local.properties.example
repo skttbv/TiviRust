@@ -1,0 +1,4 @@
+# Not needed by build.sh: it exports ANDROID_HOME from local/wave2-ffi/env.sh.
+# If you invoke Gradle by hand without sourcing env.sh, copy this file to
+# local.properties (ignored) and point sdk.dir at your Android SDK.
+sdk.dir=/path/to/Android/sdk

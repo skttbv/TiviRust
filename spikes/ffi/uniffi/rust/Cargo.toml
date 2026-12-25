@@ -1,0 +1,42 @@
+[package]
+name = "tivirust-uniffi-spike"
+version = "0.1.0"
+edition = "2021"
+publish = false
+license = "GPL-3.0-or-later"
+description = "AG-003 UniFFI spike: summarizes synthetic M3U playlists through the real tivirust-m3u parser."
+repository = "https://github.com/skttbv/TiviRust"
+
+[lib]
+name = "tivirust_uniffi_spike"
+crate-type = ["cdylib", "lib"]
+
+[[bin]]
+name = "uniffi-bindgen"
+path = "src/bin/uniffi-bindgen.rs"
+required-features = ["uniffi-bindgen"]
+
+[features]
+# Bindgen is only needed on the host to generate the Kotlin bindings. Keeping it
+# behind an optional feature avoids compiling the CLI/bindgen dependency graph
+# for the Android targets.
+uniffi-bindgen = ["uniffi/cli"]
+
+[dependencies]
+tivirust-m3u = { path = "../../../../crates/tivirust-m3u" }
+uniffi = { version = "=0.33.0" }
+
+[dev-dependencies]
+uniffi = { version = "=0.33.0", features = ["bindgen"] }
+
+[profile.release]
+# UniFFI 0.33's bindgen scans the ELF symbol table for its UNIFFI_META_* entries;
+# strip = "symbols" breaks `uniffi-bindgen` on Android libraries ("No UniFFI
+# metadata found"), while debug info is not needed. Keep symbols here and let
+# Android Gradle Plugin strip the native libraries when packaging the APK.
+strip = "debuginfo"
+lto = true
+codegen-units = 1
+
+# Standalone workspace: this spike must not touch the root Cargo.toml/Cargo.lock.
+[workspace]
