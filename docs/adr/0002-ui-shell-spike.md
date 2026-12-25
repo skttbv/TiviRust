@@ -58,6 +58,16 @@ Para pasar de «Aceptada para Fase 1 con validación en TV real pendiente» a **
 
 Si alguna de estas condiciones falla, esta ADR se reabre y se reevalúa la shell (incluida NSH).
 
+### Documentos pendientes de actualización en la integración
+
+La revisión de la ola 2 actualizó los documentos vivos de arquitectura y referencia afectados (`docs/architecture.md`, `docs/tivimate-reference.md` y `apps/android-tv/README.md`). Quedan otros que siguen describiendo la shell como pendiente y que la integración de la ola 2 debe actualizar; no se tocan en este PR por write scope o por ser ADR aceptadas/fotos fechadas:
+
+- **Fuera de write scope de S6:** `AGENTS.md` (§1.4), `README.md`, `docs/product-brief.md`, `docs/roadmap.md`, `docs/agents/status.md`, `docs/agents/backlog.md` y `CHANGELOG.md`. Aplicar los textos sugeridos en el PR de la ola 2 antes del merge.
+- **ADR aceptadas (no se editan sin owner):** `docs/adr/0004-visual-parity-and-open-assets.md` y `docs/adr/0005-tivimate-as-primary-reference.md` mencionan «ADR-0002 pendiente» como contexto de su fecha; se dejan como histórico y esta ADR los supera en ese punto.
+- **Fotos fechadas:** `docs/compliance/dependency-inventory.md` (2026-12-24, commit `1c04776`) refleja la foto anterior; se actualizará al incorporar las dependencias de producto.
+
+Si la integración no aplica estas actualizaciones, el repositorio quedaría con afirmaciones contradictorias sobre la shell; el PR de la ola 2 deja la lista y los textos sugeridos.
+
 ## Alternativas consideradas
 
 - **Adoptar NSH directamente.** Atractivo por la apuesta Rust y ya hay una demo compilada y ejecutada; pero no es un framework de Android TV soportado, no hay validación TV/TalkBack/guía grande, el empaquetado no es Leanback y el ritmo de cambios es alto. Se descarta para Fase 1; se reevalúa con las condiciones de la Decisión 4.

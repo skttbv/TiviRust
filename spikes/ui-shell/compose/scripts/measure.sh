@@ -2,6 +2,10 @@
 # Real measurements of the Compose for TV spike on emulator-5554 (Android 15, arm64-v8a, 1920x1080 @ 320 dpi).
 # Everything here was ACTUALLY executed on the emulator; no number is fabricated. No TV hardware.
 # Usage: scripts/measure.sh   (after scripts/build.sh && scripts/install.sh; app must be installed)
+# `set -e` is deliberately not global: some informational `dumpsys | grep | head` pipelines can
+# return non-zero (e.g. SIGPIPE) without meaning a failed measurement. Instead the analyze step and
+# the presence of every required artifact are validated at the end, and the script exits non-zero
+# if any of them failed or is missing.
 set -u
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -283,6 +287,20 @@ shot "00-guia-final.png"
   echo "##################################################################"
   cat "$EVIDENCE/logcat-scroll.txt" 2>/dev/null
 } > "$EVIDENCE/logcat-perf.txt"
-python3 "$SCRIPT_DIR/analyze_perf.py" "$EVIDENCE/logcat-cold.txt" "$EVIDENCE/logcat-tour.txt" "$EVIDENCE/logcat-scroll.txt" > "$EVIDENCE/perf-probe-stats.txt" 2>&1 || true
+if ! python3 "$SCRIPT_DIR/analyze_perf.py" "$EVIDENCE/logcat-cold.txt" "$EVIDENCE/logcat-tour.txt" "$EVIDENCE/logcat-scroll.txt" > "$EVIDENCE/perf-probe-stats.txt" 2>&1; then
+  echo "ERROR: analyze_perf.py failed; see $EVIDENCE/perf-probe-stats.txt" >&2
+  exit 1
+fi
 log "perf-probe-stats.txt written"
+
+# Final gate: do not report DONE if a required artifact is missing/empty or the probe has no data.
+missing=0
+for f in launch-cold.txt launch-cold-final.txt launch-warm.txt gfxinfo-tour.txt gfxinfo-scroll.txt meminfo.txt top.txt perf-probe-stats.txt measure-run.txt; do
+  if [ ! -s "$EVIDENCE/$f" ]; then echo "ERROR: missing or empty artifact $EVIDENCE/$f" >&2; missing=1; fi
+done
+if ! grep -q 'TODAS: n=' "$EVIDENCE/perf-probe-stats.txt"; then
+  echo "ERROR: perf-probe-stats.txt has no PerfProbe samples" >&2
+  missing=1
+fi
+if [ "$missing" -ne 0 ]; then exit 1; fi
 log "measurement DONE"

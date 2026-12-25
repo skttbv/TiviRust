@@ -25,7 +25,7 @@
 - **Sesión S6 (ola 2)**, rama `feat/wave2-ui-shell`, worktree `.worktrees/wave2-ui`; sin tocar el checkout principal, `main`, otros worktrees ni emuladores 5556/5558.
 - **Agentes:** `lead` (integración, spec visual, documentación, verificación y PR); `reference-scout` (observación de TiviMate 6.0.0 en emulador; notas y capturas solo en `local/wave2-ui/reference/**`); `nsh-scout` (investigación NSH y demo; `spikes/ui-shell/nsh/**` y `local/wave2-ui/nsh/**`); `compose-builder` (prototipo Compose; `spikes/ui-shell/compose/**`, `local/wave2-ui/evidence/**` y cachés locales); un revisor adversarial con contexto fresco revisó el diff antes del PR (no participó en la autoría).
 - **Emulador compartido** de forma secuencial: `reference-scout` (observación inicial de TiviMate y fuente sintética), `nsh-scout` (2–3 min para el probe), `compose-builder` (instalación del prototipo y mediciones). `emulator-5554` no se reinició, no se ejecutó `adb kill-server`, no se usó root ni se cambiaron ajustes del sistema; `ar.tvplayer.tv` no se desinstaló.
-- **No se leyeron** informes internos ni `INFORME_COSTE*`; no se usaron datos reales, cuentas ni credenciales.
+- **No se leyeron** informes internos ni análisis de costes; no se usaron datos reales, cuentas ni credenciales.
 
 ### 1.2 Dispositivo y entorno (observado)
 
@@ -42,7 +42,7 @@
 
 ### 1.3 Datos sintéticos
 
-- **Prototipo Compose:** generador propio determinista (`SyntheticData.kt`), semilla `0x54564952555354` («TVIRUST»), **3.000 canales** y **50.000 programas** exactos: 2.820 canales con EPG (2.060 × 18 programas + 760 × 17 = 50.000) y 180 sin EPG; 12 grupos de 250 canales; pseudo-grupos Favoritos/Recientes/Todos los canales; títulos «Canal Demo 0001…», «Programa de ejemplo 00001…», longitudes variables (15–120 min), algunos títulos largos y repeticiones; ventana anclada al minuto actual del dispositivo, 22 h de horizonte. Sin listas, canales, URLs ni textos reales.
+- **Prototipo Compose:** generador propio determinista (`SyntheticData.kt`), semilla `0x54564952555354` («TVIRUST»), **3.000 canales** y **50.000 programas** exactos: 2.820 canales con EPG (2.060 × 18 programas + 760 × 17 = 50.000) y 180 sin EPG; 12 grupos de 250 canales; pseudo-grupos Favoritos/Recientes/Todos los canales; títulos «Canal Demo 0001…», «Programa de ejemplo 00001…», longitudes variables (10–120 min), algunos títulos largos y repeticiones; ventana anclada al minuto actual del dispositivo, 22 h de horizonte. Sin listas, canales, URLs ni textos reales.
 - **TiviMate (solo observación):** `reference-scout` sirvió una M3U/XMLTV sintética propia por HTTP local (`http://10.0.2.2:8765/demo.m3u`): 16 canales «Canal Demo 01…16», grupos «Cine Demo»/«Deportes Demo», streams `streams.demo.invalid`; el EPG no llegó a aplicarse. Esa lista es el único «estado» añadido a TiviMate y no contiene datos reales.
 - **No se modificó** `tools/fixtures/**` (S7): el prototipo genera sus propios datos; los fixtures de `tools/fixtures/guide` siguen siendo la referencia de la tarea AG-004.
 
@@ -199,7 +199,7 @@ Las constantes están en `Tokens.kt` (`Tokens`, `Typo`, `Geometry`). Las captura
 
 ### 3.4 Datos sintéticos (3.000 canales / 50.000 programas)
 
-- Generador propio `SyntheticData.kt` (semilla `0x54564952555354`): **3.000 canales** y **50.000 programas** exactos — 2.820 canales con EPG (2.060×18 + 760×17 = 50.000) y 180 sin EPG; 12 grupos de 250; pseudo-grupos Favoritos (130) y Recientes (12); horizonte de 22 h; duraciones 15–120 min; títulos/descripciones con plantillas propias («Canal Demo 0001…», «Programa de ejemplo 00001…»), algunos títulos largos. Anclado al minuto actual del dispositivo; sin red ni ficheros.
+- Generador propio `SyntheticData.kt` (semilla `0x54564952555354`): **3.000 canales** y **50.000 programas** exactos — 2.820 canales con EPG (2.060×18 + 760×17 = 50.000) y 180 sin EPG; 12 grupos de 250; pseudo-grupos Favoritos (130) y Recientes (12); horizonte de 22 h; duraciones 10–120 min; títulos/descripciones con plantillas propias («Canal Demo 0001…», «Programa de ejemplo 00001…»), algunos títulos largos. Anclado al minuto actual del dispositivo; sin red ni ficheros.
 - En el arranque frío medido: `genMs=764`, `totalInitMs=820` (`onCreate`), `channels=3000`, `programs=50000`, `density=2.0`, `fontScale=1.0`.
 - La escala y la virtualización se detallan en [guide-scale.md](guide-scale.md): solo se componen las filas visibles (`LazyColumn`) y las celdas de su ventana; `cellsByChannel` precomputa la geometría; la búsqueda recorre arrays indexados. **No se modifica** `tools/fixtures/**` (S7).
 
@@ -256,7 +256,7 @@ Todo lo siguiente es **emulador Android 15 de teléfono/tableta**, no TV real. S
 
 ### 4.1 Observación de TiviMate 6.0.0 en marcha
 
-`reference-scout` observó TiviMate 6.0.0 (paquete `ar.tvplayer.tv`, SHA-256 del APK idéntico al de la referencia autorizada) en `emulator-5554`, con una lista M3U **sintética** propia de 16 canales y sin EPG aplicado. Dejó 22 capturas propias 1920×1080, 25 dumps de accesibilidad y notas con comandos y medidas en `local/wave2-ui/reference/` (ignorado por Git). Hechos observados:
+`reference-scout` observó TiviMate 6.0.0 (paquete `ar.tvplayer.tv`, SHA-256 del APK idéntico al de la referencia autorizada) en `emulator-5554`, con una lista M3U **sintética** propia de 16 canales y sin EPG aplicado. Dejó 22 capturas propias 1920×1080, 24 dumps de accesibilidad y notas con comandos y medidas en `local/wave2-ui/reference/` (ignorado por Git). Hechos observados:
 
 - **Foco = inversión clara + texto oscuro, sin anillo, sombra ni `scale`:** fila de Ajustes `#E1E3E5`, botón del vacío `#E0E2E4`, fila del asistente y celda de guía `#DEDFE2`. En la guía, la fila enfocada resalta además el área de canal (`#25272A`).
 - **Hoja lateral de Ajustes: 360×508 dp** en x 584–943,5 dp, y 16–523,5 dp (margen de 16 dp), radio 12 dp, fondo `#1D2023`, scrim negro al 60 % (`#101316`→`#060809`). Tarjeta `#2B2E31` con **10 filas de 344×40 dp**; la fila enfocada ocupa **todo el ancho de la tarjeta** (sin inset de 8 dp), radio 8 dp, título de hoja ~20 sp. **Wrap** Arriba/Abajo en Ajustes. «About»: solo versión y etiqueta de producto de pago; foco en contenedor desplazable sin señal visible; Back desde About restaura la fila «About»; **Back desde Ajustes vuelve al vacío con foco en «Add playlist», no en «Settings»**.
@@ -279,7 +279,7 @@ Estas observaciones se registraron en [visual-spec.md](../visual-spec.md): §2.2
 | About / Licencias | Solo versión; sin licencias | Página local con licencias y scroll, sin enlaces externos | **Desviación intencionada** (VIS-12, ADR-0004). |
 | Layout de guía | Compacto en este AVD (tarjetas, lista plana, 39 dp, 320 dp/h, sin rail/grupos); layout TV en corpus ADT-3 | Rail 56 + grupos 180 + canal 224 + timeline 404; preview 256×144; info 360 sin tarjeta; 6 filas de 48 dp; 240 dp/h | **Diferencia mayor respecto a lo observado en este AVD**; el prototipo sigue la spec TV aprobada (D-03). Validar en TV real (NV-03/NV-10). |
 | Densidad de filas y timeline | 39–40 dp; 320 dp/h | 48 dp (44+4); 240 dp/h | **Desviación intencionada** (D-03: 6 filas legibles, más horas visibles). |
-| Preview | 320×180 con vídeo (negro sin señal) | 256×144 tarjeta estática + fallback | **Desviación intencionada** (VIS-02: estático en Fase 0; vivo condicionado). |
+| Preview | 320×180 con vídeo (negro sin señal) | 256×144 tarjeta estática + fallback **del canal enfocado** (no del sintonizado) | **Desviación intencionada** (VIS-02: estático en Fase 0; vivo condicionado); en Fase 1 el preview debe seguir al sintonizado o al foco según spec. |
 | Panel de información | Tarjeta ~592×180 con borde, título 20 sp, meta 14 sp, descripción y siguiente | Texto sobre `bg.base`, 360×144, título 20/28, meta 16, siguiente; descripción en Detalle | **Desviación intencionada** (D-03; más filas de guía). |
 | Foco de fila en guía | Resalta el área de canal (`#25272A`) y la celda enfocada | Foco solo en la celda/canal enfocado; canal actual con `selection.fill` | **Diferencia** (P2): añadir resaltado de fila enfocada es candidato a pulido. |
 | Celdas en emisión | En TiviMate sin EPG no se observó; en la referencia estática la celda actual es más clara | `accent.subtle` + texto claro; celda enfocada `focus.fill` | **Parcial / no comparable** con EPG real (TiviMate no aplicó EPG). |
@@ -375,7 +375,7 @@ Pasos completos, variables `NSH_HOME`/`NSH_CACHE`/`RUSTUP_HOME`/`CARGO_HOME` y v
 
 ### 7.3 Evidencia cruda (local, no versionada)
 
-- `local/wave2-ui/reference/`: notas de observación de TiviMate (`notes.md`), checklist (`parity-checklist.md`), 22 capturas propias, 25 dumps, M3U/XMLTV sintéticos.
+- `local/wave2-ui/reference/`: notas de observación de TiviMate (`notes.md`), checklist (`parity-checklist.md`), 22 capturas propias, 24 dumps, M3U/XMLTV sintéticos.
 - `local/wave2-ui/nsh/`: informe (`report.md`), evidencias HTTP/GitHub, clon del tag, build log, APK, capturas y dumps de la demo.
 - `local/wave2-ui/evidence/`: salidas de Compose y capturas finales.
 - `local/wave2-ui/compose/`: APK del prototipo.
@@ -394,7 +394,7 @@ Pasos completos, variables `NSH_HOME`/`NSH_CACHE`/`RUSTUP_HOME`/`CARGO_HOME` y v
 
 ## 9. Clean-room, licencias y procedencia
 
-- **Código y assets propios.** Todo el código de `spikes/ui-shell/**` es original de esta sesión; los iconos se dibujan con `Canvas` propio y no se empaqueta ninguna fuente ni imagen. **No** se copiaron ni incorporaron código, smali, layouts, recursos, textos, traducciones, iconos, fuentes, animaciones, datos, capturas ni logos de TiviMate ni de Patina. No se leyeron informes internos ni `INFORME_COSTE*`.
+- **Código y assets propios.** El código de la app Compose, sus iconos (`Canvas` propio), textos y scripts son originales de esta sesión; la demo NSH parte de la plantilla oficial Apache-2.0 (`nsh init --template rust`), con su `LICENSE-APACHE` y la UI propia adaptada en `src/lib.rs`. No se empaquetan fuentes ni imágenes de diseño propias; las dependencias AndroidX aportan sus recursos estándar (p. ej. PNG de notificaciones, Apache-2.0), que no se inventarían uno a uno. **No** se copiaron ni incorporaron código, smali, layouts, recursos, textos, traducciones, iconos, fuentes, animaciones, datos, capturas ni logos de TiviMate ni de Patina. No se leyeron informes internos ni análisis de costes.
 - **Referencia consultada.** TiviMate 6.0.0: capturas y recursos autorizados en `local/reference/tivimate/`, observación en `emulator-5554` y notas propias. Sus capturas están sólo en `local/wave2-ui/reference/shots/` (ignorado); **ninguna captura de TiviMate se versiona en `docs/`**. Los datos de canales/programas son sintéticos y propios.
 - **Dependencias del prototipo Compose (fijadas; sólo spike, no producto):**
 
@@ -409,7 +409,7 @@ Pasos completos, variables `NSH_HOME`/`NSH_CACHE`/`RUSTUP_HOME`/`CARGO_HOME` y v
 | AndroidX Lifecycle (transitiva) | 2.8.3 | Apache-2.0 | Ciclo de vida |
 | Roboto | del sistema Android (no empaquetada) | OFL-1.1 en el proyecto (ADR-0004); no se distribuye en el APK | Tipografía del sistema |
 
-  Las versiones resueltas y el árbol de dependencias están en `local/wave2-ui/evidence/deps.log`; el resumen legible y las licencias, en `spikes/ui-shell/compose/README.md`. No se incorporaron Phosphor, Noto ni Material Symbols en este spike (iconos propios de Canvas).
+  Las versiones resueltas y el árbol de dependencias están en `local/wave2-ui/evidence/deps.log` (regenerable con `./gradlew :app:dependencies --configuration debugRuntimeClasspath`); el resumen legible y las licencias, en `spikes/ui-shell/compose/README.md`. No se incorporaron Phosphor, Noto ni Material Symbols en este spike (iconos propios de Canvas). Las dependencias AndroidX incluyen recursos estándar (p. ej. 52 PNG de notificaciones/llamadas, Apache-2.0) dentro del APK; no son assets de diseño ni de TiviMate.
 
 - **NSH (sólo demo, no producto):** Native Shell `v0.11.0` (`nsh-cli`, `nsh-core`, `nsh-base`, `nsh-platform-android`), **Apache-2.0** (Copyright 2026 Longbridge); `LICENSE-APACHE` se conserva en `spikes/ui-shell/nsh/`. El `Cargo.lock` de la demo fija 389 paquetes (388 de registro); **no** se hizo auditoría de licencias transitivas ni SBOM — pendiente si se reevaluara. La demo parte de la plantilla oficial (`nsh init --template rust`) y su código UI es propio; no usa código de TiviMate/Patina.
 - **SBOM e inventario de producto.** Las dependencias anteriores son del spike y no entran en el APK de producto ni en `tools/sbom`; no se actualiza `docs/compliance/**` en esta tarea. Al crear `apps/android-tv` en Fase 1 habrá que fijar versiones, actualizar inventario/SBOM/avisos y añadir los textos completos de licencias.

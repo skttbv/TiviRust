@@ -13,7 +13,7 @@
 - **La paridad es el punto de partida.** Dentro del alcance y de la arquitectura aprobada, sigue el comportamiento y el acabado de TiviMate. Las diferencias deben ser intencionadas y quedar registradas: marca y expresión propias, licencias, alcance, plataforma, accesibilidad, rendimiento o decisión del owner.
 - **Casi 1:1 no es «pixel diff» cero.** El criterio es funcional y perceptual (a distancia de sofá y con D-pad), no una comparación binaria de píxeles. Un parecido alto es el objetivo; las diferencias no explicadas se registran y justifican.
 
-**Fuera del objetivo:** cuenta, activación, billing, nube, Google Drive, publicidad, telemetría, anti-tamper, bypass de licencias/Premium y DRM circumvention. La shell de UI sigue pendiente de [ADR-0002](adr/0002-ui-shell-spike.md); la referencia no la decide.
+**Fuera del objetivo:** cuenta, activación, billing, nube, Google Drive, publicidad, telemetría, anti-tamper, bypass de licencias/Premium y DRM circumvention. La shell de UI quedó decidida para Fase 1 en [ADR-0002](adr/0002-ui-shell-spike.md) (revisión ola 2, 2026-12-25: Compose for TV, con validación en TV real pendiente); la referencia no la decide.
 
 **Fuente de referencia de producto:** TiviMate y su material de trabajo. Patina y otros clientes no se usan como base ni como referencia de paridad.
 

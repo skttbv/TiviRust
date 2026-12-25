@@ -22,7 +22,7 @@
 - **Generador propio** (`spikes/ui-shell/compose/app/src/main/java/org/tivirust/spike/guide/SyntheticData.kt`), determinista, semilla `0x54564952555354` («TVIRUST»), sin red ni ficheros:
   - **3.000 canales**; **50.000 programas** exactos. 2.820 canales con EPG (2.060 × 18 + 760 × 17 = 50.000) y 180 sin EPG.
   - 12 grupos de 250 canales: Cine Demo, Deportes Demo, Documentales Demo, Series Demo, Infantil Demo, Noticias Demo, Música Demo, Cultura Demo, Viajes Demo, Cocina Demo, Naturaleza Demo, …; pseudo-grupos **Favoritos** (130), **Recientes** (12) y **Todos los canales** (3.000).
-  - Ventana de **22 h** desde «ahora» (anclada al minuto actual del dispositivo); duraciones de 15–120 min; algunos títulos largos/«Edición especial»/«reposición»; descripciones sintéticas.
+  - Ventana de **22 h** desde «ahora» (anclada al minuto actual del dispositivo); duraciones de 10–120 min; algunos títulos largos/«Edición especial»/«reposición»; descripciones sintéticas.
   - Canal `i` sin EPG cuando `(i-1) mod 50 ∈ {47,48,49}`. Ancho total del timeline `contentWidthDp = 5882.0` (22 h × 240 dp/h + margen).
   - Nombres inventados: «Canal Demo 0001…», «Programa de ejemplo 00001…»; sin canales, listas, URLs ni textos reales.
 - **No se reutilizó ni modificó** `tools/fixtures/guide` (S7): el generador propio es suficiente para el spike y evita un asset generado versionado. Los fixtures de AG-009 siguen siendo la referencia de datos de la tarea.
@@ -214,7 +214,7 @@ Lectura: el prototipo parte de ~111 MiB PSS en frío y sube ~22 MiB PSS tras el 
   - «Programa de ejemplo 0012» → **10 programas** (`query=24 chars channels=0 programs=10`);
   - se muestran hasta 30 filas por sección con contador y aviso «Mostrando 30 de N»; los resultados de programa abren Detalle y Back restaura el foco.
 - No se midió el tiempo de búsqueda con cronómetro ni el jank de tecleo; `PerfProbe` no se dispara con teclas de texto. El logcat sí registra los recuentos y la navegación.
-- Cambio de grupo: OK en «Cine Demo» lleva foco al primer canal/celda y reinicia timeline; con «Mostrar canales sin guía» apagado, el contador de Cine Demo baja de 250 a 235 (se ocultan los 10 canales sin EPG del grupo: 5 de 50 en 250 → 10; se ve en captura `12`/`16`). Los contadores se calculan sobre `visibleChannels`.
+- Cambio de grupo: OK en «Cine Demo» lleva foco al primer canal/celda y reinicia timeline; con «Mostrar canales sin guía» apagado, el contador de Cine Demo baja de 250 a 235 (se ocultan 15 canales sin EPG del grupo: 3 de cada 50; se ve en captura `12`/`16`). Los contadores se calculan sobre `visibleChannels`.
 - Con 3.000 canales, el scroll vertical y el cambio de grupo se ejercitaron en el tour; no se hizo un barrido completo hasta el canal 3.000 ni medición de memory leak.
 
 ### 4.6 Capturas propias (31 PNG 1920×1080)

@@ -125,7 +125,7 @@ class MainActivity : ComponentActivity() {
                             okLongFired = false
                             if (event.flags and KeyEvent.FLAG_LONG_PRESS != 0) {
                                 // `adb shell input keyevent --longpress` delivers a flagged DOWN; a real
-                                // remote holds the key and is handled by the 500 ms timer below.
+                                // remote holds the key and is handled by the 400 ms timer below.
                                 okLongFired = true
                                 val handled = state.onLongPress()
                                 Log.i(SPIKE_TAG, "longpress(flag) handled=$handled target=${state.focusLabel()}")
