@@ -1,0 +1,25 @@
+[package]
+name = "tivirust-storage-spike"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.98"
+license = "GPL-3.0-or-later"
+publish = false
+description = "Desktop-only spike validating TiviRust persistence, field encryption and channel identity with synthetic data (not product code)"
+
+# Own workspace root: this crate is intentionally NOT a member of the repository workspace.
+[workspace]
+
+[dependencies]
+aes-gcm = "=0.11.1"
+getrandom = "=0.4.4"
+hmac = "0.12"
+rusqlite = { version = "=0.44.0", features = ["bundled"] }
+serde_json = "1.0"
+sha2 = "0.10"
+tempfile = "3"
+unicode-normalization = "0.1"
+zeroize = { version = "=1.9.2", features = ["derive"] }
+
+[profile.release]
+opt-level = 3

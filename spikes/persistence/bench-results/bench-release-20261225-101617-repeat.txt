@@ -1,0 +1,144 @@
+TiviRust storage spike benchmark
+================================
+crate: tivirust-storage-spike 0.1.0 | sqlite 3.55.0 (rusqlite 0.44.0, bundled) | os/arch: macos/aarch64
+cpu: Apple M4 Pro
+logical clock: 1800000000 (epoch UTC s) | seed: 0x54565207 | host: desktop (not Android/TV)
+dataset: 3000 channels / 60 groups / 3000 EPG channels / 50000 programs / 500 favorites / 300 history
+percentiles: nearest-rank over sorted samples after warm-up; timings in milliseconds
+
+[dataset] generated in 8.77 ms; groups=60; shared tvg_id pairs=120; channels without tvg_id=240
+[dataset] source URL and tokens are synthetic DEMO_* markers on .invalid hosts; no network, no wall clock
+
+== Migration: fresh install (empty file -> schema v2) ==
+fresh install: open + 0001 + 0002 + quick_check n=20   min=    1.931 ms  p50=    2.174 ms  p95=    5.803 ms  p99=    6.557 ms  max=    6.557 ms  mean=    2.705 ms  new file each iteration
+
+== Import: full synthetic dataset into a fresh database (1 warm-up + 5 measured) ==
+import total (open+migrate+keys+data+checkpoint) n=5    min=  166.200 ms  p50=  173.591 ms  p95=  216.748 ms  p99=  216.748 ms  max=  216.748 ms  mean=  184.029 ms  fresh DB each iteration
+  import channels 3k (source+envelopes+commit) n=5    min=   52.054 ms  p50=   53.333 ms  p95=   74.598 ms  p99=   74.598 ms  max=   74.598 ms  mean=   60.488 ms  3000 created
+  import EPG 3k channels / 50k programs      n=5    min=   98.870 ms  p50=  105.347 ms  p95=  132.499 ms  p99=  132.499 ms  max=  132.499 ms  mean=  109.244 ms  delete+insert in tx
+  EPG map 3k (auto_tvg_id)                   n=5    min=    9.742 ms  p50=    9.913 ms  p95=   10.361 ms  p99=   10.361 ms  max=   10.361 ms  mean=    9.961 ms  3000 channels scanned/linked
+  seed user data (500 fav + 300 hist + settings) n=5    min=    1.195 ms  p50=    1.206 ms  p95=    1.287 ms  p99=    1.287 ms  max=    1.287 ms  mean=    1.219 ms  5k+ user rows
+  link report: created=2760 updated=0 removed=0 unchanged=0 manual_preserved=0
+
+== Sizes after import + WAL checkpoint (logical 3k/50k dataset) ==
+db=10444800 bytes (9.96 MiB) | wal=0 bytes | shm=32768 bytes | page_size=4096 | page_count=2550 | freelist=0 | pages*page_size=10444800 bytes (9.96 MiB)
+rows: channels=3000 (active=3000), epg_channels=3000, epg_programs=50000, favorites=500, watch_history=300
+
+== Hot path: reads, stream decryption and user actions (operational DB) ==
+open existing DB + verify schema + read setting n=100  min=    0.200 ms  p50=    0.213 ms  p95=    0.289 ms  p99=    0.501 ms  max=    0.605 ms  mean=    0.229 ms  100 iterations
+list channels by source (3000 rows)          n=100  min=    0.915 ms  p50=    1.057 ms  p95=    3.276 ms  p99=    5.866 ms  max=    6.002 ms  mean=    1.377 ms  materialised; includes favorite flag
+list channel group (115 rows, largest group) n=100  min=    0.045 ms  p50=    0.049 ms  p95=    0.115 ms  p99=    0.528 ms  max=    1.124 ms  mean=    0.071 ms  channels_active_by_group
+list visible window (50 channels)            n=100  min=    0.031 ms  p50=    0.033 ms  p95=    0.035 ms  p99=    0.051 ms  max=    0.068 ms  mean=    0.034 ms  ordinal range 0..50
+guide 4h x 50 channels                       n=50   min=    0.079 ms  p50=    0.080 ms  p95=    0.095 ms  p99=    2.034 ms  max=    2.034 ms  mean=    0.122 ms  86 program rows
+guide 4h x 3000 channels                     n=20   min=    3.931 ms  p50=    4.322 ms  p95=    8.188 ms  p99=    8.513 ms  max=    8.513 ms  mean=    5.113 ms  4831 program rows
+program detail by PK                         n=100  min=    0.003 ms  p50=    0.003 ms  p95=    0.004 ms  p99=    0.004 ms  max=    0.004 ms  mean=    0.003 ms  epg_programs rowid lookup
+search channels substring 'canal' (limit 50) n=100  min=    0.052 ms  p50=    0.052 ms  p95=    0.055 ms  p99=    0.076 ms  max=    0.118 ms  mean=    0.054 ms  50 rows (capped)
+search channels substring 'demo 0042' (rare) n=100  min=    0.236 ms  p50=    0.257 ms  p95=    0.262 ms  p99=    0.271 ms  max=    0.295 ms  mean=    0.255 ms  1 rows
+favorites list (top 50 of 500)               n=100  min=    0.271 ms  p50=    0.315 ms  p95=    0.745 ms  p99=    1.694 ms  max=    3.891 ms  mean=    0.420 ms  JOIN active channels
+recent history (top 50 of 300)               n=100  min=    0.018 ms  p50=    0.019 ms  p95=    0.020 ms  p99=    0.022 ms  max=    0.023 ms  mean=    0.019 ms  watch_history_recent
+toggle favorite + commit (synchronous=NORMAL) n=100  min=    0.009 ms  p50=    0.010 ms  p95=    0.012 ms  p99=    0.013 ms  max=    0.013 ms  mean=    0.010 ms  100 toggles
+toggle favorite + commit (synchronous=FULL)  n=30   min=    0.036 ms  p50=    0.052 ms  p95=    0.081 ms  p99=    0.088 ms  max=    0.088 ms  mean=    0.054 ms  30 toggles; comparison only
+resolve/decrypt stream URL (AES-256-GCM field) n=100  min=    0.007 ms  p50=    0.007 ms  p95=    0.007 ms  p99=    0.010 ms  max=    0.010 ms  mean=    0.007 ms  89 plaintext bytes; never printed
+
+== Refresh channels 3k: 1 warm-up + 10 measured (alternating mutated/base snapshot) ==
+  refresh 3k iter 01 (mutated): created=10 updated=2990 revived=0 removed=10 active=3000 wal_peak_after_commit=2336072 B
+  refresh 3k iter 02 (base   ): created=0 updated=2990 revived=10 removed=10 active=3000 wal_peak_after_commit=2364912 B
+  refresh 3k iter 03 (mutated): created=0 updated=2990 revived=10 removed=10 active=3000 wal_peak_after_commit=2245432 B
+  refresh 3k iter 04 (base   ): created=0 updated=2990 revived=10 removed=10 active=3000 wal_peak_after_commit=2245432 B
+  refresh 3k iter 05 (mutated): created=0 updated=2990 revived=10 removed=10 active=3000 wal_peak_after_commit=2245432 B
+  refresh 3k iter 06 (base   ): created=0 updated=2990 revived=10 removed=10 active=3000 wal_peak_after_commit=2249552 B
+  refresh 3k iter 07 (mutated): created=0 updated=2990 revived=10 removed=10 active=3000 wal_peak_after_commit=2249552 B
+  refresh 3k iter 08 (base   ): created=0 updated=2990 revived=10 removed=10 active=3000 wal_peak_after_commit=2249552 B
+  refresh 3k iter 09 (mutated): created=0 updated=2990 revived=10 removed=10 active=3000 wal_peak_after_commit=2245432 B
+  refresh 3k iter 10 (base   ): created=0 updated=2990 revived=10 removed=10 active=3000 wal_peak_after_commit=2245432 B
+refresh channels 3k (reconcile+envelopes+commit) n=10   min=   59.519 ms  p50=  144.749 ms  p95=  209.175 ms  p99=  209.175 ms  max=  209.175 ms  mean=  142.319 ms  alternating mutated/base
+  totals over 10 runs: created=10 updated=29900 revived=90 removed=100; peak WAL after commit=2364912 bytes
+
+== Refresh EPG 50k: 1 warm-up + 10 measured (delete all + insert 50k programs + commit) ==
+  refresh EPG iter 01: programs_written=50000 epg_channels created=0 updated=3000 wal_peak_after_commit=7976352 B
+  refresh EPG iter 02: programs_written=50000 epg_channels created=0 updated=3000 wal_peak_after_commit=7976352 B
+  refresh EPG iter 03: programs_written=50000 epg_channels created=0 updated=3000 wal_peak_after_commit=7976352 B
+  refresh EPG iter 04: programs_written=50000 epg_channels created=0 updated=3000 wal_peak_after_commit=7976352 B
+  refresh EPG iter 05: programs_written=50000 epg_channels created=0 updated=3000 wal_peak_after_commit=7976352 B
+  refresh EPG iter 06: programs_written=50000 epg_channels created=0 updated=3000 wal_peak_after_commit=7976352 B
+  refresh EPG iter 07: programs_written=50000 epg_channels created=0 updated=3000 wal_peak_after_commit=7976352 B
+  refresh EPG iter 08: programs_written=50000 epg_channels created=0 updated=3000 wal_peak_after_commit=7976352 B
+  refresh EPG iter 09: programs_written=50000 epg_channels created=0 updated=3000 wal_peak_after_commit=7976352 B
+  refresh EPG iter 10: programs_written=50000 epg_channels created=0 updated=3000 wal_peak_after_commit=7976352 B
+refresh EPG 50k (delete+insert+commit)       n=10   min=  123.968 ms  p50=  129.218 ms  p95=  140.780 ms  p99=  140.780 ms  max=  140.780 ms  mean=  130.447 ms  3000 EPG channels upserted
+  totals over 10 runs: epg channels created=0 updated=30000; peak WAL after commit=7976352 bytes (7.61 MiB)
+
+== Maintenance: 10 iterations; setup per iteration is untimed ==
+  setup per iteration: 300 old tombstones (last_seen=now-100d, removed=now-99d; 50 favorite + 50 history retained), 2000 expired programs
+run_maintenance (tombstone purge + expired programs) n=10   min=  112.271 ms  p50=  126.911 ms  p95=  146.965 ms  p99=  146.965 ms  max=  146.965 ms  mean=  126.314 ms  200 tombstones + 2000 programs per run
+  totals over 10 runs: tombstones_purged=2000 envelopes_deleted=2000 programs_purged=20000; retained tombstones per source=100
+
+== Sizes after refresh + maintenance (checkpointed) ==
+db=11595776 bytes (11.06 MiB) | wal=0 bytes | shm=32768 bytes | page_count=2831 | page_size=4096 | freelist=57
+
+== Migration v1 -> v2 with 3k/50k loaded (backup + DDL + backfill + quick_check; 5 measured) ==
+  migrate iter 1: from=v1 to=v2 | backup=10088448 B (source v1=10403840 B) | migrated db=10403840 B | quick_check=ok | fk_violations=0
+  migrate iter 2: from=v1 to=v2 | backup=10088448 B (source v1=10403840 B) | migrated db=10403840 B | quick_check=ok | fk_violations=0
+  migrate iter 3: from=v1 to=v2 | backup=10088448 B (source v1=10403840 B) | migrated db=10403840 B | quick_check=ok | fk_violations=0
+  migrate iter 4: from=v1 to=v2 | backup=10088448 B (source v1=10403840 B) | migrated db=10403840 B | quick_check=ok | fk_violations=0
+  migrate iter 5: from=v1 to=v2 | backup=10088448 B (source v1=10403840 B) | migrated db=10403840 B | quick_check=ok | fk_violations=0
+migration v1->v2 (VACUUM INTO+verify+DDL+backfill+quick_check) n=5    min=   99.332 ms  p50=  105.349 ms  p95=  115.137 ms  p99=  115.137 ms  max=  115.137 ms  mean=  106.108 ms  3k channels / 50k programs
+  base v1 db=10403840 B | backup sizes: [10088448, 10088448, 10088448, 10088448, 10088448] | post-migration db sizes: [10403840, 10403840, 10403840, 10403840, 10403840]
+
+== Extra: key rotation (single run each; desktop test host, not Android Keystore) ==
+  envelope key rotation: 61.064 ms | env-1 -> env-2 | reencrypted=7322 orphans_deleted=0
+  fingerprint key rotation: 29.325 ms | fp-1 -> fp-2 | channels_rehashed=4010 url_fp_aliases_dropped=598
+  post-rotation refresh with base snapshot: created=0 removed=0 updated=3000 (identity and fingerprints consistent)
+
+== EXPLAIN QUERY PLAN (same SQL constants used by the query functions) ==
+  [list channels by source]
+    SEARCH c USING INDEX channels_by_source_all (source_id=? AND removed_at_utc=?)
+    SEARCH f USING INTEGER PRIMARY KEY (rowid=?) LEFT-JOIN
+  [list channels by group]
+    SEARCH c USING INDEX channels_active_by_group (group_id=?)
+    SEARCH f USING INTEGER PRIMARY KEY (rowid=?) LEFT-JOIN
+  [list channels visible window]
+    SEARCH c USING INDEX channels_active_order (source_id=? AND ordinal>? AND ordinal<?)
+    SEARCH f USING INTEGER PRIMARY KEY (rowid=?) LEFT-JOIN
+  [guide window 50 channels]
+    SEARCH c USING COVERING INDEX channels_active_order (source_id=? AND ordinal>? AND ordinal<?)
+    SEARCH l USING INTEGER PRIMARY KEY (rowid=?)
+    SEARCH p USING INDEX epg_programs_window (epg_channel_id=? AND start_utc<?)
+    USE TEMP B-TREE FOR LAST 2 TERMS OF ORDER BY
+  [guide window all channels]
+    SEARCH c USING COVERING INDEX channels_by_source_all (source_id=? AND removed_at_utc=?)
+    SEARCH l USING INTEGER PRIMARY KEY (rowid=?)
+    SEARCH p USING INDEX epg_programs_window (epg_channel_id=? AND start_utc<?)
+    USE TEMP B-TREE FOR LAST 2 TERMS OF ORDER BY
+  [search channels LIKE]
+    SEARCH c USING INDEX channels_by_source_all (source_id=? AND removed_at_utc=?)
+  [favorites top 50]
+    SCAN c USING INDEX channels_active_by_group
+    SEARCH f USING INTEGER PRIMARY KEY (rowid=?)
+    USE TEMP B-TREE FOR ORDER BY
+  [recent history top 50]
+    SCAN h USING INDEX watch_history_recent
+    SEARCH c USING INTEGER PRIMARY KEY (rowid=?)
+  [program detail by PK]
+    SEARCH epg_programs USING INTEGER PRIMARY KEY (rowid=?)
+  [resolve stream secret lookup]
+    SEARCH channels USING INTEGER PRIMARY KEY (rowid=?)
+  [accepted index scan] favorites top 50: SCAN c USING INDEX channels_active_by_group
+  [accepted index scan] recent history top 50: SCAN h USING INDEX watch_history_recent
+  [ok] no hot plan contains a SCAN step except the 2 accepted index scan(s) noted above
+  [note] favorites scans the partial active-channel index channels_active_by_group (alias c) because of ORDER BY c.ordinal, then probes favorites by PK; with 500 favorites this measured p95 is within the 10 ms budget (see hot-path table).
+  [note] recent history scans watch_history_recent (300 rows, alias h) and probes channels by PK; measured p95 is within the 10 ms budget.
+  [note] purge tombstone candidates intentionally SCANs the channels alias c: maintenance sweep outside the hot path, measured in the maintenance row (p95 in ms above).
+  [purge tombstone candidates (maintenance)]
+    SCAN c
+    CORRELATED SCALAR SUBQUERY 1
+    SEARCH f USING INTEGER PRIMARY KEY (rowid=?)
+    CORRELATED SCALAR SUBQUERY 2
+    SEARCH h USING INTEGER PRIMARY KEY (rowid=?)
+  [purge expired programs (maintenance)]
+    SEARCH epg_programs USING COVERING INDEX epg_programs_by_stop (stop_utc<?)
+
+== Final sizes (after rotation verify; checkpointed) ==
+db=11595776 bytes (11.06 MiB) | wal=0 bytes | shm=32768 bytes | page_count=2831 | page_size=4096 | freelist=70
+
+benchmark completed successfully
