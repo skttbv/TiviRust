@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Tema oscuro propio, sin ActionBar; pantalla completa para el harness. -->
+    <style name="Theme.TiviRustPlaybackSpike" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/spike_background</item>
+        <item name="android:colorBackground">@color/spike_background</item>
+        <item name="android:windowFullscreen">true</item>
+        <item name="android:windowNoTitle">true</item>
+        <item name="android:windowActionModeOverlay">true</item>
+        <item name="android:statusBarColor">@android:color/black</item>
+        <item name="android:navigationBarColor">@android:color/black</item>
+        <item name="android:colorAccent">@color/spike_accent</item>
+        <item name="android:windowContentTransitions">false</item>
+    </style>
+</resources>

@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """Deterministic synthetic stream fixtures for AG-009 (TiviRust).
 
-Generates the 20 representative stream scenarios described by the versioned
-matrix ``scenarios.json`` and writes the media, playlists, subtitles and
-catalogue under ``tools/fixtures/out/streams`` (ignored by Git).  Everything
+Generates the 26 stream scenarios described by the versioned matrix
+``scenarios.json`` (20 playable: S01-S14 + S21-S26; 4 error + 2 recovery:
+S15-S20) and writes the media, playlists, subtitles and catalogue under
+``tools/fixtures/out/streams`` (ignored by Git).  Everything
 is synthetic: video comes from ffmpeg's ``testsrc2`` + ``hue`` filters, audio
 from ``sine``, subtitles and catch-up text are invented in this file.
 
@@ -94,8 +95,8 @@ GENERATOR_REL = "tools/fixtures/streams/generate.py"
 SERVER_REL = "tools/fixtures/streams/serve.py"
 CAPTURE_PROJECT_REL = "tools/fixtures/streams"
 
-EXPECTED_IDS = [f"S{i:02d}" for i in range(1, 21)]
-EXPECTED_COUNTS = {"scenarios": 20, "playable": 14, "error": 4, "recovery": 2}
+EXPECTED_IDS = [f"S{i:02d}" for i in range(1, 27)]
+EXPECTED_COUNTS = {"scenarios": 26, "playable": 20, "error": 4, "recovery": 2}
 EXPECTED_FAMILIES_PLAYABLE = {
     "hls-live",
     "hls-vod",
@@ -502,7 +503,10 @@ def validate_matrix(doc: Any) -> None:
 
     scenarios = doc.get("scenarios")
     require(isinstance(scenarios, list), "scenarios debe ser una lista")
-    require(len(scenarios) == 20, f"se esperaban exactamente 20 escenarios; hay {len(scenarios)}")
+    require(
+        len(scenarios) == EXPECTED_COUNTS["scenarios"],
+        f"se esperaban exactamente {EXPECTED_COUNTS['scenarios']} escenarios; hay {len(scenarios)}",
+    )
     ids = [s.get("id") if isinstance(s, dict) else None for s in scenarios]
     require(ids == EXPECTED_IDS, f"IDs/orden inesperados: {ids}")
 
@@ -670,15 +674,25 @@ def validate_matrix(doc: Any) -> None:
         variants = scenario["variants"]
         require(isinstance(variants, list), f"{ctx}: variants debe ser lista")
         if variants:
-            require(sid == "S05" and family == "hls-vod", f"{ctx}: variantes solo en el escenario ABR S05")
+            require(sid in ("S05", "S23"), f"{ctx}: variantes solo en los escenarios ABR S05 y S23")
+            require(family in ("hls-vod", "hls-live"), f"{ctx}: variantes en familia inesperada {family!r}")
             require(len(variants) >= 2, f"{ctx}: ABR necesita al menos 2 variantes")
             for index, variant in enumerate(variants):
                 require(isinstance(variant, dict), f"{ctx}: variants[{index}] debe ser objeto")
                 for key in ("id", "width", "height", "fps", "video_codec", "playlist"):
                     require(key in variant, f"{ctx}: falta variants[{index}].{key}")
                 require(variant["playlist"] in artifact_set, f"{ctx}: playlist de variante no declarada")
-        if sid == "S05":
-            require(len(variants) == 2, f"{ctx}: S05 debe declarar 2 variantes")
+            require(
+                [(variant["width"], variant["height"]) for variant in variants]
+                == [(1920, 1080), (1280, 720)],
+                f"{ctx}: variantes inesperadas {[(v['width'], v['height']) for v in variants]}",
+            )
+            require(
+                all(variant["fps"] == 25 and variant["video_codec"] == "h264" for variant in variants),
+                f"{ctx}: las variantes ABR deben ser H.264 a 25 fps",
+            )
+        if sid in ("S05", "S23"):
+            require(len(variants) == 2, f"{ctx}: {sid} debe declarar 2 variantes")
 
         # --- synthetic source --------------------------------------------------
         source = scenario["synthetic_source"]
@@ -787,6 +801,69 @@ def validate_matrix(doc: Any) -> None:
     require(kinds == EXPECTED_FAULT_KINDS, f"tipos de fallo inyectado inesperados: {sorted(kinds)}")
     require(sum(1 for s in scenarios if s["family"] == "dns-invalid") == 1, "se esperaba exactamente un escenario DNS .invalid")
     require(any(s["video"] and s["video"]["profile"] == "Main 10" for s in playable), "falta un escenario HEVC Main 10 (10 bits)")
+
+    # --- Coverage added for the wave-2 matrix (QA-02): S21-S26 ---------------
+    playable_by_id = {s["id"]: s for s in playable}
+    wave2_ids = {f"S{i:02d}" for i in range(21, 27)}
+    require(
+        wave2_ids <= set(playable_by_id),
+        f"faltan los escenarios jugables S21-S26: {sorted(wave2_ids - set(playable_by_id))}",
+    )
+    require(
+        any(
+            s["family"] == "hls-vod"
+            and "fMP4" in (s["container"] or "")
+            and s["video"]["codec"] == "h264"
+            and any(a["codec"] == "aac" and a["channels"] == 2 for a in s["audio"])
+            for s in playable
+        ),
+        "falta HLS VOD fMP4 con H.264 + AAC estéreo (S21)",
+    )
+    require(
+        any(
+            s["family"] == "mpegts-progressive"
+            and s["video"]["codec"] == "h264"
+            and any(a["codec"] == "aac" and a["channels"] == 2 for a in s["audio"])
+            for s in playable
+        ),
+        "falta MPEG-TS progresivo H.264 + AAC estéreo (S22)",
+    )
+    require(
+        any(s["family"] == "hls-live" and len(s["variants"]) >= 2 for s in playable),
+        "falta HLS live ABR con al menos 2 variantes (S23)",
+    )
+    require(
+        any(
+            s["family"] == "hls-vod"
+            and s["video"]["codec"] == "hevc"
+            and s["video"]["profile"] == "Main"
+            and s["video"]["height"] == 1080
+            and any(a["codec"] == "aac" and a["channels"] == 6 for a in s["audio"])
+            for s in playable
+        ),
+        "falta HLS VOD HEVC Main 8 bits 1080p + AAC 5.1 (S24)",
+    )
+    require(
+        any(
+            s["family"] == "vod-mp4"
+            and s["video"]["codec"] == "h264"
+            and s["video"]["height"] == 1080
+            and any(a["codec"] == "aac" and a["channels"] == 6 for a in s["audio"])
+            for s in playable
+        ),
+        "falta MP4 faststart 1080p H.264 + AAC 5.1 (S25)",
+    )
+    require(
+        any(
+            s["family"] == "vod-mp4"
+            and s["video"]["width"] == 1280
+            and s["video"]["height"] == 720
+            and any(a["codec"] == "aac" and a["channels"] == 2 for a in s["audio"])
+            and any(sub["type"] == "mov_text" and sub["delivery"] == "embedded" for sub in s["subtitles"])
+            for s in playable
+        ),
+        "falta MP4 faststart 720p H.264 + AAC estéreo + mov_text (S26)",
+    )
 
 
 # ---------------------------------------------------------------------------
@@ -1480,7 +1557,7 @@ MALFORMED_PLAYLIST = (
 
 
 def build_dataset(out_dir: Path, doc: dict) -> None:
-    """Build all artifacts for the 20 scenarios inside ``out_dir``."""
+    """Build all artifacts for the 26 scenarios inside ``out_dir``."""
     out_dir.mkdir(parents=True, exist_ok=True)
     S = {scenario["id"]: scenario for scenario in doc["scenarios"]}
 
@@ -1773,6 +1850,90 @@ def build_dataset(out_dir: Path, doc: dict) -> None:
     normalize_hls_playlist(root / "index.m3u8", live=False)
 
     # S20 — DNS .invalid: no artifacts.
+
+    # S21 — HLS VOD fMP4 (CMAF, EXT-X-MAP) 1080p25 H.264 High + AAC stereo.
+    sid = "S21"
+    v, a, dur, hue, tone = media_inputs(sid)
+    root = out_dir / "hls/vod-1080p-avc-aac-fmp4"
+    muxed_hls_fmp4(root / "video", "index.m3u8", video=v, audio=a, duration=dur, seg=4, hue=hue, tone=tone)
+    normalize_hls_playlist(root / "video/index.m3u8", live=False)
+    bw = byte_bandwidth(sorted((root / "video").iterdir()), dur)
+    codecs = hls_codec_string(root / "video/index.m3u8", [a.codec])
+    master = master_text(
+        version=7,
+        media=[],
+        variants=[
+            (
+                {
+                    "BANDWIDTH": str(bw),
+                    "RESOLUTION": f"{v.width}x{v.height}",
+                    "FRAME-RATE": f"{v.fps:.3f}",
+                    "CODECS": f'"{codecs}"',
+                },
+                "video/index.m3u8",
+            )
+        ],
+    )
+    write_text(root / "master.m3u8", master)
+
+    # S22 — MPEG-TS progressive 1080p25 H.264 High + AAC stereo.
+    sid = "S22"
+    v, a, dur, hue, tone = media_inputs(sid)
+    progressive_ts(out_dir / "ts/progressive-1080p-avc-aac.ts", video=v, audio=a, duration=dur, hue=hue, tone=tone)
+
+    # S23 — HLS live ABR master: 1080p + 720p variants, H.264 + AAC stereo,
+    # 3 x 4 s finite window per variant (no ENDLIST, no PLAYLIST-TYPE).
+    sid = "S23"
+    scenario = S[sid]
+    _, a, dur, hue, tone = media_inputs(sid)
+    root = out_dir / "hls/live-abr-1080p-720p-avc-aac"
+    v1080 = video_spec_from(scenario["video"])
+    v720 = video_spec_from({**scenario["video"], "width": 1280, "height": 720})
+    variants = []
+    for name, variant_video in (("v1080", v1080), ("v720", v720)):
+        variant_dir = root / name
+        muxed_hls_ts(variant_dir, "index.m3u8", video=variant_video, audio=a, duration=dur, seg=4, hue=hue, tone=tone)
+        normalize_hls_playlist(variant_dir / "index.m3u8", live=True)
+        bw = byte_bandwidth([variant_dir / "index.m3u8", *sorted(variant_dir.glob("seg-*.ts"))], dur)
+        codecs = hls_codec_string(variant_dir / "index.m3u8", [a.codec])
+        variants.append(
+            (
+                {
+                    "BANDWIDTH": str(bw),
+                    "RESOLUTION": f"{variant_video.width}x{variant_video.height}",
+                    "FRAME-RATE": f"{variant_video.fps:.3f}",
+                    "CODECS": f'"{codecs}"',
+                },
+                f"{name}/index.m3u8",
+            )
+        )
+    write_text(root / "master.m3u8", master_text(version=3, media=[], variants=variants))
+
+    # S24 — HLS VOD 1080p25 HEVC Main 8-bit + AAC 5.1 (2 x 4 s TS).
+    sid = "S24"
+    v, a, dur, hue, tone = media_inputs(sid)
+    root = out_dir / "hls/vod-1080p-hevc-aac51"
+    muxed_hls_ts(root, "index.m3u8", video=v, audio=a, duration=dur, seg=4, hue=hue, tone=tone)
+    normalize_hls_playlist(root / "index.m3u8", live=False)
+
+    # S25 — VOD MP4 faststart 1080p25 H.264 High + AAC 5.1.
+    sid = "S25"
+    v, a, dur, hue, tone = media_inputs(sid)
+    mp4_vod(out_dir / "vod/movie-1080p-avc-aac51.mp4", video=v, audio=a, duration=dur, hue=hue, tone=tone)
+
+    # S26 — VOD MP4 faststart 720p25 H.264 High + AAC stereo + mov_text (spa).
+    sid = "S26"
+    v, a, dur, hue, tone = media_inputs(sid)
+    mp4_vod(
+        out_dir / "vod/movie-720p-avc-aac-movtext.mp4",
+        video=v,
+        audio=a,
+        duration=dur,
+        hue=hue,
+        tone=tone,
+        subtitle_text=srt_text(cues_for(sid)),
+        subtitle_language=S[sid]["subtitles"][0]["language"],
+    )
 
     # The generated copy is byte-identical to the versioned matrix.
     (out_dir / "scenarios.json").write_bytes(SCENARIOS_PATH.read_bytes())
@@ -2360,7 +2521,7 @@ def validate_media(out_dir: Path, scenarios: Sequence[dict]) -> None:
             require(abs(start) <= 0.1, f"S07: start_time inesperado {start}")
         elif sid == "S08":
             assert_probe(out_dir, "ts/progressive-1080p-hevc-aac51.ts", kind="mpegts", video=video, audio=audio, duration=8.0, context=sid)
-        elif sid in ("S09", "S11", "S14"):
+        elif sid in ("S09", "S11", "S14", "S25", "S26"):
             rel = scenario["path"].lstrip("/")
             info = assert_probe(out_dir, rel, kind="mp4", video=video, audio=audio, duration=8.0, context=sid)
             assert_faststart(out_dir / rel, context=sid)
@@ -2385,6 +2546,55 @@ def validate_media(out_dir: Path, scenarios: Sequence[dict]) -> None:
             rel = scenario["path"].lstrip("/")
             info = assert_probe(out_dir, rel, kind="hls", video=video, audio=audio, duration=8.0, context=sid)
             require(info.get("format", {}).get("format_name") == "hls", f"{sid}: la playlist debe ser HLS")
+        elif sid == "S21":
+            rel = "hls/vod-1080p-avc-aac-fmp4/video/index.m3u8"
+            assert_probe(out_dir, rel, kind="hls", video=video, audio=audio, duration=8.0, context=sid)
+            playlist = parse_playlist(out_dir, rel)
+            require(playlist.maps == ["init.mp4"], f"S21: EXT-X-MAP inesperado {playlist.maps}")
+            require((out_dir / "hls/vod-1080p-avc-aac-fmp4/video/init.mp4").is_file(), "S21: falta init.mp4")
+            require(len(playlist.uris) == 2 and all(uri.endswith(".m4s") for uri in playlist.uris), f"S21: segmentos .m4s inesperados {playlist.uris}")
+            master = parse_playlist(out_dir, "hls/vod-1080p-avc-aac-fmp4/master.m3u8")
+            require(len(master.stream_infs) == 1, "S21: el máster debe declarar una única variante")
+            attrs, uri = master.stream_infs[0]
+            require(uri == "video/index.m3u8", f"S21: variante inesperada {uri!r}")
+            require(attrs.get("RESOLUTION") == "1920x1080", f"S21: RESOLUTION inesperada {attrs.get('RESOLUTION')!r}")
+            require(attrs.get("CODECS", "").startswith("avc1."), f"S21: CODECS sin AVC en el máster ({attrs.get('CODECS')!r})")
+        elif sid == "S22":
+            info = assert_probe(out_dir, "ts/progressive-1080p-avc-aac.ts", kind="mpegts", video=video, audio=audio, duration=8.0, context=sid)
+            start = float(info.get("format", {}).get("start_time", "nan"))
+            require(abs(start) <= 0.1, f"S22: start_time inesperado {start}")
+        elif sid == "S23":
+            root_rel = "hls/live-abr-1080p-720p-avc-aac"
+            variant_expectations = [
+                ("v1080", {**video, "width": 1920, "height": 1080}),
+                ("v720", {**video, "width": 1280, "height": 720}),
+            ]
+            for name, expected_video in variant_expectations:
+                assert_probe(out_dir, f"{root_rel}/{name}/index.m3u8", kind="hls", video=expected_video, audio=audio, duration=None, context=f"{sid}/{name}")
+                playlist = parse_playlist(out_dir, f"{root_rel}/{name}/index.m3u8")
+                require(
+                    len(playlist.extinfs) == 3 and all(abs(value - 4.0) < 1e-6 for value in playlist.extinfs),
+                    f"S23/{name}: se esperaban 3 segmentos de 4 s ({playlist.extinfs})",
+                )
+                require(
+                    not playlist.endlist and playlist.playlist_type is None,
+                    f"S23/{name}: la variante live no debe llevar ENDLIST ni PLAYLIST-TYPE",
+                )
+            master = parse_playlist(out_dir, f"{root_rel}/master.m3u8")
+            resolutions = [attrs.get("RESOLUTION") for attrs, _ in master.stream_infs]
+            require(resolutions == ["1920x1080", "1280x720"], f"S23: variantes inesperadas {resolutions}")
+            bandwidths = [int(attrs["BANDWIDTH"]) for attrs, _ in master.stream_infs]
+            require(bandwidths[0] > bandwidths[1], f"S23: BANDWIDTH de 1080p debería superar al de 720p ({bandwidths})")
+            require(
+                all("CODECS" in attrs and attrs["CODECS"].startswith("avc1.") for attrs, _ in master.stream_infs),
+                "S23: faltan CODECS AVC en el máster",
+            )
+            require(not master.endlist and master.playlist_type is None, "S23: el máster live no lleva ENDLIST ni PLAYLIST-TYPE")
+        elif sid == "S24":
+            assert_probe(out_dir, "hls/vod-1080p-hevc-aac51/index.m3u8", kind="hls", video=video, audio=audio, duration=8.0, context=sid)
+            playlist = parse_playlist(out_dir, "hls/vod-1080p-hevc-aac51/index.m3u8")
+            require(len(playlist.extinfs) == 2 and abs(sum(playlist.extinfs) - 8.0) <= 0.2, "S24: se esperaban 2 segmentos TS de 4 s")
+            require(not playlist.maps, "S24: no debe usar EXT-X-MAP (los segmentos son MPEG-TS)")
         else:  # pragma: no cover - matrix guarantees the ID set
             fail(f"validación de medios no implementada para {sid}")
 
@@ -2398,12 +2608,13 @@ def validate_decoding(out_dir: Path, scenarios: Sequence[dict], playlists: dict[
       H.264/HEVC clips (HLS TS segments, progressive TS, MP4 VOD and fault
       media) and the audio-only segments of S06.
     * Every HLS VOD media playlist that carries audio/video is decoded as a
-      playlist as well; this exercises the fMP4 init + .m4s path of S04 and
-      segment continuity for VOD, S06 audio renditions and S16/S18/S19.
-    * The live playlists S01/S02 are not fed to ffmpeg as playlists: without
-      ENDLIST its HLS demuxer waits for segments that never arrive (the
-      generator is static).  Their segments are decoded individually and their
-      structure is checked by validate_playlists/ffprobe.
+       playlist as well; this exercises the fMP4 init + .m4s path of S04/S21
+       and segment continuity for VOD, S06 audio renditions, S13/S24 and
+       S16/S18/S19.
+     * The live playlists S01/S02/S23 are not fed to ffmpeg as playlists: without
+       ENDLIST its HLS demuxer waits for segments that never arrive (the
+       generator is static).  Their segments are decoded individually and their
+       structure is checked by validate_playlists/ffprobe.
     * The WebVTT subtitle rendition of S03 is not an A/V stream; it is checked
       by validate_subtitles/ffprobe.  Master playlists are not decoded because
       their media playlists are.
@@ -2880,7 +3091,8 @@ def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="generate.py",
         description=(
-            "Genera y autovalida los 20 escenarios de streams sintéticos de AG-009 "
+            "Genera y autovalida los 26 escenarios de streams sintéticos de AG-009 "
+            "(20 jugables: S01-S14 + S21-S26; 4 de error + 2 de recuperación: S15-S20). "
             "(ffmpeg/ffprobe + Python estándar; sin red ni reloj)."
         ),
         epilog=(
@@ -2945,7 +3157,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             f"Versiones: ffmpeg {info['tool_versions']['ffmpeg']} · ffprobe {info['tool_versions']['ffprobe']} · semilla {SEED}"
         )
         print(
-            "Validado: 20 escenarios, IDs únicos, URLs loopback/.invalid, cero URLs externas en medios, "
+            f"Validado: {info['scenarios']} escenarios, IDs únicos, URLs loopback/.invalid, cero URLs externas en medios, "
             "ffprobe y decodificación ffmpeg de todos los medios, subtítulos, faststart, catálogo catch-up "
             "y planificador de fallos (sin arrancar el servidor)."
         )
