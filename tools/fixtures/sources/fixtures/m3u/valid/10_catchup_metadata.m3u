@@ -1,0 +1,7 @@
+#EXTM3U
+#EXTINF:-1 tvg-id="news.archive" tvg-name="Archive News" tvg-logo="https://cdn.xtream.invalid/logos/news-archive.png" group-title="News" catchup="append" catchup-source="https://catchup.xtream.invalid/archive/105.m3u8?start={utc}&end={utcend}" catchup-days="7" timeshift="7" tvg-chno="105",Archive News
+#KODIPROP:inputstream.adaptive.manifest_type=hls
+#EXTVLCOPT:http-user-agent=SyntheticPlayer/1.0
+https://stream.xtream.invalid/live/105.m3u8
+#EXTINF:-1 tvg-id="news.archive" group-title="News" catchup="shift" catchup-days="3" timeshift="3" tvg-chno="105",Archive News — Shift Window
+https://stream.xtream.invalid/live/105.m3u8?shift=3

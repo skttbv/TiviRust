@@ -1,0 +1,25 @@
+{
+  "user_info": {
+    "username": "synthetic_user_ag009",
+    "password": "synthetic-pass-not-a-secret",
+    "message": "Synthetic account for TiviRust fixtures; not a real credential and not a secret.",
+    "auth": 1,
+    "status": "Active",
+    "exp_date": "1924992000",
+    "is_trial": "0",
+    "active_cons": "1",
+    "created_at": "1767225600",
+    "max_connections": "2",
+    "allowed_output_formats": ["m3u8", "ts"]
+  },
+  "server_info": {
+    "url": "api.xtream.invalid",
+    "port": "8080",
+    "https_port": "8443",
+    "server_protocol": "http",
+    "rtmp_port": "1935",
+    "timezone": "UTC",
+    "timestamp_now": 1768473900,
+    "time_now": "2026-01-15 10:45:00"
+  }
+}

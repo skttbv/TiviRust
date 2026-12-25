@@ -1,0 +1,140 @@
+{
+  "schema": 1,
+  "description": "Synthetic expected inventory for the player_api.php contract proposal under fixtures/xtream/. Not derived from or verified against any real provider. All hosts and identifiers are invented; credentials are explicit non-secret markers.",
+  "snapshot_utc": "2026-01-15T10:45:00Z",
+  "snapshot_epoch": 1768473900,
+  "connection": {
+    "file": "connection.json",
+    "base_url": "http://api.xtream.invalid:8080",
+    "username": "synthetic_user_ag009",
+    "password": "synthetic-pass-not-a-secret"
+  },
+  "files": {
+    "auth_ok.json": {
+      "kind": "auth",
+      "endpoint": "player_api",
+      "auth": 1,
+      "username": "synthetic_user_ag009"
+    },
+    "auth_failed.json": {
+      "kind": "auth_failed",
+      "endpoint": "player_api",
+      "auth": 0,
+      "username": "synthetic_user_ag009"
+    },
+    "get_live_categories.json": {
+      "kind": "live_categories",
+      "endpoint": "get_live_categories",
+      "count": 5,
+      "category_ids": ["1", "2", "3", "4", "5"],
+      "empty_category_ids": ["5"]
+    },
+    "get_live_streams.json": {
+      "kind": "live_streams",
+      "endpoint": "get_live_streams",
+      "count": 8,
+      "stream_ids": [101, 102, 103, 104, 105, 106, 107, 108],
+      "category_ids": ["1", "2", "3", "4"],
+      "epg_channel_ids": ["news.one", "sports.two", "sports.ultra", "docs.one", "news.archive", "canal.ñ"],
+      "archive_stream_ids": [105]
+    },
+    "get_live_streams_empty.json": {
+      "kind": "live_streams",
+      "endpoint": "get_live_streams",
+      "count": 0,
+      "stream_ids": [],
+      "category_ids": [],
+      "epg_channel_ids": [],
+      "archive_stream_ids": []
+    },
+    "get_vod_categories.json": {
+      "kind": "vod_categories",
+      "endpoint": "get_vod_categories",
+      "count": 3,
+      "category_ids": ["10", "11", "12"],
+      "empty_category_ids": ["12"]
+    },
+    "get_vod_streams.json": {
+      "kind": "vod_streams",
+      "endpoint": "get_vod_streams",
+      "count": 4,
+      "stream_ids": [201, 202, 203, 204],
+      "category_ids": ["10", "11"]
+    },
+    "get_vod_info.json": {
+      "kind": "vod_info",
+      "endpoint": "get_vod_info",
+      "stream_id": 201
+    },
+    "get_series_categories.json": {
+      "kind": "series_categories",
+      "endpoint": "get_series_categories",
+      "count": 3,
+      "category_ids": ["20", "21", "22"],
+      "empty_category_ids": ["22"]
+    },
+    "get_series.json": {
+      "kind": "series",
+      "endpoint": "get_series",
+      "count": 3,
+      "series_ids": [301, 302, 303],
+      "category_ids": ["20", "21"]
+    },
+    "get_series_info.json": {
+      "kind": "series_info",
+      "endpoint": "get_series_info",
+      "series_id": 301,
+      "season_numbers": [1, 2],
+      "episode_counts": {"1": 2, "2": 1},
+      "episode_ids": ["700101", "700102", "700201"]
+    },
+    "get_series_info_empty.json": {
+      "kind": "series_info",
+      "endpoint": "get_series_info",
+      "series_id": 303,
+      "season_numbers": [],
+      "episode_counts": {},
+      "episode_ids": []
+    },
+    "get_short_epg.json": {
+      "kind": "short_epg",
+      "endpoint": "get_short_epg",
+      "stream_id": 101,
+      "epg_channel_id": "news.one",
+      "count": 3,
+      "listing_ids": ["5001", "5002", "5003"],
+      "now_playing_ids": ["5002"],
+      "archive_listing_ids": []
+    },
+    "get_short_epg_archive.json": {
+      "kind": "short_epg",
+      "endpoint": "get_short_epg",
+      "stream_id": 105,
+      "epg_channel_id": "news.archive",
+      "count": 2,
+      "listing_ids": ["5101", "5102"],
+      "now_playing_ids": ["5101"],
+      "archive_listing_ids": ["5101"]
+    },
+    "get_short_epg_empty.json": {
+      "kind": "short_epg",
+      "endpoint": "get_short_epg",
+      "stream_id": 106,
+      "epg_channel_id": null,
+      "count": 0,
+      "listing_ids": [],
+      "now_playing_ids": [],
+      "archive_listing_ids": []
+    },
+    "get_simple_data_table.json": {
+      "kind": "simple_data_table",
+      "endpoint": "get_simple_data_table",
+      "stream_id": 105,
+      "epg_channel_id": "news.archive",
+      "count": 4,
+      "listing_ids": ["5201", "5202", "5203", "5204"],
+      "now_playing_ids": ["5203"],
+      "archive_listing_ids": ["5201", "5202", "5203"]
+    }
+  }
+}

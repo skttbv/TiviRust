@@ -1,0 +1,9 @@
+#EXTM3U
+#EXTINF:-1 tvg-id="sports.two" group-title="Sports | 1080p",Sports, Live — 1080p
+https://stream.xtream.invalid/live/102.m3u8
+#EXTINF:-1 tvg-id="sports.ultra" group-title="Sports | 4K/UHD",Sports Ultra 4K
+https://stream.xtream.invalid/live/103.m3u8
+#EXTINF:-1 tvg-id="docs.one" group-title="Documentaries | 4K HDR",Docs Channel 1080p (Fallback)
+https://stream.xtream.invalid/live/104.m3u8
+#EXTINF:-1 tvg-id="news.weather" group-title="News | 1080p",News, Weather & More — 24h
+https://stream.xtream.invalid/live/108.m3u8

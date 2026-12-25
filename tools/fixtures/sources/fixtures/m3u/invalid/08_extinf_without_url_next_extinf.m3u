@@ -1,0 +1,4 @@
+#EXTM3U
+#EXTINF:-1,First Without URL
+#EXTINF:-1,Second With URL
+https://stream.xtream.invalid/live/second.m3u8

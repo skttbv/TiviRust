@@ -1,0 +1,5 @@
+#EXTM3U
+#EXTINF:-1 tvg-id="mix=one, two" tvg-name="Ignored, Fallback" tvg-logo="https://cdn.xtream.invalid/logos/quoted.png?size=1,2" group-title="News, Sports = Live",The Daily, Live & Loud
+https://stream.xtream.invalid/live/quoted.m3u8?quality=hd,1080&token=synthetic-token-ag009
+#EXTINF:5 tvg-id="a=b" tvg-id="c=d,e" tvg-name="Final, Name" group-title="One, Two" group-title="Three = Four, Five",Final, Name
+https://stream.xtream.invalid/live/final.m3u8

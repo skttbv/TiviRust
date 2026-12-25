@@ -1,0 +1,4 @@
+#EXTM3U x-tvg-url="https://epg.invalid/guide.xml"
+
+# comment only
+#EXTVLCOPT:http-user-agent=SyntheticPlayer/1.0

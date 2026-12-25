@@ -1,0 +1,7 @@
+#EXTM3U
+#EXTINF:-1 tvg-id="first" tvg-name="Ignored Fallback" tvg-id="last" tvg-logo="https://cdn.xtream.invalid/logos/first.png" tvg-logo="https://cdn.xtream.invalid/logos/last.png" group-title="Old, Group" group-title="Final, Group" catchup="default" catchup-source="https://catchup.xtream.invalid/archive/101.m3u8?start={utc}&end={utcend}" catchup-days="7" timeshift="7" tvg-chno="101" x_custom.flag="a=b, c",Duplicate Attributes, Final Wins
+# a plain comment is ignored
+#EXTVLCOPT:http-user-agent=SyntheticPlayer/1.0
+#KODIPROP:inputstream.adaptive.manifest_type=hls
+#EXT-X-SYNTHETIC-TAG:ignored
+https://stream.xtream.invalid/live/101.m3u8

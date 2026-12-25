@@ -1,0 +1,32 @@
+{
+  "info": {
+    "tmdb_id": "900001",
+    "name": "The Synthetic Signal",
+    "o_name": "The Synthetic Signal (Original Title)",
+    "cover_big": "https://cdn.xtream.invalid/covers/the-synthetic-signal-big.jpg",
+    "movie_image": "https://cdn.xtream.invalid/covers/the-synthetic-signal.jpg",
+    "releasedate": "2025-11-20",
+    "episode_run_time": "98",
+    "youtube_trailer": "https://trailer.invalid/watch/synthetic-signal",
+    "director": "Synthetic Director",
+    "actors": "Synthetic Actor A, Synthetic Actor B, Synthetic Actor C",
+    "country": "Syntheticland",
+    "genre": "Documentary, Science Fiction",
+    "plot": "A completely invented plot about a fictional broadcast that only exists in test fixtures.",
+    "rating": "7.5",
+    "rating_5based": 3.75,
+    "backdrop_path": ["https://cdn.xtream.invalid/backdrops/the-synthetic-signal.jpg"],
+    "duration_secs": 5880,
+    "duration": "01:38:00",
+    "bitrate": 4200
+  },
+  "movie_data": {
+    "stream_id": 201,
+    "name": "The Synthetic Signal",
+    "added": "1767225600",
+    "category_id": "10",
+    "container_extension": "mp4",
+    "custom_sid": "synthetic-sid-0201",
+    "direct_source": "https://vod.xtream.invalid/movies/201.mp4"
+  }
+}
