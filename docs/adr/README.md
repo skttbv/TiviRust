@@ -9,7 +9,9 @@ Un ADR registra una decisión técnica relevante, el contexto que la justifica y
 | [0003](0003-license.md) | Licencia GPL-3.0-or-later | Aceptado |
 | [0004](0004-visual-parity-and-open-assets.md) | Alta fidelidad visual con identidad propia y assets abiertos | Aceptado; complementado por 0005 |
 | [0005](0005-tivimate-as-primary-reference.md) | TiviMate como referencia principal y clean-room de expresión | Aceptado |
-| [0006](0006-persistence-and-credentials.md) | Persistencia local con SQLite, identidad estable de canales y credenciales protegidas | Propuesto |
+| [0006](0006-persistence-and-credentials.md) | Persistencia local con SQLite, identidad estable de canales y credenciales protegidas | Aceptado (2026-12-25) |
+
+ADR-0006 se aceptó el 2026-12-25 en respuesta a la instrucción del owner del 2026-12-25, delegada en el Lead de la ola 2; las respuestas 1–8 y el alcance de la aceptación están en el propio ADR y en las [decisiones de la ola 2](../decisions/2026-12-25-wave-2.md). La aceptación no implementa la persistencia de producto: corresponde a Fase 1.
 
 ## Cuándo crear uno
 

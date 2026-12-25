@@ -2,7 +2,7 @@
 
 **Estado:** diseño de partida · Fase 0
 
-**Última revisión:** 2026-12-24
+**Última revisión:** 2026-12-25
 
 Hoy solo existen las crates [`tivirust-core`](../crates/tivirust-core) y [`tivirust-m3u`](../crates/tivirust-m3u). El resto de este documento describe los límites que guiarán el trabajo; las piezas marcadas como previstas **no están implementadas**.
 
@@ -63,7 +63,7 @@ Los nombres son orientativos y se crearán cuando exista una necesidad real y pr
 |---|---|
 | `tivirust-epg` | Parser XMLTV en streaming (gzip/xz), normalización a UTC y utilidades de emparejamiento. |
 | `tivirust-xtream` | Cliente y modelos de la API Xtream; adaptador aislado con fixtures sintéticos. |
-| `tivirust-storage` | SQLite, migraciones versionadas y repositorios; cifrado de credenciales. |
+| `tivirust-storage` | SQLite embebido (`rusqlite` `bundled`), migraciones versionadas, identidad estable de canales, repositorios y cifrado de campo; según [ADR-0006](adr/0006-persistence-and-credentials.md) (aceptado, **no implementado**). |
 | `tivirust-app` | Casos de uso: fuentes, guía, biblioteca, búsqueda, ajustes y reglas de DVR. |
 | `tivirust-ffi` | Frontera tipada y generación de bindings para el host Android. |
 | `apps/android-tv` | Host Kotlin, Media3, servicios Android y shell de UI elegida en ADR-0002. |
@@ -77,7 +77,7 @@ Los nombres son orientativos y se crearán cuando exista una necesidad real y pr
 3. La capa de aplicación normaliza, asigna identidad estable y persiste canales, grupos y preferencias.
 4. Un refresco no debe perder favoritos, historial ni ajustes asociados a un canal.
 
-La **identidad estable de canales** entre refrescos es una decisión de diseño abierta: no basta con la posición en la lista. Debe resolverse con `tvg-id`, claves de la fuente y reglas explícitas de renombrado.
+La **identidad estable de canales** entre refrescos se decide en [ADR-0006](adr/0006-persistence-and-credentials.md) (aceptado el 2026-12-25): `channels.id` es un id sustituto estable por fuente y las señales (`stream_key`, `tvg-id`, `name_key`, `group_key`, `url_fingerprint` HMAC y alias) se usan con unicidad mutua y reglas conservadoras. Ante ambigüedad se crea una fila nueva antes que mover un favorito; un canal ausente queda como tombstone. La implementación es de Fase 1.
 
 ### Guía y EPG
 
@@ -99,16 +99,17 @@ El host es dueño de `AlarmManager`, `WorkManager`, servicios en primer plano, `
 
 ## Datos y seguridad
 
-Sin decisión cerrada todavía sobre motor o cifrado; estas son las restricciones que deberá cumplir la solución:
+La persistencia y las credenciales están decididas en [ADR-0006](adr/0006-persistence-and-credentials.md), **aceptado el 2026-12-25** en respuesta a la instrucción del owner del 2026-12-25 delegada en el Lead de la ola 2; las respuestas 1–8 y el detalle están en el ADR, en el [anexo de evidencia](spikes/persistence.md) y en las [decisiones de la ola 2](decisions/2026-12-25-wave-2.md). **Nada de esto está implementado en producto**: `tivirust-storage` y su cifrado se crearán en Fase 1; el spike de escritorio de la ola 2 (`spikes/persistence/`) solo valida supuestos y no es código de producto ni prueba Android/TV.
 
-- SQLite con migraciones versionadas y pruebas de actualización; `rusqlite`/`sqlx` se valorarán en un ADR.
-- Credenciales y tokens protegidos en reposo (Keystore del host y/o cifrado a nivel de campo/SQLCipher), nunca en logs ni fixtures.
-- URLs de proveedores tratadas como secretas: la UI y los informes de error deben mostrar una versión saneada.
-- Red en Rust con clientes HTTPS verificados (`reqwest` + `rustls` como candidato), timeouts, límites de tamaño y control de redirecciones; sin desactivar la validación de certificados.
-- Datos de usuario exportables/borrables en local. No se envía telemetría.
-- Los fixtures son sintéticos y las pruebas no acceden a Internet.
-
-Estas reglas se convertirán en ADR y tests cuando se elija la persistencia y el cliente de red.
+- **Motor:** SQLite embebido con `rusqlite` síncrono (`bundled`, versión fijada), sin SQLCipher en el MVP, en la futura crate `tivirust-storage`; migraciones versionadas e inmutables con `schema_migrations` + `PRAGMA user_version`, una transacción por migración y copia previa verificada.
+- **Cifrado de campo:** AES-256-GCM por campo con nonce de 96 bits y AAD que liga versión, propósito y propietario para URL de fuente/EPG/stream/logo, usuario y contraseña Xtream. Claves aleatorias envueltas por una KEK no exportable de Android Keystore (el host es dueño de Keystore; `tivirust-core` no lo conoce).
+- **En claro por decisión (Q2):** catálogo, EPG, favoritos, historial y ajustes no secretos; el fichero no debe contener URLs ni credenciales en claro. La KEK no se ata a autenticación de usuario por uso (Q3), para no romper refrescos ni reproducción desatendidos.
+- **Identidad de canal:** id sustituto estable por fuente, señales jerárquicas y alias, unicidad mutua y reglas conservadoras; se acepta el nivel 5 (`name_key` + `group_key` únicos) con su riesgo documentado (Q7). Ante renombrado completo o duplicado ambiguo se crea fila nueva; nunca se fusionan filas ni se mueve un favorito a otro canal.
+- **Tombstones y borrado (Q4):** los canales ausentes se conservan; se mantienen vivos los que tienen favorito o historial y solo se purgan tombstones sin favorito ni historial pasados 90 días. Favoritos e historial solo se borran al eliminar la fuente con confirmación. Un snapshot <50 % se aborta como `suspicious_snapshot` salvo confirmación (Q6).
+- **Backups y logs (D1–D5):** el MVP excluye Auto Backup; el auto backup/transferencia excluye credenciales y datos sensibles o se deshabilita; el backup manual de Fase 2 va sin credenciales por defecto (si se admite, cifrado con passphrase, aviso y fuera de almacenamiento compartido). Sin logs persistentes ni diagnóstico en release por defecto; prohibición de telemetría y crash reporting de terceros sin excepciones; backups de terceros (`.tmb`) fuera de alcance. Ver [registro de privacidad](compliance/privacy-risk-register.md).
+- **Red:** clientes HTTPS verificados (`reqwest` + `rustls` como candidato, sin decisión cerrada), timeouts, límites de tamaño y control de redirecciones; sin desactivar la validación de certificados. URLs de proveedores tratadas como secretas: la UI y los errores muestran una versión saneada.
+- **Datos de usuario:** exportables/borrables en local; sin nube del proyecto. Los fixtures son sintéticos y las pruebas no acceden a Internet.
+- **Estado:** diseño aceptado, no funcionalidad implementada ni verificada. Keystore real, Auto Backup, rendimiento y corrección en Android/TV quedan pendientes de Fase 1 (ver [anexo de evidencia](spikes/persistence.md)).
 
 ## Calidad
 
@@ -125,8 +126,9 @@ Estas reglas se convertirán en ADR y tests cuando se elija la persistencia y el
 |---|---|---|
 | Shell de UI | Pendiente de spike | [ADR-0002](adr/0002-ui-shell-spike.md) |
 | Frontera Rust↔Kotlin | Candidatos JNI/UniFFI | PoC de Fase 0 |
-| Persistencia y cifrado | Requisitos definidos; motor sin elegir | ADR futuro |
-| Identidad de canales | Sin diseñar | Antes y durante el MVP |
+| Persistencia y cifrado | **Aceptado** (2026-12-25); implementación pendiente de Fase 1 | [ADR-0006](adr/0006-persistence-and-credentials.md) |
+| Identidad de canales | **Aceptada** (2026-12-25); implementación pendiente de Fase 1 | [ADR-0006](adr/0006-persistence-and-credentials.md) |
+| Backups, logs y privacidad de datos | **Aceptado** (2026-12-25); controles pendientes de implementar y verificar | [Decisiones de la ola 2](decisions/2026-12-25-wave-2.md) · [registro de privacidad](compliance/privacy-risk-register.md) |
 | Extensión FFmpeg | Solo si el PoC encuentra huecos | PoC / ADR futuro |
 | Empaquetado y release | Pendiente | PoC de Fase 0 |
 
@@ -136,6 +138,9 @@ Estas reglas se convertirán en ADR y tests cuando se elija la persistencia y el
 - [ADR-0002: spike de shell de UI](adr/0002-ui-shell-spike.md)
 - [ADR-0004: alta fidelidad visual y assets abiertos](adr/0004-visual-parity-and-open-assets.md)
 - [ADR-0005: TiviMate como referencia principal](adr/0005-tivimate-as-primary-reference.md)
+- [ADR-0006: persistencia local, identidad de canales y credenciales](adr/0006-persistence-and-credentials.md)
+- [Anexo de evidencia: persistencia y credenciales](spikes/persistence.md)
+- [Decisiones del owner — ola 2 (2026-12-25)](decisions/2026-12-25-wave-2.md)
 - [Hoja de ruta](roadmap.md)
 - [Guía de desarrollo](development.md)
 - [Clean-room](clean-room.md)
