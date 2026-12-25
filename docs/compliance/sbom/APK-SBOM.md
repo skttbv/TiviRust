@@ -131,7 +131,7 @@ python3 tools/sbom/generate_sbom.py --check
 python3 tools/sbom/validate_sbom.py --check
 ```
 
-**CI (integración 2026-12-25):** el Lead amplió el job `sbom` (`SBOM`) de `.github/workflows/ci.yml` para ejecutar los tests de `tools/sbom` (70), `validate_sbom.py --check`, `generate_apk_sbom.py --check` y `validate_apk_sbom.py --check`; también actualizó `scripts/README.md`, `docs/development.md`, `docs/agents/workflow.md` y `scripts/tests/test_ci_workflow.py`. Esa cobertura ampliada está añadida en la rama y **pendiente de ejecutarse en GitHub**; no se atribuye a S5/S8 ni se afirma que ya haya corrido. La ejecución anterior del workflow (PR #24, run `51762577936`) solo cubría en el job `sbom` el `validate_sbom.py --check` del SBOM raíz. El ruleset/branch protection sigue sin configurar por el owner.
+**CI (integración 2026-12-25):** el Lead amplió el job `sbom` (`SBOM`) de `.github/workflows/ci.yml` para ejecutar los tests de `tools/sbom` (70), `validate_sbom.py --check`, `generate_apk_sbom.py --check` y `validate_apk_sbom.py --check`; también actualizó `scripts/README.md`, `docs/development.md`, `docs/agents/workflow.md` y `scripts/tests/test_ci_workflow.py`. Esa cobertura ampliada se ejecutó en verde en el PR #28 (run `51840478446`, commit `d7b8373`); no se atribuye a S5/S8. La ejecución anterior del workflow (PR #24, run `51762577936`) solo cubría en el job `sbom` el `validate_sbom.py --check` del SBOM raíz. El ruleset/branch protection sigue sin configurar por el owner.
 
 Resultados reales de la instantánea (2026-12-25):
 

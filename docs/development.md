@@ -178,7 +178,7 @@ El resto de jobs añade:
 
 Los checks `DCO`, `Secret scanning`, `SBOM` y `Calidad y documentación` solo bloquean el merge si el owner los exige en el ruleset o la branch protection de GitHub; **el repositorio no configura esa protección y no se afirma configurada**. Los límites de cada script y de los rangos DCO están en [`scripts/README.md`](../scripts/README.md).
 
-La primera ejecución real del workflow (PR #24, run `51762577936`, 2026-12-25) pasó los cuatro jobs con el workflow de la ola 2; en la integración se añade al job `SBOM` la validación del SBOM del APK del spike y los tests de `tools/sbom` (pendiente de su primera ejecución en GitHub). El ruleset/branch protection sigue pendiente de configurar por el owner.
+La primera ejecución real del workflow (PR #24, run `51762577936`, 2026-12-25) pasó los cuatro jobs con el workflow de la ola 2; en la integración se añade al job `SBOM` la validación del SBOM del APK del spike y los tests de `tools/sbom`; su primera ejecución en GitHub fue el PR #28 (run `51840478446`), en verde. El ruleset/branch protection sigue pendiente de configurar por el owner.
 
 Dependabot abre PRs semanales para Cargo y GitHub Actions. Se revisan como cualquier otro cambio.
 
