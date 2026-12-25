@@ -2,7 +2,7 @@
 
 **Estado:** documento vivo · Fase 0
 
-**Última revisión:** 2026-12-24
+**Última revisión:** 2026-12-25
 
 ## En una frase
 
@@ -81,17 +81,17 @@ El MVP busca demostrar el núcleo diario: **importar, encontrar y ver**. No inte
 
 Los umbrales concretos de rendimiento y reproducción, junto con los criterios de *go/no-go* de Fase 0, se detallan en la [hoja de ruta](roadmap.md).
 
-## Decisiones abiertas
+## Decisiones y estado
 
-| Decisión | Estado | Dónde se resuelve |
+| Decisión | Estado | Dónde se documenta |
 |---|---|---|
-| Shell de UI: NSH (Rust) o Compose for TV (Kotlin) | Pendiente de spike | [ADR-0002](adr/0002-ui-shell-spike.md) |
-| Frontera Rust↔Kotlin: JNI o UniFFI | Pendiente de PoC | Fase 0 / ADR futuro |
-| Motor SQLite y cifrado de credenciales | Pendiente | Fase 0 / ADR futuro |
-| Identidad estable de canales entre refrescos | Pendiente | Diseño de datos, tras el PoC |
-| SDK mínimo/máximo y estrategia de release | Parcial (Android 9–15 en MVP) | Fase 0 / release temprano |
-| Marca definitiva y nombre de paquete | Pendiente | Antes de la primera release pública |
-| Tokens visuales y medidas definitivas | Borrador en `visual-spec.md`; contrastar con TiviMate | AG-008 / Fase 5 |
+| Shell de UI: NSH (Rust) o Compose for TV (Kotlin) | **Decidida para Fase 1**: Compose for TV; aceptación condicionada a validación en TV real pendiente | [ADR-0002](adr/0002-ui-shell-spike.md) |
+| Frontera Rust↔Kotlin: JNI o UniFFI | **ADR-0007 aceptado** (2026-12-25): UniFFI como mecanismo principal y JNI manual como escape acotado; no implementado en producto | [ADR-0007](adr/0007-ffi-boundary.md) |
+| Motor SQLite y cifrado de credenciales | **ADR-0006 aceptado** (2026-12-25); implementación en Fase 1 | [ADR-0006](adr/0006-persistence-and-credentials.md) |
+| Identidad estable de canales entre refrescos | **ADR-0006 aceptado** (2026-12-25); implementación en Fase 1 | [ADR-0006](adr/0006-persistence-and-credentials.md) |
+| SDK mínimo/máximo y estrategia de release | **Parcial**: Android 9–15 en el MVP; versiones de producto por fijar | [Hoja de ruta](roadmap.md) · Fase 1 |
+| Marca definitiva y nombre de paquete | **Pendiente** (VIS-05); antes de la primera release | [Decisiones de la ola 2](decisions/2026-12-25-wave-2.md) |
+| Tokens visuales y medidas definitivas | **Spec aprobada para Fase 1** (D-01…D-13); validación en TV real pendiente | [Especificación visual](visual-spec.md) · [Decisiones de la ola 2](decisions/2026-12-25-wave-2.md) |
 
 ## Documentos relacionados
 
@@ -104,3 +104,7 @@ Los umbrales concretos de rendimiento y reproducción, junto con los criterios d
 - [ADR-0005: TiviMate como referencia](adr/0005-tivimate-as-primary-reference.md)
 - [ADR-0001: Rust-first y host Android](adr/0001-rust-first-android-host.md)
 - [ADR-0003: licencia](adr/0003-license.md)
+- [Plan de Fase 1](plans/phase-1.md)
+- [Protocolo de validación en TV real](plans/tv-real-validation.md)
+- [Decisiones del owner — continuación de Fase 0 (2026-12-25)](decisions/2026-12-25-continuacion-fase-0.md)
+- [Decisiones del owner — ola 2 (2026-12-25)](decisions/2026-12-25-wave-2.md)

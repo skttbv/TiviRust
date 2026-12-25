@@ -38,12 +38,12 @@ python3 scripts/check-dco.py --base origin/main --head HEAD --include-merges --v
 python3 scripts/check-dco.py --base <base> --head <head> --root <ruta-al-repo>
 ```
 
-**Qué comprueba.** Recorre los commits de `base..head` (la base es exclusiva; la cabeza, inclusiva) y exige a cada commit al menos un trailer `Signed-off-by: Nombre <correo>` en el **bloque de trailers final**: el último párrafo del mensaje, separado del cuerpo por una línea en blanco y formado solo por líneas `Token: valor` (y continuaciones indentadas). El formato es el que añade `git commit -s`. El token se reconoce sin distinguir mayúsculas/minúsculas, como en Git; el valor debe tener nombre no vacío y correo con `@`, sin espacios ni `<>`. **En CI se llama con `--include-merges`**, de modo que los merge commits del rango también deben llevar `Signed-off-by` (los merge commits del historial están firmados); sin esa bandera, el script excluye los merge commits.
+**Qué comprueba.** Recorre los commits de `base..head` (la base es exclusiva; la cabeza, inclusiva) y exige a cada commit al menos un trailer `Signed-off-by: Nombre <correo>` en el **bloque de trailers final**: el último párrafo del mensaje, separado del cuerpo por una línea en blanco y formado solo por líneas `Token: valor` (y continuaciones indentadas). El formato es el que añade `git commit -s`. El token se reconoce sin distinguir mayúsculas/minúsculas, como en Git; el valor debe tener nombre no vacío y correo con `@`, sin espacios ni `<>`. **En CI se llama con `--include-merges`**, de modo que los merge commits del rango también deben llevar `Signed-off-by`; sin esa bandera, el script excluye los merge commits.
 
 - Un `Signed-off-by` solo en prosa, mezclado con prosa en el último párrafo o en un párrafo anterior no cuenta.
 - Un trailer `Signed-off-by` mal formado (sin correo, sin nombre, sin espacio tras los dos puntos, vacío, etc.) hace fallar el commit aunque exista otro válido; el diagnóstico indica cuál falla.
 - Varios trailers (`Assisted-by`, `Co-authored-by`, `Refs`, etc.) están permitidos; `Signed-off-by` puede ir en cualquier posición del bloque.
-- Un **merge commit** se excluye por defecto si se invoca el script a mano sin banderas; `--include-merges` lo exige también. **El job `dco` pasa `--include-merges`**, así que en CI un merge commit sin `Signed-off-by` hace fallar el check (alineado con «todos los commits» de `CONTRIBUTING.md`). Los merge commits del historial están firmados (`--head HEAD --include-merges` → 31/31 OK a 2026-12-25).
+- Un **merge commit** se excluye por defecto si se invoca el script a mano sin banderas; `--include-merges` lo exige también. **El job `dco` pasa `--include-merges`**, así que en CI un merge commit sin `Signed-off-by` hace fallar el check (alineado con «todos los commits» de `CONTRIBUTING.md`). A 2026-12-25 el historial lineal alcanzable desde `HEAD` tiene 6 commits y ningún merge commit (`--head HEAD --include-merges` → 6/6 OK) tras el squash del PR #28; la opción se mantiene porque el ruleset exige historia lineal y un PR no debería introducir merge commits.
 - Un rango vacío (`base == head`, o sin commits nuevos) es válido y sale con 0.
 - Si `--base` se omite o es todo ceros, se revisa **todo el historial alcanzable desde `--head`** (comportamiento fail-closed para ramas nuevas o `before` todo ceros en un push).
 - `--verbose` lista también los commits que pasan. `--root` permite apuntar a otro repositorio Git (tests y simulación); por defecto usa la raíz del repositorio inferida de la ruta del script.
@@ -58,7 +58,7 @@ python3 scripts/check-dco.py --base <base> --head <head> --root <ruta-al-repo>
 | `push` | `github.event.before` | `github.event.after` | Si `before` es todo ceros (creación de rama), el script revisa todo el historial alcanzable desde `after` |
 | `workflow_dispatch` | input opcional `base` | input opcional `head`, por defecto `github.sha` | Sin `base`: merge-base con `origin/<rama por defecto>`; si esa referencia no existe, todo el historial alcanzable desde `head`; si no hay ancestro común, error con código 2 |
 
-**Límites.** Comprueba presencia y forma del trailer; **no** verifica identidad legal, autoría, derecho a contribuir, que el firmante sea el autor o el committer, ni firma criptográfica (`git commit -S`/tags). La firma criptográfica es un control distinto y no se exige aquí. La responsabilidad legal del DCO es del firmante; el texto está en [`DCO`](../DCO). En squash o rebase hay que conservar el `Signed-off-by` en el commit resultante. La revisión independiente y el owner siguen siendo responsables de la integración. Configurar el ruleset para exigir este check es una acción del owner en GitHub (ver abajo).
+**Límites.** Comprueba presencia y forma del trailer; **no** verifica identidad legal, autoría, derecho a contribuir, que el firmante sea el autor o el committer, ni firma criptográfica (`git commit -S`/tags). La firma criptográfica es un control distinto y no se exige aquí. La responsabilidad legal del DCO es del firmante; el texto está en [`DCO`](../DCO). En squash o rebase hay que conservar el `Signed-off-by` en el commit resultante. La revisión independiente y el owner siguen siendo responsables de la integración. El ruleset activo `Proteger main` exige este check como requerido (ver «Configuración de GitHub»).
 
 ## `check-secrets.py`: escaneo básico de secretos
 
@@ -107,9 +107,15 @@ Los tests no usan red ni servicios reales. El job `secrets` ejecuta esta suite c
 
 **SBOM.** `validate_sbom.py --check` valida el esquema y los valores derivados del workspace y, además, exige que el artefacto sea byte a byte igual a la salida del generador (`tools/sbom/validate_sbom.py`, bloque de frescura). Por eso no se duplica `generate_sbom.py --check` en CI; en local ambos pasan y se comprobó que la frescura ya está cubierta. El SBOM del APK del spike (`docs/compliance/sbom/tivirust-apk-spike-sbom.cdx.json`, perfil propio `tivirust-apk-cdx-1.5-subset-v1`, aislado del SBOM raíz) se comprueba con `generate_apk_sbom.py --check` y `validate_apk_sbom.py --check`; los tests de `tools/sbom` (36 del workspace + 34 del APK) cubren ambos generadores/validadores sin red.
 
-### Configuración de GitHub: acción del owner
+### Configuración de GitHub: ruleset `Proteger main`
 
-Este repositorio **no** configura rulesets ni branch protection de GitHub, y este cambio tampoco lo hace: no hay fichero que los aplique. Conseguir que los checks `DCO`, `Secret scanning`, `SBOM` y `Calidad y documentación` sean obligatorios antes del merge es una acción del owner en la configuración de GitHub (ruleset o branch protection), no algo que se pueda afirmar como configurado por estar en el workflow. Mientras no se exijan, el workflow publica los checks pero un merge podría ignorarlos. Ver [`docs/compliance/governance-review.md`](../docs/compliance/governance-review.md) (propuesta de ruleset) y [`docs/compliance/README.md`](../docs/compliance/README.md).
+El ruleset activo **`Proteger main`** se configuró el 2026-12-25 (decisión [CONT-06](../docs/decisions/2026-12-25-continuacion-fase-0.md)). Se aplica a `refs/heads/main`, tiene `enforcement: active` y **no** define actores de bypass. Exige:
+
+- **pull request** para entrar en `main`;
+- los checks requeridos **`Calidad y documentación`**, **`DCO`**, **`SBOM`** y **`Secret scanning`**;
+- `deletion`, `non_fast_forward` y `required_linear_history` (sin borrado ni force-push; merge por squash o rebase, sin merge commits).
+
+La configuración tiene `required_approving_review_count: 0` porque el repositorio tiene un único maintainer con cuenta y GitHub no permite autoaprobar; **la revisión independiente sigue siendo requisito de proceso** (`AGENTS.md` y [`docs/agents/workflow.md`](../docs/agents/workflow.md)) y se elevará a aprobación obligatoria cuando exista un segundo revisor con permisos. El owner puede modificar el ruleset en cualquier momento. El ruleset no es un fichero del repositorio: se comprueba en la configuración de GitHub. **La primera validación real en un PR nuevo fue el PR #38** (runs `51851471372` y `51851718795`, 4/4 en verde; el merge estuvo BLOCKED con checks pendientes y pasó a CLEAN al completarse); las ejecuciones verificadas anteriores son las del PR #28 (runs `51840478446`, `51840712086` y `51842019486`, 4/4 en verde) y el push a `main` tras el merge (`29ddecc`, run `51845519963`, 4/4 en verde). Ver [`docs/compliance/governance-review.md`](../docs/compliance/governance-review.md), [`docs/compliance/README.md`](../docs/compliance/README.md) y [`docs/development.md`](../docs/development.md).
 
 ## Límites y seguridad
 
@@ -121,5 +127,6 @@ Este repositorio **no** configura rulesets ni branch protection de GitHub, y est
 ## Referencias
 
 - [`DCO`](../DCO), [`CONTRIBUTING.md`](../CONTRIBUTING.md), [`AGENTS.md`](../AGENTS.md)
-- [`docs/development.md`](../docs/development.md) y [`docs/compliance/governance-review.md`](../docs/compliance/governance-review.md)
+- [`docs/development.md`](../docs/development.md), [`docs/agents/workflow.md`](../docs/agents/workflow.md) y [`docs/compliance/governance-review.md`](../docs/compliance/governance-review.md)
+- [`docs/decisions/2026-12-25-continuacion-fase-0.md`](../docs/decisions/2026-12-25-continuacion-fase-0.md) (CONT-06: ruleset `Proteger main`)
 - [`tools/sbom/validate_sbom.py`](../tools/sbom/validate_sbom.py) y [`docs/compliance/sbom/README.md`](../docs/compliance/sbom/README.md)

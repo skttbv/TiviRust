@@ -28,7 +28,7 @@ Como código de producto, hoy solo existen las crates [`tivirust-core`](../crate
 │       ├── adaptadores           M3U, Xtream, XMLTV, SQLite, HTTP      │
 │       └── puertos               Storage, Network, Clock, ...           │
 │                               │                                        │
-│   frontera Rust↔Kotlin · ADR-0007 (Propuesto: UniFFI + JNI acotado)    │
+│   FFI Rust↔Kotlin · ADR-0007 Aceptado 2026-12-25 (UniFFI + JNI)        │
 │                               │                                        │
 │  Host Android Kotlin · Media3, lifecycle, FGS, AlarmManager,           │
 │  WorkManager, Keystore, PiP, audio focus, storage, cast, updates       │
@@ -50,7 +50,7 @@ La decisión de fondo está en [ADR-0001](adr/0001-rust-first-android-host.md): 
 
 ## Frontera Rust↔Kotlin (FFI)
 
-La frontera tipada entre el núcleo Rust y el host Kotlin está en [ADR-0007](adr/0007-ffi-boundary.md), **Propuesto** y pendiente de aceptación del owner: recomienda **UniFFI como mecanismo principal** (bindings Kotlin generados) y **JNI manual solo como escape acotado y justificado**, con una futura crate `tivirust-ffi` como único punto de la frontera. La evidencia es un spike en emulador Android 15 con perfil TV (no TV real): [anexo AG-003](spikes/ffi-boundary.md), [`spikes/ffi/jni/`](../spikes/ffi/jni/README.md) y [`spikes/ffi/uniffi/`](../spikes/ffi/uniffi/README.md). **No se aplica a código de producto** hasta su aceptación; la shell de UI ([ADR-0002](adr/0002-ui-shell-spike.md)) y la persistencia ([ADR-0006](adr/0006-persistence-and-credentials.md)) siguen sus propios cauces.
+La frontera tipada entre el núcleo Rust y el host Kotlin está en [ADR-0007](adr/0007-ffi-boundary.md), **Aceptado** el 2026-12-25 ([decisiones de continuación](decisions/2026-12-25-continuacion-fase-0.md), CONT-01): adopta **UniFFI como mecanismo principal** (bindings Kotlin generados) y **JNI manual solo como escape acotado y justificado**, con una futura crate `tivirust-ffi` como único punto de la frontera. La evidencia es un spike en emulador Android 15 con perfil TV (no TV real): [anexo AG-003](spikes/ffi-boundary.md), [`spikes/ffi/jni/`](../spikes/ffi/jni/README.md) y [`spikes/ffi/uniffi/`](../spikes/ffi/uniffi/README.md). **No implementado en producto**: `tivirust-ffi` y sus dependencias se crearán en Fase 1; la shell de UI ([ADR-0002](adr/0002-ui-shell-spike.md)) y la persistencia ([ADR-0006](adr/0006-persistence-and-credentials.md)) siguen sus propios cauces.
 
 ## Piezas actuales
 
@@ -71,7 +71,7 @@ Los nombres son orientativos y se crearán cuando exista una necesidad real y pr
 | `tivirust-xtream` | Cliente y modelos de la API Xtream; adaptador aislado con fixtures sintéticos. |
 | `tivirust-storage` | SQLite embebido (`rusqlite` `bundled`), migraciones versionadas, identidad estable de canales, repositorios y cifrado de campo; según [ADR-0006](adr/0006-persistence-and-credentials.md) (aceptado, **no implementado**). |
 | `tivirust-app` | Casos de uso: fuentes, guía, biblioteca, búsqueda y ajustes; reglas de DVR (Fase 3). |
-| `tivirust-ffi` | Frontera tipada y generación de bindings para el host Android; según [ADR-0007](adr/0007-ffi-boundary.md) (**Propuesto**, no implementado): UniFFI principal y JNI manual como escape acotado. |
+| `tivirust-ffi` | Frontera tipada y generación de bindings para el host Android; según [ADR-0007](adr/0007-ffi-boundary.md) (**Aceptado** el 2026-12-25, no implementado): UniFFI principal y JNI manual como escape acotado. |
 | `apps/android-tv` | Host Kotlin, Media3, servicios Android y shell de UI de Fase 1: Compose for TV (ADR-0002, condicionada a validación en TV real). |
 
 ## Flujos principales
@@ -131,7 +131,7 @@ La persistencia y las credenciales están decididas en [ADR-0006](adr/0006-persi
 | Tema | Estado | Dónde se decide |
 |---|---|---|
 | Shell de UI | Compose for TV (Kotlin) para Fase 1; «Aceptada para Fase 1 con validación en TV real pendiente»; NSH evaluado y no seleccionado (revisión 2026-12-25) | [ADR-0002](adr/0002-ui-shell-spike.md) · [spike](spikes/ui-shell.md) |
-| Frontera Rust↔Kotlin | **Propuesto** (pendiente de aceptación del owner): UniFFI como mecanismo principal y JNI manual como escape acotado; no aplicado a producto | [ADR-0007](adr/0007-ffi-boundary.md) · [evidencia](spikes/ffi-boundary.md) |
+| Frontera Rust↔Kotlin | **Aceptado** (2026-12-25); UniFFI como mecanismo principal y JNI manual como escape acotado; no implementado en producto | [ADR-0007](adr/0007-ffi-boundary.md) · [evidencia](spikes/ffi-boundary.md) |
 | Persistencia y cifrado | **Aceptado** (2026-12-25); implementación pendiente de Fase 1 | [ADR-0006](adr/0006-persistence-and-credentials.md) |
 | Identidad de canales | **Aceptada** (2026-12-25); implementación pendiente de Fase 1 | [ADR-0006](adr/0006-persistence-and-credentials.md) |
 | Backups, logs y privacidad de datos | **Aceptado** (2026-12-25); controles pendientes de implementar y verificar | [Decisiones de la ola 2](decisions/2026-12-25-wave-2.md) · [registro de privacidad](compliance/privacy-risk-register.md) |
@@ -145,11 +145,12 @@ La persistencia y las credenciales están decididas en [ADR-0006](adr/0006-persi
 - [ADR-0004: alta fidelidad visual y assets abiertos](adr/0004-visual-parity-and-open-assets.md)
 - [ADR-0005: TiviMate como referencia principal](adr/0005-tivimate-as-primary-reference.md)
 - [ADR-0006: persistencia local, identidad de canales y credenciales](adr/0006-persistence-and-credentials.md)
-- [ADR-0007: frontera Rust↔Kotlin (propuesto)](adr/0007-ffi-boundary.md)
+- [ADR-0007: frontera Rust↔Kotlin](adr/0007-ffi-boundary.md)
 - [Anexo de evidencia: persistencia y credenciales](spikes/persistence.md)
 - [Anexo de evidencia: frontera FFI JNI/UniFFI](spikes/ffi-boundary.md)
 - [Índice de spikes y prototipos de Fase 0](../spikes/README.md)
 - [Decisiones del owner — ola 2 (2026-12-25)](decisions/2026-12-25-wave-2.md)
+- [Decisiones del owner — continuación de Fase 0 (2026-12-25)](decisions/2026-12-25-continuacion-fase-0.md)
 - [Hoja de ruta](roadmap.md)
 - [Guía de desarrollo](development.md)
 - [Clean-room](clean-room.md)

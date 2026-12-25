@@ -1,6 +1,6 @@
 # Flujo de trabajo para agentes
 
-**Estado:** activo · **Última revisión:** 2026-12-24
+**Estado:** activo · **Última revisión:** 2026-12-25
 
 Este documento desarrolla cómo trabaja un agente en TiviRust. Las reglas que no se negocian están en [`AGENTS.md`](../../AGENTS.md); este archivo explica el día a día. Si algo aquí choca con `AGENTS.md`, manda `AGENTS.md`.
 
@@ -59,13 +59,13 @@ Para tareas de más de un día de trabajo, el plan debe estar aprobado por el Le
 ## 4. Ramas, commits y DCO
 
 - Rama desde `main`: `feat/<tema>`, `fix/<tema>`, `docs/<tema>`, `spike/<tema>`. Nombres cortos, en minúsculas y con guiones.
-- No hagas commits directamente a `main` ni `push --force` a ramas compartidas. No reescribas historia ajena.
+- No hagas commits directamente a `main` ni `push --force` a ramas compartidas. El ruleset `Proteger main` (activo desde el 2026-12-25) exige pull request y checks requeridos, bloquea el borrado y el force-push (`deletion`, `non_fast_forward`) e impone historia lineal: se entra por PR y se integra por squash o rebase, sin push directo. No reescribas historia ajena.
 - Commits pequeños con Conventional Commits orientativo: `feat(m3u): ...`, `fix(epg): ...`, `docs(adr): ...`, `chore(ci): ...`. Explica el **por qué** en el cuerpo cuando no sea obvio.
 - Cada commit debe ir firmado con DCO: `git commit -s`.
   - El `Signed-off-by` debe usar la identidad autorizada por el owner. **No inventes nombres humanos ni firmes como modelo.**
   - Si el agente no dispone de una identidad configurada por el owner, deja los cambios sin commit y pide que se configure; no fabriques una firma.
   - Añade `Assisted-by: <Agente/Modelo>` en el commit o en el PR cuando el trabajo lo haya hecho un agente, para trazabilidad. Es opcional y no sustituye al `Signed-off-by`.
-- Un PR puede tener varios commits, pero una sola intención. Rebase/squash según lo indique el Lead; no reescribas commits ya revisados sin avisar. Antes del merge, el revisor o el Lead comprueba que todos los commits del PR llevan `Signed-off-by`; si el merge es squash o rebase, el commit resultante debe conservar el trailer y, si se crea un commit nuevo, quien lo hace añade también su firma. El job `DCO` del CI comprueba los trailers del rango (incluidos los merge commits); exigir el check como obligatorio depende del ruleset de GitHub, que configura el owner.
+- Un PR puede tener varios commits, pero una sola intención. Rebase/squash según lo indique el Lead; no reescribas commits ya revisados sin avisar. Antes del merge, el revisor o el Lead comprueba que todos los commits del PR llevan `Signed-off-by`; si el merge es squash o rebase, el commit resultante debe conservar el trailer y, si se crea un commit nuevo, quien lo hace añade también su firma. El job `DCO` del CI comprueba los trailers del rango (incluidos los merge commits) y el ruleset `Proteger main` lo exige como check requerido junto a `Calidad y documentación`, `SBOM` y `Secret scanning` (ver [decisiones de continuación](../decisions/2026-12-25-continuacion-fase-0.md) CONT-06 y [`scripts/README.md`](../../scripts/README.md)).
 
 ## 5. Verificación y evidencia
 
@@ -80,7 +80,7 @@ python3 scripts/check-docs.py
 
 `./scripts/check.sh` ejecuta formato, Clippy, tests, doctests y rustdoc; `check-docs.py` valida ficheros obligatorios, enlaces relativos, rutas locales, índice de ADR, la política de referencia TiviMate y los campos de paridad de las plantillas. Ambos deben pasar. CI los ejecuta.
 
-El CI añade los jobs `DCO` (`python3 scripts/check-dco.py … --include-merges`), `Secret scanning` (tests de `scripts/tests` y `python3 scripts/check-secrets.py`) y `SBOM` (tests de `tools/sbom`, `python3 tools/sbom/validate_sbom.py --check` y comprobación del SBOM del APK del spike con `generate_apk_sbom.py --check` y `validate_apk_sbom.py --check`); su alcance y límites están en [`scripts/README.md`](../../scripts/README.md). Que esos checks sean obligatorios antes del merge depende del ruleset/branch protection de GitHub, que configura el owner; este repositorio no lo afirma configurado.
+El CI añade los jobs `DCO` (`python3 scripts/check-dco.py … --include-merges`), `Secret scanning` (tests de `scripts/tests` y `python3 scripts/check-secrets.py`) y `SBOM` (tests de `tools/sbom`, `python3 tools/sbom/validate_sbom.py --check` y comprobación del SBOM del APK del spike con `generate_apk_sbom.py --check` y `validate_apk_sbom.py --check`); su alcance y límites están en [`scripts/README.md`](../../scripts/README.md). El ruleset activo **`Proteger main`**, configurado el 2026-12-25 ([decisiones de continuación](../decisions/2026-12-25-continuacion-fase-0.md) CONT-06), exige **pull request** y los cuatro checks requeridos (`Calidad y documentación`, `DCO`, `SBOM` y `Secret scanning`); mantiene `deletion`, `non_fast_forward` y `required_linear_history` y no configura actores de bypass. Tiene **0 aprobaciones obligatorias** porque hay un único maintainer y GitHub no permite autoaprobar: la revisión independiente de §6 sigue siendo requisito de proceso y se elevará a aprobación obligatoria cuando exista un segundo revisor con permisos. El owner puede modificar el ruleset; su primera validación real fue el PR #38 (runs `51851471372` y `51851718795`, 4/4 en verde; el merge estuvo BLOCKED mientras faltaban checks y pasó a CLEAN al completarse).
 
 ### Reglas de evidencia
 
@@ -109,10 +109,11 @@ El CI añade los jobs `DCO` (`python3 scripts/check-dco.py … --include-merges`
 ## 6. Revisión independiente
 
 - **Nadie aprueba su propio PR.** Para cambios de código, el revisor debe ser otro agente (u owner) con contexto fresco; para documentación pequeña, el owner o un agente distinto puede revisar.
+- El ruleset `Proteger main` tiene **0 aprobaciones obligatorias** porque hay un único maintainer y GitHub no permite autoaprobar; eso no rebaja la revisión independiente: sin ella no se mergea, aunque el ruleset no pueda exigirla formalmente. Se elevará a aprobación obligatoria cuando exista un segundo revisor con permisos.
 - El revisor comprueba: que el problema está resuelto, que no hay alcance de más, que las capas y dependencias se respetan, que hay tests/evidencia, que la paridad con TiviMate y las desviaciones están documentadas cuando aplica, que el clean-room de expresión y las licencias están limpios, que no hay secretos/datos reales, que la documentación/ADR/CHANGELOG están al día.
 - Un PR se **bloquea** si: CI rojo; sin tests para conducta nueva; copia expresión ajena; no registra referencia/paridad en una tarea de producto, UX, visual, datos o comportamiento; añade una dependencia sin justificar; expone datos; cambia una decisión aceptada sin ADR; o el autor se autoaprueba.
 - El autor responde a cada comentario; los cambios se resuelven antes de mergear. Los desacuerdos de arquitectura los decide el owner con un ADR; el Lead coordina la ejecución; no se avalan con votos de agentes.
-- El merge final lo hace el owner o el Lead designado, solo con CI verde y revisión independiente. Un agente implementador no hace merge a `main` salvo autorización escrita del owner.
+- El merge final lo hace el owner o el Lead designado, solo con CI verde y revisión independiente. El ruleset exige PR, los cuatro checks requeridos e historia lineal: no hay push directo a `main` y el merge es por squash o rebase. Un agente implementador no hace merge a `main` salvo autorización escrita del owner.
 
 ## 7. Handoff y estado
 
@@ -159,4 +160,5 @@ Al escalar, no viertes un volcado de contexto: da **hechos, evidencia, opciones,
 - [ ] No toqué `LICENSE`, `DCO`, `CODEOWNERS`, roadmap/ADR aceptada ni `AGENTS.md` sin aprobación del owner.
 - [ ] El PR explica qué probé, qué **no** probé y qué riesgo queda.
 - [ ] Revisión independiente solicitada; sin autoaprobación.
+- [ ] El PR cumple `Proteger main`: los cuatro checks requeridos en verde y revisión independiente (aunque el ruleset no exija aprobaciones formales).
 - [ ] `status.md` actualizado o handoff enlazado.

@@ -5,6 +5,8 @@
 - **Ámbito:** producto técnico / UX / licencias / gobernanza
 - **Relacionados:** [ADR-0004](0004-visual-parity-and-open-assets.md), [Guía de referencia](../tivimate-reference.md), [Clean-room](../clean-room.md), [Visual spec](../visual-spec.md)
 
+> **Nota de vigencia (2026-12-25).** Este ADR se redactó el 2026-12-24. La frase del punto 6 «ADR-0002 sigue pendiente» es contexto histórico de la fecha de redacción: la shell está decidida condicionalmente para Fase 1 en [ADR-0002](0002-ui-shell-spike.md) (validación en TV real pendiente) y la frontera FFI está aceptada en [ADR-0007](0007-ffi-boundary.md) (no implementada). El resto de la decisión no cambia.
+
 ## Contexto
 
 El objetivo de producto es una reescritura casi 1:1 en Rust de TiviMate, funcional y visualmente, dentro del alcance acordado. La documentación inicial de operación por agentes resultó más restrictiva de lo necesario: presentaba TiviMate como material que no se debía leer, con prohibición de acceder al APK, a los decompilados, al material de referencia y a sus capturas, y reducía la referencia legítima al comportamiento observable, estándares y descripciones del owner. Eso protegía la independencia, pero desincentivaba consultar la fuente más rica para reproducir producto y acabado.
