@@ -1,6 +1,6 @@
 # Hoja de ruta
 
-**Estado:** Fase 0 en curso · **Última revisión:** 2026-12-24
+**Estado:** Fase 0 en curso, gate NO cerrado · **Última revisión:** 2026-12-25
 
 La hoja de ruta ordena el trabajo por **fases con criterios de salida**, no por fechas prometidas. Las duraciones son estimaciones de orden de magnitud y dependen del equipo, de los dispositivos de prueba y de los proveedores con los que se valide.
 
@@ -14,6 +14,8 @@ La hoja de ruta ordena el trabajo por **fases con criterios de salida**, no por 
 | **5 · Casi 1:1 visual** | Alta fidelidad visual con identidad propia, foco, movimiento y QA | 3–6 meses más | Exploratorio |
 
 Estas cifras no son un compromiso ni una oferta. Cada fase empieza solo si se cumplen los criterios de salida de la anterior.
+
+**A 2026-12-25 el gate de Fase 0 NO está cerrado:** las olas 1 y 2 dejan evidencia y decisiones, pero no cierran por sí solas el gate. El estado por criterio está en [«Estado del gate (2026-12-25)»](#estado-del-gate-2026-12-25). Las estimaciones de fases no cambian.
 
 **TiviMate es la referencia en todas las fases**: su app y material de trabajo se consultan para obtener información y contrastar comportamiento y acabado. El objetivo es una reescritura casi 1:1 en Rust con expresión propia; el método está en [`tivimate-reference.md`](tivimate-reference.md).
 
@@ -29,30 +31,55 @@ Estas cifras no son un compromiso ni una oferta. Cada fase empieza solo si se cu
 - [x] CI de formato, Clippy, tests y rustdoc; plantillas de issues/PR y Dependabot.
 - [x] Operación con agentes: `AGENTS.md`, workflow, roles, backlog, estado y comprobación de documentación.
 - [x] TiviMate como referencia: APK mod y decompilados consultables, clean-room de expresión y guía operativa ([ADR-0005](adr/0005-tivimate-as-primary-reference.md)).
-- [ ] Completar el backlog de Fase 0 en Issues y cerrar las decisiones abiertas.
+- [x] Gobernanza y cadena de suministro: revisión de licencias, procedencia y SBOM de #8 (con límites), SBOM inicial reproducible, registros de avisos y assets, CI con DCO, secret scanning y SBOM ([docs/compliance/README.md](compliance/README.md)).
+- [x] Spec visual aprobada para Fase 1 (2026-12-25; D-01…D-13) y material de diseño y QA ([docs/visual-spec.md](visual-spec.md), [docs/design/](design/)).
+- [x] Fixtures sintéticos y matriz de dispositivos: 26 escenarios de stream (20 jugables), guía 3.000/50.000 y M3U/Xtream ([docs/testing.md](testing.md)).
+- [x] Spikes de la ola 2 como evidencia (no producto): persistencia en escritorio, shell/guía, playback, FFI, empaquetado y SBOM del APK ([docs/spikes/](spikes/), [spikes/README.md](../spikes/README.md)).
+- [ ] Cerrar el gate de Fase 0 y el alcance del MVP (AG-010); ver [«Estado del gate (2026-12-25)»](#estado-del-gate-2026-12-25) y [backlog](agents/backlog.md).
 
-### PoC que hay que completar
+### PoC de Fase 0 y estado (2026-12-25)
 
 1. **Shell de UI.** Evaluar NSH (Rust) frente a Jetpack Compose for TV (Kotlin) con D-pad, foco, listas grandes, accesibilidad y una TV real. La decisión se registra en [ADR-0002](adr/0002-ui-shell-spike.md); no se elige por intuición.
+   - **Estado:** ADR-0002 queda «Aceptada para Fase 1 con validación en TV real pendiente»: Compose for TV adoptada para Fase 1; NSH evaluado y no seleccionado. Evidencia de emulador (no TV real) en [docs/spikes/ui-shell.md](spikes/ui-shell.md). Faltan TV real (D01–D03), TalkBack y gama media; no se declara paridad visual ni aceptación plena.
 2. **Reproducción.** Probar 20 streams representativos —HLS, TS progresivo, VOD y catch-up; 1080p/4K; audio y subtítulos— con Media3. Medir tiempo hasta el primer frame, frames perdidos, memoria, CPU y estabilidad durante una hora.
+   - **Estado:** harness Media3 y evidencia en [docs/spikes/playback.md](spikes/playback.md), solo emulador D05 (no TV real). Smoke: 16/20 jugables con reproducción completa vídeo+audio (14 `ENDED` + 2 ventana live finita), 19/20 renderizan vídeo, 3/20 solo vídeo (AC-3/MP2 ausentes en el emulador), 1/20 sin vídeo (HEVC Main 10); 6/6 de error/recuperación; 0 fallos de Media3/harness. Soak S21: **1/20 1 h** (3.600,107 s reales). **El criterio 18/20 a 1 h NO está demostrado**; faltan ejecuciones de 1 h por escenario en TV real (D01/D02) o decisión del owner sobre matriz/criterio.
 3. **Guía y EPG.** Renderizar una guía con 3.000 canales y 50.000 programas de prueba con navegación D-pad fluida, foco estable y zapping desde la guía.
-4. **Grabación y PiP, si siguen siendo Must.** Validar grabar ahora y una grabación programada que sobreviva a Doze y reinicio; medir el porcentaje de grabaciones que arrancan y terminan. Probar PiP con Home en una TV real; si no es viable, aceptar multiview como alternativa o declararlo no-go.
+   - **Estado:** prototipo Compose for TV en emulador (`emulator-5554`, no TV real) con 3.000 canales y 50.000 programas: arranque frío 1.755–2.205 ms (incluye 764 ms de generación), foco p50 14 / p95 25 ms y `gfxinfo` con 42–52 % jank en build debug con GPU virtual (no se declara 60 fps ni gama media); detalle en [docs/spikes/guide-scale.md](spikes/guide-scale.md). D-03 no se congela hasta validar en TV real; el parser XMLTV aún no existe.
+4. **DVR y PiP (fuera del MVP).** Decisión del owner del 2026-12-25 ([decisions §5](decisions/2026-12-25-wave-2.md)): DVR y PiP están fuera del MVP según el [product-brief](product-brief.md); su validación (AG-005) **no es criterio de salida del MVP** y se pospone a las fases en que entren en alcance: PiP/multiview en Fase 2 y DVR programado en Fase 3. AG-005 queda pospuesto en el [backlog](agents/backlog.md); no se ha ejecutado PoC.
 5. **Empaquetado.** Conseguir una build reproducible y un APK por ABI, con la integración Rust↔Kotlin y el host Android mínimos.
+   - **Estado:** spike AG-006 con dos builds limpios reproducibles byte a byte por ABI (`arm64-v8a` 1.160.475 B; `armeabi-v7a` 1.017.117 B), firma de desarrollo v2-only, ejecución `arm64-v8a` en emulador (no TV real) y SBOM del APK en perfil propio ([docs/spikes/packaging.md](spikes/packaging.md), [APK-SBOM.md](compliance/sbom/APK-SBOM.md)). No hay app/APK de producto ni release: faltan build de producto, firma de release, reproducibilidad cross-host/CI, ejecución `armeabi-v7a`, SBOM de producto y validación oficial del perfil CycloneDX.
 6. **Cumplimiento y alcance.** Revisar licencias y generar SBOM; fijar Must/Should/Won't del MVP y el presupuesto cerrado de la siguiente fase.
+   - **Estado:** revisión de ingeniería de #8 actualizada con las decisiones de la ola 2 y con límites declarados (no es dictamen legal; revisión legal profesional pendiente, GOV-04): inventario, avisos, registro de assets, riesgos de privacidad, SBOM inicial y SBOM del APK del spike; CI con DCO, secret scanning y SBOM en verde en el PR #24. Faltan ruleset/checks requeridos en GitHub (owner), revisión legal y SBOM de producto; la reconciliación de inventario/avisos con los spikes se hace en esta integración. El cierre de Must/Should/Won't y del plan de Fase 1 es AG-010 ([docs/compliance/README.md](compliance/README.md)).
 7. **Spec visual.** Completar [`visual-spec.md`](visual-spec.md) con tokens, layouts, foco, movimiento e inventario de pantallas, contrastados con TiviMate (app y material de trabajo); validar con el owner y con una TV real. La alta fidelidad visual es objetivo de Fase 5, pero el sistema de diseño empieza aquí.
+   - **Estado:** [docs/visual-spec.md](visual-spec.md) **aprobada para Fase 1** por el owner el 2026-12-25 (D-01…D-13; VIS-01…VIS-13), con [docs/design/](design/) (contraste, auditoría de referencia, 15 wireframes propios y checklist de QA de 87 ítems) y prototipo en emulador. La aprobación no demuestra paridad visual ni verificación en TV real; la identidad de marca (D-05/VIS-05) se diseña antes de la primera release.
 
 ### Criterios de salida (*go/no-go*)
 
 - [ ] Build reproducible y APK por ABI (`arm64-v8a`, `armeabi-v7a`) generado desde CI o un script documentado.
 - [ ] Al menos **18 de 20** streams representativos abren y aguantan una hora; los fallos están diagnosticados y acotados.
 - [ ] Una guía con **3.000 canales y 50.000 programas** es usable con mando en un dispositivo real.
-- [ ] Si DVR programado es Must: al menos **90 %** de las grabaciones programadas arrancan y terminan, incluyendo standby y reinicio.
-- [ ] PiP con Home es viable en TV real o se acepta explícitamente multiview/no-go.
 - [ ] Licencias y procedencia revisadas; SBOM inicial disponible.
 - [ ] ADR de UI aceptada, alcance Must/Should/Won't cerrado y siguiente fase planificada.
-- [ ] Spec visual inicial revisada por el owner y compatible con el shell de UI elegido (ADR-0004).
+- [x] Spec visual inicial revisada por el owner y compatible con el shell de UI elegido (ADR-0004).
+
+> **DVR y PiP no son criterios de salida.** El [product-brief](product-brief.md) los excluye del MVP y la decisión del owner del 2026-12-25 ([decisions §5](decisions/2026-12-25-wave-2.md)) pospone su validación (AG-005) a las fases en que entren en alcance: PiP/multiview en Fase 2 y DVR programado en Fase 3. La hoja de ruta se ajusta a esa decisión en la integración de la ola 2; no se ha cambiado el alcance de fases posteriores ni las estimaciones.
 
 **Si falla el núcleo (reproducción estable, EPG o D-pad), no se empieza el MVP:** se cambia de enfoque o de stack.
+
+### Estado del gate (2026-12-25)
+
+**El gate de Fase 0 NO está cerrado.** La ola 2 no lo cierra por sí sola ([decisions §5](decisions/2026-12-25-wave-2.md)); el siguiente paso es AG-010 ([backlog](agents/backlog.md)). Estado de cada criterio:
+
+| Criterio | Estado a 2026-12-25 | Evidencia y qué falta |
+|---|---|---|
+| Build reproducible y APK por ABI | **Parcial — solo spike** | Dos builds reproducibles byte a byte por ABI y firma de desarrollo en [packaging.md](spikes/packaging.md); SBOM del APK en perfil propio ([APK-SBOM.md](compliance/sbom/APK-SBOM.md)). No hay app/APK de producto, build en CI ni firma de release; `armeabi-v7a` no se ejecutó. |
+| 18/20 streams aguantando 1 h | **NO demostrado** | Emulador D05 (no TV real), [playback.md](spikes/playback.md): 16/20 smoke A/V completo (14 `ENDED` + 2 ventana live finita), 19/20 renderizan vídeo, **1/20 1 h** (S21), 6/6 error/recuperación, 0 fallos de Media3/harness. Faltan ejecuciones de 1 h identificadas por escenario en TV real (D01/D02) o decisión del owner sobre matriz/criterio. |
+| Guía 3.000/50.000 usable con mando en dispositivo real | **No cumplido — prototipo en emulador** | Prototipo Compose for TV en `emulator-5554` (no TV real): 1.755–2.205 ms en frío, foco p50 14 / p95 25 ms, jank 42–52 % en debug/GPU software; sin 60 fps, gama media ni 1 h ([guide-scale.md](spikes/guide-scale.md)); D-03 no se congela. |
+| Licencias y procedencia revisadas; SBOM inicial | **Parcial** | Revisión de ingeniería #8 con límites, SBOM raíz reproducible y SBOM del APK del spike; CI con DCO, secret scanning y SBOM en verde en el PR #24. Faltan revisión legal profesional (GOV-04), ruleset de GitHub (owner) y SBOM de producto; la reconciliación de inventario/avisos con los spikes se hace en esta integración ([compliance/README.md](compliance/README.md)). |
+| ADR de UI aceptada, alcance Must/Should/Won't cerrado y Fase 1 planificada | **Parcial / abierto** | [ADR-0002](adr/0002-ui-shell-spike.md) «Aceptada para Fase 1 con validación en TV real pendiente» (Compose for TV; NSH no seleccionado); [ADR-0007](adr/0007-ffi-boundary.md) Propuesto y pendiente del owner. Alcance MVP en [product-brief.md](product-brief.md); el cierre formal, Must/Should/Won't y el plan de Fase 1 corresponden a AG-010 (abierto). |
+| Spec visual revisada por el owner y compatible con el shell (ADR-0004) | **Cumplido en lo documental** | Aprobada para Fase 1 el 2026-12-25 (D-01…D-13) en [visual-spec.md](visual-spec.md); el prototipo Compose for TV la aplica en emulador. No implica paridad visual ni TV real; identidad de marca (D-05/VIS-05) pendiente. |
+
+**Qué falta para cerrar el gate (AG-010):** validación en al menos una TV real (D01–D03) de shell, guía, D-pad, TalkBack, overscan y gama media; ejecuciones de 1 h identificadas para el 18/20 o decisión del owner; aceptación de ADR-0007; revisión independiente y merge de los PRs de sesión; cierre de Must/Should/Won't y plan de Fase 1. Fuera del gate pero antes de una release: empaquetado de producto en CI, SBOM de producto, ruleset de GitHub, revisión legal e identidad de marca.
 
 ## Fase 1 · MVP publicable
 
@@ -90,7 +117,7 @@ VOD/series, catch-up, grabación, timeshift, PiP/multiview, parental, backup, St
 
 - VOD y series con temporadas, episodios y «continuar viendo».
 - Catch-up y «grabar ahora».
-- PiP/multiview según el resultado del PoC.
+- PiP/multiview: la validación de viabilidad (AG-005) se pospone a esta fase; fuera del MVP.
 - Control parental y backup/restauración local.
 - 4–6 idiomas y QA de dispositivos.
 - Hardening de seguridad, privacidad y rendimiento; primera beta pública.
@@ -111,6 +138,8 @@ VOD/series, catch-up, grabación, timeshift, PiP/multiview, parental, backup, St
 - Timeshift local y recordatorios de programas.
 - Stalker Portal y fuentes locales.
 - 6–8 idiomas; integraciones principales acordadas de forma explícita.
+
+La validación de viabilidad de DVR (AG-005) se pospone a esta fase: queda fuera del MVP y no es criterio de salida de Fase 0.
 
 ### Criterios de salida
 

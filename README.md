@@ -7,7 +7,7 @@
 
 TiviRust toma la experiencia de TiviMate como referencia e inspiración para una reescritura casi 1:1 en Rust para Android TV: misma guía, directo, mando y acabado, con código, diseño y marca propios. **TiviMate es la referencia principal**; el proyecto no está afiliado a Armobsoft ni reutiliza su código, recursos o marca.
 
-> **Estado: Fase 0 — fundaciones y PoC.** Todavía no hay una app instalable ni un APK propio. Esta primera base deja el terreno preparado para validar el stack y empezar el MVP sin deuda innecesaria.
+> **Estado: Fase 0 — fundaciones y PoC; gate NO cerrado.** Todavía no hay una app instalable ni un APK de producto: sí hay spikes y prototipos de Fase 0 en `spikes/`, no distribuidos. El estado vivo y lo que falta para cerrar el gate están en [docs/agents/status.md](docs/agents/status.md) y [docs/roadmap.md](docs/roadmap.md).
 
 ## Enfoque
 
@@ -18,7 +18,9 @@ TiviRust toma la experiencia de TiviMate como referencia e inspiración para una
 - **Alta fidelidad visual con identidad propia.** La composición, densidad, foco, movimiento y QA visual buscan un parecido perceptual con TiviMate, medido y contrastado con la referencia, usando diseño y assets propios. Véanse [docs/visual-spec.md](docs/visual-spec.md) y [ADR-0004](docs/adr/0004-visual-parity-and-open-assets.md).
 - **Clean-room de expresión.** La app y su material de trabajo son referencia; no se copia código, assets, textos, iconos, fuentes ni marca. Los informes internos y análisis de costes del owner siguen fuera. Véase [docs/clean-room.md](docs/clean-room.md).
 
-La shell de UI —NSH en Rust o Jetpack Compose for TV en Kotlin— está deliberadamente **pendiente de un spike**; no se fija en código hasta validarla con mando y TV real. Véase [ADR-0002](docs/adr/0002-ui-shell-spike.md).
+**Estado y evidencia (2026-12-25).** Las olas 1 y 2 han dejado decisiones del owner en [`docs/decisions/2026-12-25-wave-2.md`](docs/decisions/2026-12-25-wave-2.md), evidencia técnica de cada spike en [`docs/spikes/`](docs/spikes/) y una guía de datos sintéticos y pruebas en [`docs/testing.md`](docs/testing.md). El detalle de qué está entregado y qué falta está en [`docs/agents/status.md`](docs/agents/status.md), [`docs/agents/backlog.md`](docs/agents/backlog.md) y el «Estado del gate» de [`docs/roadmap.md`](docs/roadmap.md).
+
+La shell de UI está decidida para Fase 1 en [ADR-0002](docs/adr/0002-ui-shell-spike.md): **Jetpack Compose for TV (Kotlin)**, con el núcleo Rust detrás de la frontera FFI. La decisión está **condicionada a validación en TV real**: el prototipo de guía y la demo NSH se midieron en emulador, no en una TV, y NSH (Native Shell) se evaluó y no se seleccionó. La frontera Rust↔Kotlin está propuesta en [ADR-0007](docs/adr/0007-ffi-boundary.md) (UniFFI como mecanismo principal y JNI manual como escape acotado; pendiente de aceptación del owner); la persistencia está decidida en [ADR-0006](docs/adr/0006-persistence-and-credentials.md) (SQLite con `rusqlite` y cifrado de campo con Keystore, aún sin implementar en producto).
 
 ## Trabajo con agentes de IA
 
@@ -38,13 +40,18 @@ El desarrollo diario está pensado para hacerse con agentes de IA, con el owner 
 |---|---|
 | [`crates/tivirust-core`](crates/tivirust-core) | Modelo de dominio mínimo, sin I/O ni dependencias de Android |
 | [`crates/tivirust-m3u`](crates/tivirust-m3u) | Parser de listas M3U/M3U8 extendidas con pruebas y fixtures sintéticos |
-| [Documentación](docs) | Alcance, arquitectura, hoja de ruta, clean-room, spec visual, desarrollo y ADRs |
+| [Documentación](docs) | Alcance, arquitectura, hoja de ruta, clean-room, spec visual, desarrollo, pruebas y ADRs 0001–0007 |
+| [Decisiones del owner](docs/decisions/2026-12-25-wave-2.md) | Decisiones de la ola 2 (2026-12-25): datos, privacidad, gobernanza, sistema visual y criterio de reproducción |
+| [Evidencia de spikes](docs/spikes/) | Anexos de persistencia, shell de UI, guía a escala, playback Media3, FFI y empaquetado/SBOM del APK |
+| [Spikes y prototipos](spikes/README.md) | Persistencia en escritorio, Compose for TV y demo NSH, harness Media3, apps JNI/UniFFI y APK reproducible; **no son producto ni se distribuyen** |
+| [Datos sintéticos](tools/fixtures/README.md) | 26 escenarios de stream, guía de 3.000 canales / 50.000 programas y fixtures M3U/Xtream; guía de pruebas en [docs/testing.md](docs/testing.md) |
 | [Operación con agentes](docs/agents) | `AGENTS.md`, workflow, roles, backlog, estado y plantillas |
-| [CI y plantillas](.github) | Formato, Clippy, tests, rustdoc, comprobación de documentación, plantillas de issues/PR y Dependabot |
+| [CI y plantillas](.github) | Formato, Clippy, tests, rustdoc, check-docs, DCO, secret scanning y SBOM; plantillas de issues/PR y Dependabot |
+| [Scripts](scripts/README.md) | Calidad, comprobación de documentación, DCO, secret scanning y sus pruebas |
 | Gobernanza | Licencia GPL-3.0-or-later, DCO, código de conducta y política de seguridad |
-| [Cumplimiento y cadena de suministro](docs/compliance/README.md) | Revisión preliminar de licencias, procedencia, gobernanza, privacidad y SBOM inicial (issue #8) |
+| [Cumplimiento y cadena de suministro](docs/compliance/README.md) | Revisión de licencias, procedencia, gobernanza, privacidad y SBOM (issue #8), con límites y decisiones de la ola 2 |
 
-**Todavía no existe:** app Android/APK, reproductor Media3, UI de guía, parser XMLTV, cliente Xtream, base de datos, DVR ni sistema de diseño implementado. La app Android se creará cuando el [spike de UI](https://github.com/skttbv/TiviRust/issues) y los PoC de Fase 0 den luz verde; hasta entonces [`apps/android-tv`](apps/android-tv/README.md) queda reservado.
+**Todavía no existe producto:** app Android/APK instalable, release, firma de release, reproductor Media3 de producto, UI de producto, parser XMLTV, cliente Xtream, base de datos de producto ni DVR. La especificación visual está aprobada para Fase 1 y hay prototipos, pero no sistema de diseño implementado en producto. Los spikes de `spikes/` son evidencia de Fase 0 **no distribuida** (sin binarios versionados): no son la app ni una release. La app Android se creará en Fase 1, una vez cerrado el gate de Fase 0 (AG-010) y condicionada a la validación en TV real de ADR-0002; hasta entonces [`apps/android-tv`](apps/android-tv/README.md) queda reservado.
 
 ## Empezar en local
 
@@ -70,7 +77,9 @@ cargo test --workspace --doc --all-features --locked
 RUSTDOCFLAGS="-D warnings" cargo doc --workspace --no-deps --locked
 ```
 
-El host Android necesitará además JDK, Android SDK/NDK y la integración Rust↔Kotlin, que se incorporarán tras el spike. La guía completa está en [docs/development.md](docs/development.md).
+El host Android necesitará además JDK, Android SDK/NDK y la integración Rust↔Kotlin, que se incorporarán en Fase 1. La guía completa está en [docs/development.md](docs/development.md).
+
+Los spikes de Fase 0 tienen toolchain y comandos propios (JDK 21, Android SDK 35/NDK, Gradle 8.9, ffmpeg/ffprobe 8.0.1, etc.): consulta [`spikes/README.md`](spikes/README.md) y el README de cada spike. No forman parte del workspace Cargo raíz, del SBOM raíz ni de `./scripts/check.sh`.
 
 ## Estructura
 
@@ -80,22 +89,36 @@ El host Android necesitará además JDK, Android SDK/NDK y la integración Rust�
 │   ├── tivirust-core/      Dominio puro y tipos compartidos (empieza aquí)
 │   └── tivirust-m3u/       Adaptador M3U/M3U8 → dominio
 ├── apps/
-│   └── android-tv/         Reservado para el host Android (tras el spike)
+│   └── android-tv/         Reservado para el host Compose for TV de Fase 1 (sin app aún)
+├── spikes/
+│   ├── README.md           Índice de los spikes de Fase 0 (no producto)
+│   ├── persistence/        Spike de SQLite/AES-256-GCM en escritorio
+│   ├── ui-shell/           Prototipo Compose for TV y demo NSH
+│   ├── playback/           Harness Media3 de reproducción
+│   ├── ffi/                Apps mínimas JNI manual y UniFFI
+│   └── packaging/          APK reproducible por ABI + firma de desarrollo + SBOM
 ├── tools/
-│   └── sbom/               Generador y validación del SBOM del workspace
+│   ├── fixtures/           Datos sintéticos: streams, guía 3.000/50.000 y fuentes
+│   └── sbom/               SBOM del workspace y del APK del spike
+├── scripts/                Calidad, documentación, DCO y secret scanning
 ├── docs/
 │   ├── adr/                Decisiones de arquitectura
 │   ├── agents/             Manual de operación con agentes
 │   ├── architecture.md     Límites, puertos, datos y reproducción
 │   ├── clean-room.md       Clean-room de expresión y procedencia
 │   ├── compliance/         Licencias, gobernanza, privacidad y SBOM
+│   ├── decisions/          Decisiones del owner de la ola 2 (2026-12-25)
+│   ├── design/             Contraste, auditoría de referencia, wireframes y QA visual
 │   ├── development.md      Entorno, calidad, pruebas y flujo de trabajo
 │   ├── product-brief.md    Visión, principios y alcance del MVP
 │   ├── roadmap.md          Fases, criterios de salida y siguientes pasos
+│   ├── spikes/             Evidencia de los spikes de Fase 0
+│   ├── testing.md          Datos sintéticos, matriz de dispositivos y evidencia
 │   ├── tivimate-reference.md  TiviMate como referencia: fuentes, método y paridad
 │   └── visual-spec.md      Objetivo visual, tokens, foco, movimiento y QA
 ├── .github/                CI, plantillas, Dependabot y CODEOWNERS
 ├── AGENTS.md               Manual operativo de agentes (entrada obligatoria)
+├── CHANGELOG.md            Cambios notables (Keep a Changelog)
 ├── CONTRIBUTING.md         Cómo proponer y enviar cambios
 ├── DCO                     Developer Certificate of Origin 1.1
 ├── SECURITY.md             Cómo reportar una vulnerabilidad
@@ -115,23 +138,30 @@ El host Android necesitará además JDK, Android SDK/NDK y la integración Rust�
 
 Las fases y sus criterios de *go/no-go* están en [docs/roadmap.md](docs/roadmap.md); el trabajo accionable vive en [Issues](https://github.com/skttbv/TiviRust/issues) y [Milestones](https://github.com/skttbv/TiviRust/milestones).
 
+A 2026-12-25 el gate de Fase 0 **no está cerrado**: hay 16/20 jugables con A/V completo en smoke y 1/20 a 1 h en emulador, frente al criterio de 18/20 a 1 h, y sigue sin validación en TV real. El detalle por criterio está en el «Estado del gate» de [docs/roadmap.md](docs/roadmap.md). DVR y PiP quedan fuera del MVP y su validación se pospone a Fase 2 (PiP/multiview) y Fase 3 (DVR).
+
 ## Cumplimiento, licencias y cadena de suministro
 
-La revisión preliminar de Fase 0 (issue #8) deja documentadas las licencias, la procedencia y la cadena de suministro. Es una revisión de ingeniería documentada, **no un dictamen legal ni una afirmación de cumplimiento absoluto**; sus límites y las decisiones que necesita el owner están en el documento de resumen.
+La revisión de Fase 0 (issue #8), actualizada con las decisiones de la ola 2, documenta las licencias, la procedencia y la cadena de suministro. Es una revisión de ingeniería documentada, **no un dictamen legal ni una afirmación de cumplimiento absoluto**; la revisión legal profesional y el ruleset de GitHub siguen pendientes del owner. La ola 2 añade los jobs de CI `DCO`, `Secret scanning` y `SBOM` y el SBOM del APK del spike en perfil propio; no hay APK ni SBOM de producto.
 
 - [Cumplimiento y cadena de suministro](docs/compliance/README.md) — propósito, alcance, método, hallazgos, decisiones del owner y límites.
 - [Inventario de dependencias y licencias](docs/compliance/dependency-inventory.md) — qué hay hoy y qué está planificado, con fuentes y compatibilidad con GPL-3.0-or-later.
 - [Revisión de gobernanza y procedencia](docs/compliance/governance-review.md) — clean-room, DCO, plantillas, avisos y política de assets.
 - [Registro de riesgos de privacidad](docs/compliance/privacy-risk-register.md) — credenciales, backups y logs a alto nivel.
-- [Avisos de terceros](docs/compliance/third-party-notices.md) — registro inicial y obligaciones al incorporar componentes o assets.
-- [Registro de assets](docs/compliance/asset-register.md) — semilla para la procedencia de iconos, fuentes y recursos propios o de terceros.
-- [SBOM inicial](docs/compliance/sbom/README.md) — formato, regeneración reproducible, validación y limitaciones.
+- [Avisos de terceros](docs/compliance/third-party-notices.md) — registro oficial y obligaciones al incorporar componentes o assets.
+- [Registro de assets](docs/compliance/asset-register.md) — registro oficial para la procedencia de iconos, fuentes y recursos propios o de terceros.
+- [SBOM inicial](docs/compliance/sbom/README.md) — formato, regeneración reproducible, validación y limitaciones del SBOM del workspace.
+- [SBOM del APK del spike](docs/compliance/sbom/APK-SBOM.md) — perfil propio, artefactos y límites; el SBOM raíz no cambia.
+- [Decisiones del owner de la ola 2 (2026-12-25)](docs/decisions/2026-12-25-wave-2.md) — datos, privacidad, gobernanza, sistema visual y criterio de reproducción.
+- [Scripts de calidad y gobernanza](scripts/README.md) — DCO, secret scanning, SBOM en CI y sus límites.
 
 ## Contribuir
 
 Antes de abrir un issue o un PR, lee [`AGENTS.md`](AGENTS.md), [CONTRIBUTING.md](CONTRIBUTING.md), [docs/clean-room.md](docs/clean-room.md), [docs/tivimate-reference.md](docs/tivimate-reference.md) y el [código de conducta](CODE_OF_CONDUCT.md). Si trabajas con un agente, este debe seguir [docs/agents/workflow.md](docs/agents/workflow.md). Los commits deben ir firmados con `git commit -s` (DCO). No publiques listas reales, URLs con credenciales, capturas con datos personales ni material de terceros que se incorpore sin licencia.
 
 Si añades dependencias, assets de terceros o cambias `Cargo.toml`/`Cargo.lock`, revisa antes [docs/compliance/README.md](docs/compliance/README.md): el inventario y los avisos deben actualizarse y el SBOM regenerarse.
+
+Los cambios en `scripts/check-*.py`, `scripts/tests/**` o `.github/workflows/**` requieren revisión específica e independiente: el gate es auto-referencial (ver [scripts/README.md](scripts/README.md)).
 
 ¿Has encontrado un problema de seguridad? No abras un issue público: sigue [SECURITY.md](SECURITY.md).
 
