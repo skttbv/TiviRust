@@ -1,0 +1,12 @@
+# La spike no versiona binarios ni salidas de build.
+# (Las salidas reales se redirigen además a local/wave2-playback/build por build.gradle.kts.)
+.gradle/
+build/
+app/build/
+.kotlin/
+local.properties
+*.apk
+*.aab
+*.iml
+.idea/
+__pycache__/

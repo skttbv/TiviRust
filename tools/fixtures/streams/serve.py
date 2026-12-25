@@ -2,10 +2,11 @@
 """Loopback fixture server for the AG-009 synthetic streams.
 
 Serves the generated outputs under ``tools/fixtures/out/streams`` (or the
-directory passed with ``--out``) on ``127.0.0.1:8765`` and injects the
-deterministic faults used by scenarios S15-S19 (HTTP 404, transient 503,
-stall and a one-off truncated segment).  Scenario S20 (``.invalid`` DNS
-endpoint) never reaches this server.
+directory passed with ``--out``) on ``127.0.0.1:8765``, including the 20
+playable scenarios S01-S14 + S21-S26, and injects the deterministic faults
+used by scenarios S15-S19 (HTTP 404, transient 503, stall and a one-off
+truncated segment).  Scenario S20 (``.invalid`` DNS endpoint) never reaches
+this server.
 
 Only the Python standard library is used and the socket is always bound to
 loopback: the server never opens outbound connections, never resolves DNS and
@@ -42,7 +43,7 @@ DEFAULT_OUT = SCRIPT_DIR.parent / "out" / "streams"
 DEFAULT_HOST = "127.0.0.1"
 DEFAULT_PORT = 8765
 SEED = 20261224
-SCENARIO_COUNT = 20
+SCENARIO_COUNT = 26
 
 CONTENT_TYPES = {
     ".m3u8": "application/vnd.apple.mpegurl",
@@ -824,7 +825,7 @@ def _print_usage_banner(out_dir: Path, host: str, port: int, specs: Sequence[Fau
 
 def parse_args(argv: Sequence[str]) -> argparse.Namespace:
     description = (
-        "Servidor local de fixtures de streams (AG-009). Sirve las salidas generadas en "
+        "Servidor local de fixtures de streams (AG-009). Sirve los 26 escenarios generados en "
         "127.0.0.1 y aplica los fallos deterministas de S15-S19. Solo loopback; nunca abre red externa."
     )
     parser = argparse.ArgumentParser(

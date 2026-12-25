@@ -1,16 +1,16 @@
 # Pruebas, datos sintéticos y dispositivos
 
-**Estado:** activo · **Última revisión:** 2026-12-24 · **Tarea:** AG-009 ([#19](https://github.com/skttbv/TiviRust/issues/19))
+**Estado:** activo · **Última revisión:** 2026-12-25 (ola 2) · **Tarea:** AG-009 ([#19](https://github.com/skttbv/TiviRust/issues/19))
 
 Este documento explica cómo se generan, validan y referencian los datos sintéticos de TiviRust, cómo se registra la evidencia de pruebas y qué dispositivos existen realmente para probar. El inventario detallado de generadores, escenarios y salidas está en [`tools/fixtures/README.md`](../tools/fixtures/README.md).
 
-> **Alcance de este documento.** Cubre generación y validación en escritorio, la matriz de dispositivos y el contrato de evidencia para los PoC. **No** verifica reproducción, UI, D-pad, DVR ni PiP. En la sesión AG-009 no hay TV real ni emulador Android TV disponibles, y todavía no existe app/APK propio: nada de lo que aparece aquí debe leerse como una prueba de reproducción.
+> **Alcance de este documento.** Cubre generación y validación en escritorio, la matriz de dispositivos y el contrato de evidencia para los PoC. **No** verifica por sí mismo la reproducción, la UI, el D-pad, DVR ni PiP. La evidencia de reproducción de la ola 2 se obtiene con un harness Media3 propio en un emulador Android con perfil TV (D05, §5), que **no es una TV real**, y se registra en [docs/spikes/playback.md](spikes/playback.md). Sigue sin existir app/APK de producto (el harness es un spike): nada de lo que aparece aquí debe leerse como una prueba en TV real.
 
 ## 1. Qué hay y qué no hay
 
-- **Datos sintéticos:** 20 escenarios de stream (HLS, MPEG-TS progresivo, VOD y catch-up; 1080p y 4K; audio, subtítulos, error y recuperación), una guía de 3.000 canales y 50.000 programas y fixtures de M3U/Xtream. Todo se genera con semilla fija desde scripts versionados; las salidas no se versionan.
-- **Verificado en esta tarea:** generación desde limpio, determinismo byte a byte, conteos exactos, XML/JSON válidos, información de `ffprobe` de los medios sintéticos, política de hosts y comprobaciones del parser M3U actual. Se ejecutó en el host de desarrollo (macOS arm64) que se describe en la sección 2.
-- **No verificado:** reproducción con Media3, tiempos de primer frame, frames perdidos, memoria/CPU, estabilidad de una hora, zapping, subtítulos en pantalla, D-pad, scroll de la guía ni ningún comportamiento en TV real o emulador Android TV. No hay dispositivo conectado.
+- **Datos sintéticos:** 26 escenarios de stream (20 jugables: S01–S14 + S21–S26; 4 de error y 2 de recuperación: S15–S20), una guía de 3.000 canales y 50.000 programas y fixtures de M3U/Xtream. Todo se genera con semilla fija desde scripts versionados; las salidas no se versionan.
+- **Verificado en la ola 2:** la matriz ampliada a 26 (QA-02) se generó desde limpio, se verificó con `verify`/`--check` y se comparó con una generación en un `--out-root` alternativo (`diff -rq` sin diferencias); conteos exactos, XML/JSON válidos, información de `ffprobe` de los medios sintéticos, decodificación `ffmpeg`, política de hosts y comprobaciones del parser M3U actual. Se ejecutó en el host de desarrollo (macOS arm64; §2 y §4.4).
+- **Evidencia de reproducción de la ola 2:** el harness Media3 sobre el emulador Android D05 (no es TV real) y sus resultados se registran en [docs/spikes/playback.md](spikes/playback.md); este documento no duplica esos resultados ni declara estabilidad de 1 h sin ejecuciones identificadas. **No verificado aquí:** tiempos de primer frame, frames perdidos, memoria/CPU, estabilidad de una hora, zapping, subtítulos en pantalla, D-pad, scroll de la guía ni comportamiento en TV real o emulador Android TV.
 - **Fuera de alcance:** listas, EPG, URLs, cuentas o credenciales reales; informes internos y análisis de costes; material de TiviMate o de terceros. Todos los datos son inventados y usan `.invalid`, `.test` o loopback.
 
 **Referencia TiviMate y paridad:** no aplica. Es una tarea de infraestructura de pruebas y datos sintéticos; no se consultó la app para este cambio, no se declara paridad funcional ni visual y no se ha incorporado expresión ajena. El método general está en [`tivimate-reference.md`](tivimate-reference.md) y los límites en [`clean-room.md`](clean-room.md).
@@ -31,6 +31,10 @@ Este documento explica cómo se generan, validan y referencian los datos sintét
 Datos del único AVD local, leídos de su configuración sin arrancarlo: perfil genérico `medium_phone`, Android 15 (API 35), `arm64-v8a`, 1080×2400 a 420 dpi, 2 GB de RAM, Play Store habilitado, `hw.dPad=no`. Es un emulador de móvil: **no sustituye a una TV ni a un emulador Android TV**. No se lanzó, no se instaló nada en él y no se usó para generar evidencia de esta tarea.
 
 Comandos de comprobación usados (sin hardware): `adb devices -l`, `emulator -list-avds` (el binario del SDK local; puede no estar en `PATH`), `python3 --version`, `ffmpeg -version`, `ffprobe -version`, `sw_vers`, `uname -m`. No se conectó a ningún servicio, proveedor ni dispositivo externo.
+
+### 2.1 Entorno de la ola 2 (2026-12-25)
+
+La ola 2 trabaja en un worktree aislado (`.worktrees/wave2-playback`, rama `feat/wave2-playback`), sin tocar `main`. Host: macOS arm64, Python 3.10.2, ffmpeg/ffprobe 8.0.1. Para la reproducción se dispone de un **emulador Android** `emulator-5556` (AVD `TiviRust_TV_35_B`: Android 15/API 35, `google_apis`, `arm64-v8a`, 1920×1080, 320 dpi, perfil TV con D-pad, 4 vCPU y ~2 GB de RAM), que **no es una TV real** y se registra como **D05** en §5. El emulador declara decodificadores H.264, HEVC por software y AAC (sin AC-3/E-AC-3 ni MP2); por eso S21–S26 evitan AC-3 y MP2. El harness Media3 es un proyecto Gradle independiente bajo `spikes/playback/` (spike de QA, no app de producto ni decisión de shell de UI); su build, ejecución y resultados —incluidos los soaks y la matriz smoke— se registran en [docs/spikes/playback.md](spikes/playback.md). La generación y las validaciones de escritorio de esta ola se hicieron en este host; la compatibilidad del parser M3U se comprobó con `cargo test -p tivirust-m3u` y `tools/fixtures/sources/verify_with_parser.py` sobre el toolchain fijado.
 
 ## 3. Generación y verificación
 
@@ -57,8 +61,8 @@ python3 tools/fixtures/sources/generate.py --check
 - **`--out-root DIR`** en el entrypoint (o `--out DIR` en cada área) permite generar en otro directorio, por ejemplo para comparar dos generaciones.
 - **`--check`** de cada área valida las salidas existentes y, además, regenera en un directorio temporal y compara SHA-256 para demostrar determinismo; no reescribe la salida.
 - **`verify`** equivale a `--check` en todas las áreas; cuando están las tres, comprueba además que el manifiesto agregado `out/manifest.json` coincide con los manifiestos de área.
-- **`clean`** solo borra `<out-root>/<área>/` si contiene un `manifest.json` con el `area` esperado (y el agregado si tiene `area: "all"`); si no, deja el directorio intacto y termina con error. No sigue enlaces simbólicos. Así `clean --out-root` no puede arrasar un directorio ajeno que casualmente tenga `streams/`.
-- **Sin red:** los generadores no descargan nada. El servidor de loopback de streams sirve todos los escenarios S01–S19 (no solo los de error) y se arranca a mano; escucha únicamente en `127.0.0.1`. Para alcanzarlo desde un emulador/TV hay que crear un puente `adb reverse` (sección 7).
+- **`clean`** solo borra `<out-root>/<área>/` si contiene un `manifest.json` reconocido para esa área (`area` esperado; en `sources`, cuyo manifiesto schema 1 no lleva `area`, se identifica por `generator: tools/fixtures/sources/generate.py` y su lista `artifacts`) y el agregado si tiene `area: "all"`; si no, deja el directorio intacto y termina con error. No sigue enlaces simbólicos. Así `clean --out-root` no puede arrasar un directorio ajeno que casualmente tenga `streams/`.
+- **Sin red:** los generadores no descargan nada. El servidor de loopback de streams sirve los escenarios estáticos S01–S19 y S21–S26 (no solo los de error; S20 es DNS `.invalid`) y se arranca a mano; escucha únicamente en `127.0.0.1`. Para alcanzarlo desde un emulador/TV hay que crear un puente `adb reverse` (sección 7).
 
 Flujo reproducible desde estado limpio:
 
@@ -72,7 +76,7 @@ python3 tools/fixtures/generate.py verify       # segunda pasada: no reescribe o
 
 | Comprobación de cabecera | Valor esperado | Dónde se valida |
 |---|---|---|
-| Escenarios de stream | 20 (IDs únicos `S01`–`S20`) | `streams/generate.py --check` y entrypoint |
+| Escenarios de stream | 26 (IDs únicos `S01`–`S26`: 20 jugables + 4 de error + 2 de recuperación) | `streams/generate.py --check` y entrypoint |
 | Canales de guía | 3.000 | `guide/generate.py --check` y entrypoint |
 | Programas de guía | 50.000 | `guide/generate.py --check` y entrypoint |
 | Semilla | fija por área (streams y guide: `20261224`; sources no usa azar) | `out/<área>/manifest.json` |
@@ -82,16 +86,16 @@ python3 tools/fixtures/generate.py verify       # segunda pasada: no reescribe o
 
 Las salidas viven en `tools/fixtures/out/` y están ignoradas. La fuente de verdad de detalles, recetas y columnas es el README de cada área; aquí se resume el contrato.
 
-### 4.1 Streams — 20 escenarios sintéticos
+### 4.1 Streams — 26 escenarios sintéticos (20 jugables + 6 de error/recuperación)
 
 - **README:** [`tools/fixtures/streams/README.md`](../tools/fixtures/streams/README.md)
 - **Generador:** `tools/fixtures/streams/generate.py` (ffmpeg/ffprobe + Python estándar).
 - **Semilla:** `20261224` (registrada en `out/streams/manifest.json`).
-- **Conteo:** exactamente 20 escenarios: 14 reproducibles, 4 de error (`S15`, `S16`, `S17`, `S20`) y 2 de recuperación (`S18`, `S19`). La matriz versionada está en `tools/fixtures/streams/scenarios.json` y en el README; las salidas generadas incluyen `out/streams/scenarios.json`, manifiesto y medios.
-- **Cobertura:** HLS live y HLS VOD, MPEG-TS progresivo, VOD MP4 faststart y catch-up; 1080p, 4K y una variante 720p/1080p50; audio AAC estéreo, AAC 5.1, AC-3 5.1 y MP2; subtítulos WebVTT in-band, `mov_text` y sidecar SRT/WebVTT; errores HTTP 404, playlist malformada, timeout/stall y DNS `.invalid`; fallo transitorio 503×3→200 y caída a mitad de stream con reintento. La tabla de los 20 escenarios, con resultado esperado y modo de fallo, está en el README de streams.
-- **Servidor de loopback:** `tools/fixtures/streams/serve.py` sirve las salidas y los endpoints de fallo deterministas en `127.0.0.1:8765` (configurable). Lo usan **todos** los escenarios S01–S19 (los 14 reproducibles y los de error/recuperación); nunca se arranca durante la generación. En un emulador o TV, `127.0.0.1` es el propio dispositivo: hace falta `adb reverse tcp:8765 tcp:8765` en el host para que ese puerto llegue al servidor (ver §7; no probado en esta sesión por falta de dispositivo). Consulta el README para las rutas exactas.
-- **Naturaleza de los medios:** clips cortos 100 % sintéticos (patrones de vídeo `lavfi`, audio sintetizado y subtítulos inventados), pensados como prueba de formato. La validación del host incluye 35 llamadas a `ffprobe` y 53 decodificaciones software con `ffmpeg -f null`; eso acredita el archivo, no el decodificador de un dispositivo ni Media3. Las recetas del README indican cómo alargar/loopear para la sesión de una hora de AG-002. Los resultados esperados de error/recuperación son **hipótesis de diseño** hasta que se midan con Media3.
-- **No verificado:** reproducción real, estabilidad de 1 h, soporte de códecs en un dispositivo, semántica de catch-up de un proveedor real (el esquema es sintético) ni comportamiento de Media3 ante los fallos inyectados.
+- **Conteo:** exactamente 26 escenarios: **20 jugables** (S01–S14 + S21–S26), **4 de error** (`S15`, `S16`, `S17`, `S20`) y **2 de recuperación** (`S18`, `S19`). La ampliación de 14 a 20 jugables es **QA-02** de la ola 2; S15–S20 siguen aparte. La matriz versionada está en `tools/fixtures/streams/scenarios.json` y en el README; las salidas generadas incluyen `out/streams/scenarios.json`, manifiesto y medios.
+- **Cobertura:** HLS live y HLS VOD (TS, fMP4/CMAF y másters ABR), MPEG-TS progresivo, VOD MP4 faststart y catch-up; 1080p, 4K, 720p y un caso 1080p50; audio AAC estéreo, AAC 5.1, AC-3 5.1 y MP2; subtítulos WebVTT in-band, `mov_text` y sidecar SRT/WebVTT; errores HTTP 404, playlist malformada, timeout/stall y DNS `.invalid`; fallo transitorio 503×3→200 y caída a mitad de stream con reintento. **S21–S26 (ola 2):** HLS VOD fMP4 H.264/AAC, TS progresivo H.264/AAC, HLS live ABR 1080p+720p H.264/AAC sin `ENDLIST` (3×4 s por variante), HLS VOD HEVC Main 8 bits + AAC 5.1, MP4 faststart 1080p H.264 + AAC 5.1 y MP4 faststart 720p H.264 + AAC estéreo + `mov_text`. S21–S26 no usan AC-3 ni MP2 (códecs con decodificador en el emulador D05). La tabla de los 26 escenarios, con resultado esperado y modo de fallo, está en el README de streams.
+- **Servidor de loopback:** `tools/fixtures/streams/serve.py` sirve las salidas y los endpoints de fallo deterministas en `127.0.0.1:8765` (configurable). Lo usan **todos** los escenarios salvo S20: S01–S19 y S21–S26 (los 20 jugables y los de error/recuperación con loopback); nunca se arranca durante la generación. En un emulador o TV, `127.0.0.1` es el propio dispositivo: hace falta `adb reverse tcp:8765 tcp:8765` en el host para que ese puerto llegue al servidor (ver §7; en la ola 2 se usa con el emulador D05, que no es una TV real, y la evidencia de reproducción se registra en [docs/spikes/playback.md](spikes/playback.md)). Consulta el README para las rutas exactas.
+- **Naturaleza de los medios:** clips cortos 100 % sintéticos (patrones de vídeo `lavfi`, audio sintetizado y subtítulos inventados), pensados como prueba de formato. La validación del host incluye 46 llamadas a `ffprobe` y 66 decodificaciones software con `ffmpeg -f null` (45 `.ts`, 6 `.mp4` VOD y 15 playlists HLS VOD); eso acredita el archivo, no el decodificador de un dispositivo ni Media3. Las recetas del README indican cómo alargar/loopear para la sesión de una hora de AG-002. Los resultados esperados de error/recuperación son **hipótesis de diseño** hasta que se midan con Media3; la evidencia de la ola 2 se registra en [docs/spikes/playback.md](spikes/playback.md).
+- **No verificado:** reproducción real, estabilidad de 1 h, soporte de códecs en una TV real, semántica de catch-up de un proveedor real (el esquema es sintético) ni comportamiento de Media3 ante los fallos inyectados. La evidencia de emulador de la ola 2 (D05, no TV real) está en [docs/spikes/playback.md](spikes/playback.md) y no se declara estabilidad de 1 h sin ejecuciones identificadas.
 
 ### 4.2 Guía / EPG — 3.000 canales y 50.000 programas
 
@@ -115,25 +119,26 @@ Las salidas viven en `tools/fixtures/out/` y están ignoradas. La fuente de verd
 
 ### 4.4 Salida de referencia de la última ejecución local
 
-Ejecución del 2026-12-24 en el host de la sección 2 (macOS arm64, Python 3.10.2, ffmpeg/ffprobe 8.0.1), con las salidas ignoradas por Git:
+Ejecución de la ola 2 (2026-12-25) en el host de §2.1 (macOS arm64, Python 3.10.2, ffmpeg/ffprobe 8.0.1), con las salidas ignoradas por Git y evidencia en `local/wave2-playback/notes-fixtures-ext/` (ignorada):
 
-- `python3 tools/fixtures/generate.py clean && python3 tools/fixtures/generate.py all` → código 0 en ~50–60 s; `python3 tools/fixtures/generate.py verify` posterior → código 0 en ~28 s.
-- Segunda generación completa con un `--out-root` distinto → `diff -rq` sin diferencias y mismo `manifest_sha256` agregado.
-- Comprobaciones independientes del Lead: 20 escenarios, 3.000 canales y 50.000 programas, 3.000 entradas M3U, `gzip -t` y `xmllint --noout` OK, 28 ficheros JSON válidos, 0 URLs externas en 43 binarios y hosts permitidos en 88 ficheros de datos.
-- `python3 tools/fixtures/sources/verify_with_parser.py` → 13/13 M3U válidos (35 canales) y 21/21 inválidos contra el parser Rust real (`rustc 1.98.1`).
+- `python3 tools/fixtures/generate.py clean && python3 tools/fixtures/generate.py all` → código 0 en ~101 s; `python3 tools/fixtures/generate.py verify` posterior → código 0 en ~82 s (medidos con `date +%s`; incluyen las tres áreas). `python3 tools/fixtures/streams/generate.py --check` en solitario → código 0 en ~30,5 s (y ~35,3 s `generate` en solitario).
+- Segunda generación completa con `--out-root local/wave2-playback/notes-fixtures-ext/out2` → `diff -rq` sin diferencias (98 ficheros: 91 de streams + 3 de guide + 3 de sources + agregado) y mismo `manifest_sha256` agregado.
+- La generación de streams reporta 26 escenarios (20 jugables, 4 de error, 2 de recuperación), 90 artefactos, 84.724.026 B, 46 llamadas `ffprobe` y 66 decodificaciones `ffmpeg`; `out/streams/manifest.json` ocupa 16.130 B. El servidor de loopback se probó con `curl` en un puerto de loopback: `/__health` con `scenarios: 26`, estáticos nuevos, `Range`/206 y fallos S15–S19 (404, 503×3→200, stall y truncado); el planificador de fallos se valida además sin arrancar el servidor.
+- `cargo test -p tivirust-m3u` (toolchain fijado 1.98.1) → 40 tests + 2 doctests OK. `python3 tools/fixtures/sources/verify_with_parser.py` → 13/13 M3U válidos (35 canales) y 21/21 inválidos contra el parser Rust real (`rustc 1.98.1`).
+- La evidencia de reproducción de la ola 2 (harness Media3 en el emulador D05, no TV real) no forma parte de esta ejecución de escritorio: se registra en [docs/spikes/playback.md](spikes/playback.md).
 
 | Manifiesto / artefacto | SHA-256 |
 |---|---|
-| `out/streams/manifest.json` | `aa8815f31b3de019b25712b7473229e05de26b763cd02452ce2e729c462ee071` |
+| `out/streams/manifest.json` | `d7cd14cadcb837a31b260068e71ef48639e669df168855009e5825f38ae24b82` |
 | `out/guide/manifest.json` | `4c6fbcf26c8f2a8a4189c3d1166b84d568975016c7c84262228315c51aa06716` |
 | `out/sources/manifest.json` | `d9e509e91a427514e3886cf3b8571b0ead704d8578da51bb33549780e25f8d66` |
-| `out/manifest.json` (agregado) | `aaa2302932ec8afdfc2c7acad09f6a96c8d17b64b5d7707c4e6f56b0a40259ab` |
+| `out/manifest.json` (agregado) | `35537a76327c837d22ebf4ce9a08528f2b15ff51b1046a3a9b71c4a4166e6d78` |
 | `out/guide/guide.xml.gz` | `f3c43be22207650fef20b2945c37c55ddfd7d561f8ed6bcf4948d69493b8ad5d` |
 | `out/guide/lineup.m3u` | `84af806e3c6c1e0184bdaf7aa211a9cbf5265f698208727a55211fbbaa5ddca2` |
 | `out/sources/expected_m3u.json` | `34baf7dbb69c2514bfae7df858e0dba4f39e4e3d5aaf07aa13b37143cde46890` |
 | `out/sources/xtream_summary.json` | `eccd8d8445e3e0e8bbdfd543c7b2124de7dcb630162a0056fff61addd0605cf3` |
 
-Estos hashes corresponden a la ejecución de referencia y cambian si cambia un generador o la build de ffmpeg/zlib; los vigentes se obtienen con `verify` y de los manifiestos (`out/manifest.json` incluye `manifest_sha256` por área). Tamaños: streams 70 artefactos + manifiesto (67.326.950 B de artefactos); guide `guide.xml.gz` 880.804 B y `lineup.m3u` 634.117 B; sources 3 derivados.
+Estos hashes corresponden a la ejecución de referencia y cambian si cambia un generador o la build de ffmpeg/zlib; los vigentes se obtienen con `verify` y de los manifiestos (`out/manifest.json` incluye `manifest_sha256` por área; ocupa 2.757 B). Tamaños: streams 90 artefactos + manifiesto (84.724.026 B de artefactos; manifiesto 16.130 B; 91 archivos en total, 84.740.156 B); guide `guide.xml.gz` 880.804 B y `lineup.m3u` 634.117 B; sources 3 derivados (43.275 B).
 
 ## 5. Matriz de dispositivos
 
@@ -149,12 +154,14 @@ La matriz registra **disponibilidad y acceso**, no resultados de pruebas. Estado
 | D02 | TV real (4K, gama alta) | por confirmar | por confirmar | por confirmar | por confirmar | por confirmar (objetivo 4K) | por confirmar | owner (@skttbv) | **por confirmar** — sin modelo ni acceso confirmados |
 | D03 | Emulador Android TV | n/a (emulador) | por confirmar | por confirmar (imagen TV) | por confirmar | por confirmar | por confirmar | owner (@skttbv) | **no disponible** — no hay AVD ni imagen Android TV en el host |
 | D04 | Emulador de teléfono Android (**no es Android TV**) | n/a (AVD genérico) | `Medium_Phone_API_35` | 15 (API 35) | `arm64-v8a` | 1080×2400, 420 dpi | virtual del emulador (no iniciada) | owner (@skttbv) | **disponible** como AVD local; no iniciado ni usado; `hw.dPad=no`; no cuenta para la matriz de TV |
+| D05 | Emulador de teléfono Android con perfil TV (**no es Android TV ni TV real**) | n/a (emulador) | AVD `TiviRust_TV_35_B` (`emulator-5556`) | 15 (API 35), `google_apis` | `arm64-v8a` | 1920×1080, 320 dpi | virtual del emulador (loopback + `adb reverse` al host); 4 vCPU, ~2 GB RAM | owner (@skttbv) | **disponible** — usado en la ola 2 para el harness Media3; la evidencia se registra en [docs/spikes/playback.md](spikes/playback.md) |
 
 Notas de uso:
 
-- Hoy **no hay ningún dispositivo disponible para QA de Android TV**: D01–D03 no están confirmados o no existen en el entorno; D04 es un móvil y está explícitamente fuera de la matriz de TV.
+- **No hay TV real ni emulador Android TV (D01–D03)** en el entorno: D01–D03 no están confirmados o no existen. **D05** es un emulador Android con perfil TV usado en la ola 2 para el harness Media3; **no es Android TV ni una TV real** (no mide overscan, legibilidad a distancia, mando físico, TalkBack ni gama media real) y no sustituye a D01–D03.
 - D01/D02/D03 se rellenan solo cuando el owner confirme modelo, Android, ABI, pantalla, red y acceso. Hasta entonces, cualquier resultado debe marcarse como no verificado y no puede citarse como prueba de TV.
 - Un resultado en D04, si se llegara a usar para desarrollo, debe etiquetarse como **emulador de teléfono** y no puede contar para los criterios de Android TV, D-pad ni sofá.
+- Un resultado en D05 debe etiquetarse como **emulador Android con perfil TV (no TV real)**. La evidencia de la ola 2 (matriz smoke, soaks y métricas) se registra en [docs/spikes/playback.md](spikes/playback.md); este documento solo describe disponibilidad y contrato.
 - El host macOS del agente no es un dispositivo objetivo: solo ejecuta generación y validaciones de escritorio.
 
 ## 6. Formato de evidencia
@@ -164,9 +171,9 @@ Toda evidencia de reproducción, UI o rendimiento debe poder reproducirse y dist
 ```text
 ### <ID> · <dataset/escenario> · <dispositivo>
 - Tarea / PR: AG-XXX (#N)
-- Dataset: <streams|guide>@<seed> · manifest_sha256=<sha256> · escenario=<S01…S20> / <ventana>
-- Tipo de dispositivo: TV real | emulador Android TV | emulador de teléfono (no válido para TV) | escritorio
-- Fabricante / modelo / ID: <D01…D04 o datos confirmados>
+- Dataset: <streams|guide>@<seed> · manifest_sha256=<sha256> · escenario=<S01…S26> / <ventana>
+- Tipo de dispositivo: TV real | emulador Android TV | emulador Android con perfil TV (no es TV real) | emulador de teléfono (no válido para TV) | escritorio
+- Fabricante / modelo / ID: <D01…D05 o datos confirmados>
 - Android / API: <versión> (<API>)
 - ABI: <arm64-v8a | armeabi-v7a | x86_64>
 - Pantalla: <resolución, densidad, overscan>
@@ -184,7 +191,7 @@ Reglas:
 
 - **Dispositivo real vs. emulador:** indica siempre el tipo exacto. Un emulador de móvil no es Android TV; un emulador no demuestra el comportamiento de una TV real.
 - **Datos:** cita el dataset, la semilla, el escenario y el `manifest_sha256`; no pegues el dataset generado ni lo commitas.
-- **No maquilles:** si no se ejecutó, escribe «no verificado» y por qué. No se puede declarar un umbral agregado sin ejecuciones identificadas, build, dispositivo y duración; documenta la causa de cada fallo. La matriz de streams tiene 14 reproducibles y 6 de fallo/recuperación: **«18/20 estables 1 h» no se puede obtener contando S15–S20 como éxitos** (ver la nota de §7).
+- **No maquilles:** si no se ejecutó, escribe «no verificado» y por qué. No se puede declarar un umbral agregado sin ejecuciones identificadas, build, dispositivo y duración; documenta la causa de cada fallo. La matriz de streams tiene 20 jugables (S01–S14 + S21–S26) y 6 de error/recuperación aparte (S15–S20): **el criterio «18/20» solo se mide sobre los 20 jugables y no se obtiene contando S15–S20 como éxitos** (ver la nota de §7).
 - **Fechas:** registra la fecha de la ejecución. El generador de guía usa un `reference_time` fijo, no el reloj: si el consumidor usa otro «ahora», decláralo.
 - **Saneado:** solo URLs `.invalid`/`.test` o loopback; sin tokens, credenciales, seriales de dispositivo, MAC, rutas personales ni datos de usuario; logs y capturas saneados. Nada de capturas de TiviMate en `docs/`.
 - **Procedencia:** si usas material de referencia de TiviMate para una comparación, indícalo como referencia y no lo incorpores como asset (véase [`tivimate-reference.md`](tivimate-reference.md)). Para esta tarea de infraestructura no aplica comparación de paridad.
@@ -195,9 +202,9 @@ Contrato común: **dataset + semilla + `manifest_sha256` + escenario/ventana**. 
 
 - **AG-002 (Media3, [#2](https://github.com/skttbv/TiviRust/issues/2))**
   1. Genera y verifica streams: `python3 tools/fixtures/generate.py generate streams` y `python3 tools/fixtures/generate.py verify streams`.
-  2. Arranca el servidor de loopback de streams en el host (`tools/fixtures/streams/serve.py`, ver su README) y usa las URLs de `tools/fixtures/out/streams/scenarios.json`. En un emulador/TV, `127.0.0.1:8765` apunta al propio dispositivo: antes de reproducir ejecuta `adb reverse tcp:8765 tcp:8765` en el host (y compruébalo con `adb reverse --list`) para que el loopback del dispositivo llegue al servidor del host. Si el puerto cambia, invierte el mismo puerto. No se ha podido probar el puente en esta sesión (sin dispositivo). La alternativa `10.0.2.2` solo existe en algunos emuladores y exigiría reescribir las URLs de la matriz; no está soportada.
-  3. Identifica cada resultado con el ID de escenario (`S01`–`S20`), el resultado esperado y el observado, la duración, el dispositivo (D01–D04 o el que confirme el owner), Android, ABI, pantalla, red y build.
-  4. Cita `out/streams/manifest.json` (o el `manifest_sha256` que imprime `verify`). Para la sesión de una hora, aplica las recetas de prolongación del README y registra la duración real; los clips por defecto son cortos.
+  2. Arranca el servidor de loopback de streams en el host (`tools/fixtures/streams/serve.py`, ver su README) y usa las URLs de `tools/fixtures/out/streams/scenarios.json`. En un emulador/TV, `127.0.0.1:8765` apunta al propio dispositivo: antes de reproducir ejecuta `adb reverse tcp:8765 tcp:8765` en el host (y compruébalo con `adb reverse --list`) para que el loopback del dispositivo llegue al servidor del host. Si el puerto cambia, invierte el mismo puerto. En la ola 2 el puente se usa con el emulador D05 (no es una TV real); su evidencia se registra en [docs/spikes/playback.md](spikes/playback.md). La alternativa `10.0.2.2` solo existe en algunos emuladores y exigiría reescribir las URLs de la matriz; no está soportada.
+  3. Identifica cada resultado con el ID de escenario (`S01`–`S26`), el resultado esperado y el observado, la duración, el dispositivo (D01–D05 o el que confirme el owner), Android, ABI, pantalla, red y build. Separa los **20 jugables** (S01–S14 + S21–S26) de las **6 pruebas de error/recuperación** (S15–S20).
+  4. Cita `out/streams/manifest.json` (o el `manifest_sha256` que imprime `verify`). Para la sesión de una hora, aplica las recetas de prolongación del README y registra la duración real; los clips por defecto son cortos. Los resultados observados de la ola 2 se registran en [docs/spikes/playback.md](spikes/playback.md).
   5. No copies los medios generados a `spikes/playback/` ni al PR: enlaza el manifiesto, la receta y el escenario.
 - **AG-004 (guía/EPG, [#3](https://github.com/skttbv/TiviRust/issues/3))**
   1. Genera y verifica la guía: `python3 tools/fixtures/generate.py generate guide` y `python3 tools/fixtures/generate.py verify guide`.
@@ -206,7 +213,7 @@ Contrato común: **dataset + semilla + `manifest_sha256` + escenario/ventana**. 
   4. Un cambio de semilla, esquema o ventana invalida comparaciones previas: actualiza el manifiesto, la evidencia y avisa a AG-002/AG-004.
 - **Resultados de ambos PoC:** no se incluyen en este documento ni en los generadores. Se registran en sus propios `docs/spikes/…` y PR; aquí solo se define el contrato de datos y la evidencia.
 
-> **Decisión abierta del owner — encaje con el criterio «18/20» de AG-002.** La matriz S01–S20 es **14 reproducibles + 4 de error + 2 de recuperación** (6 de fallo/recuperación). El criterio de `docs/roadmap.md` e issue #2 («al menos 18 de 20 streams representativos abren y aguantan una hora») **no se puede cumplir contando los 20 de esta matriz como éxitos**: S15, S17 y S20 no reproducen por diseño, S16 es un stall de 30 s y S18/S19 dependen de que el reproductor reintente. AG-009 no modifica `docs/roadmap.md` ni la issue #2; es una decisión del owner/coordinación. Opciones: (a) que AG-002 reporte los 14 reproducibles por separado (14/14) y S15–S20 como pruebas de error/recuperación, y mida el 18/20 sobre un conjunto adicional de 6 streams reproducibles (variantes/recetas de los existentes); o (b) que el owner revise el criterio 18/20 de #2/roadmap. Hasta que se decida, **no debe declararse 18/20 ni contar S15–S20 como estables**; la evidencia debe separar 14 reproducibles y 6 de fallo/recuperación, con IDs y causa.
+> **Criterio «18/20» — decisión QA-01..03 de la ola 2 (2026-12-25; [`docs/decisions/2026-12-25-wave-2.md`](decisions/2026-12-25-wave-2.md)).** La matriz tiene 26 escenarios: **20 jugables** (S01–S14 + S21–S26) y **6 de error/recuperación aparte** (S15–S20: 4 de error y 2 de recuperación). Se mantiene el criterio «al menos 18 de 20 streams representativos abren y aguantan una hora», pero **se mide solo sobre los 20 jugables**; S15–S20 no son éxitos ni cuentan para el numerador y se reportan aparte. **No se declara «18/20 estables 1 h» sin ejecuciones identificadas** (build, dispositivo, duración real, `manifest_sha256`, fecha): la evidencia de la ola 2 —harness Media3 en el emulador D05, que no es una TV real— se registra en [docs/spikes/playback.md](spikes/playback.md), con el resultado separado en «N/20 smoke» y «M/20 1 h». Este documento solo fija el contrato de datos y no fija resultados.
 
 El manifiesto agregado `tools/fixtures/out/manifest.json` (generado por `generate.py all`) reúne los `manifest_sha256` de streams, guía y fuentes; es la referencia corta para citar en un PR.
 
@@ -222,19 +229,19 @@ El manifiesto agregado `tools/fixtures/out/manifest.json` (generado por `generat
 
 ## 9. Limitaciones conocidas
 
-- **Sin hardware de destino:** no hay TV real ni emulador Android TV conectado; D01–D03 están por confirmar o no disponibles. No se ha lanzado el AVD de teléfono ni se ha instalado APK (no existe app propia). No se declara reproducción, estabilidad, D-pad, rendimiento ni paridad.
-- **Streams:** los escenarios son clips cortos y sintéticos; los resultados esperados de error/recuperación son hipótesis hasta medirlos en Media3. El esquema de catch-up es inventado (no es la API de un proveedor). La decodificación de 10 bits/HEVC/AC-3 depende del dispositivo; `ffprobe` solo demuestra que el archivo contiene lo que dice el manifiesto. El servidor de fallos es local y determinista, no simula una red real.
+- **Sin TV real de destino:** no hay TV real ni emulador Android TV (D01–D03). La ola 2 usa un emulador Android con perfil TV (D05), que **no es una TV real** ni sustituye a D01–D03; su evidencia (matriz smoke, soaks y métricas, si existen) se registra en [docs/spikes/playback.md](spikes/playback.md). No se declara rendimiento, D-pad ni paridad en TV real.
+- **Streams:** los escenarios son clips cortos y sintéticos; los resultados esperados de error/recuperación son hipótesis hasta que se midan con Media3 (los resultados observados de la ola 2, si existen, están en [docs/spikes/playback.md](spikes/playback.md)). El esquema de catch-up es inventado (no es la API de un proveedor). La decodificación de 10 bits/HEVC/AC-3 depende del dispositivo; `ffprobe` solo demuestra que el archivo contiene lo que dice el manifiesto. El servidor de fallos es local y determinista, no simula una red real.
 - **Guía:** el XMLTV es un subconjunto sintético válido sintácticamente; el parser XMLTV futuro y la UI/índices de AG-004 no existen todavía. Las fechas, títulos y descripciones son inventados; el DST está cubierto en los datos, no verificado en un consumidor. No se valida contra un DTD/XSD externo (no se usa red).
 - **Fuentes:** el contrato Xtream es una propuesta para el futuro adaptador; no se pierde de vista que Xtream no es un estándar único ni se prueba contra proveedores reales. El parser M3U actual ignora atributos `catchup*`/`tvg-chno`, no modela pistas de audio/subtítulo ni VOD/series y no valida hosts; estas limitaciones se documentan, no se cambian aquí.
 - **Determinismo:** byte a byte en el mismo host y versiones de herramientas. La salida de vídeo depende de `ffmpeg`/`libx264`/`libx265` (versión registrada en el manifiesto de streams); otra versión puede cambiar los bytes. El gzip de la guía es determinista con `mtime=0`.
-- **Matriz:** fabricante/modelo/Android/ABI/pantalla/red de los dispositivos reales están por confirmar y no se inventan; el owner debe completarlos y confirmar acceso.
-- **Criterio 18/20 de AG-002:** la matriz tiene 14 reproducibles + 6 de fallo/recuperación; el 18/20 de #2/roadmap no se alcanza contando S15–S20 como estables y queda pendiente de decisión del owner (nota en §7). Tampoco se ha probado el puente `adb reverse` (sin dispositivo).
+- **Matriz:** fabricante/modelo/Android/ABI/pantalla/red de las TV reales (D01/D02) están por confirmar y no se inventan; el owner debe completarlos y confirmar acceso. D05 registra los datos observados del emulador de la ola 2, que no es una TV real.
+- **Criterio 18/20 de AG-002:** resuelto en QA-01..03 (nota en §7): 20 jugables (S01–S14 + S21–S26) y 6 de error/recuperación aparte; el 18/20 se mide solo sobre los 20 jugables y no se declara estable 1 h sin ejecuciones identificadas. En la ola 2 el puente `adb reverse` se usa con el emulador D05 (no TV real).
 - **Handoff:** `docs/agents/status.md` y `CHANGELOG.md` no se editan en esta tarea (fuera de write scope); el texto sugerido para `status.md` va en el PR.
 
 ## 10. Referencias
 
 - [`tools/fixtures/README.md`](../tools/fixtures/README.md) — inventario, comandos y enlaces a cada área.
-- [`tools/fixtures/streams/README.md`](../tools/fixtures/streams/README.md) — matriz de los 20 escenarios y recetas.
+- [`tools/fixtures/streams/README.md`](../tools/fixtures/streams/README.md) — matriz de los 26 escenarios y recetas.
 - [`tools/fixtures/guide/README.md`](../tools/fixtures/guide/README.md) — diseño y cobertura de la guía.
 - [`tools/fixtures/sources/README.md`](../tools/fixtures/sources/README.md) — fixtures M3U/Xtream y limitaciones del parser.
 - [`AGENTS.md`](../AGENTS.md), [`clean-room.md`](clean-room.md), [`development.md`](development.md), [`tivimate-reference.md`](tivimate-reference.md).

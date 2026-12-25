@@ -7,7 +7,7 @@ Every dataset lives in its own directory and exposes the same small CLI:
 determinism by regenerating into a temporary directory.
 
 This wrapper runs those area scripts in a fixed order, verifies the headline
-counts (20 stream scenarios, 3,000 channels and 50,000 programmes) and writes
+counts (26 stream scenarios, 3,000 channels and 50,000 programmes) and writes
 a small aggregate manifest next to the generated outputs. It never touches the
 network and only uses the Python standard library.
 
@@ -48,7 +48,7 @@ DEFAULT_OUT_ROOT = FIXTURES_DIR / "out"
 AREAS = ("streams", "guide", "sources")
 AREA_SCRIPTS = {area: FIXTURES_DIR / area / "generate.py" for area in AREAS}
 HEADLINE_COUNTS = {
-    "streams": {"scenarios": 20},
+    "streams": {"scenarios": 26},
     "guide": {"channels": 3000, "programmes": 50000},
 }
 COUNT_ALIASES = {
@@ -219,14 +219,23 @@ def _read_json_object(path: Path) -> dict | None:
 
 
 def _is_area_output(target: Path, area: str) -> bool:
-    """Only remove directories that carry the matching generated manifest."""
+    """Only remove directories that carry the matching generated manifest.
+
+    ``streams`` and ``guide`` manifests carry ``area``; the ``sources`` schema-1
+    manifest predates that field and is identified by its generator plus its
+    ``artifacts`` list (it still must carry a ``counts`` object).
+    """
     if not target.is_dir() or target.is_symlink():
         return False
     manifest = _read_json_object(target / "manifest.json")
+    if not manifest or not isinstance(manifest.get("counts"), dict):
+        return False
+    if manifest.get("area") == area:
+        return True
     return bool(
-        manifest
-        and manifest.get("area") == area
-        and isinstance(manifest.get("counts"), dict)
+        area == "sources"
+        and manifest.get("generator") == "tools/fixtures/sources/generate.py"
+        and isinstance(manifest.get("artifacts"), list)
     )
 
 
