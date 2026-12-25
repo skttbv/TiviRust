@@ -5,6 +5,17 @@ on:
     branches: [main]
   pull_request:
   workflow_dispatch:
+    inputs:
+      base:
+        description: "Commit base para DCO (vacío: merge-base con la rama por defecto; ignorado en push/pull_request)"
+        required: false
+        default: ""
+        type: string
+      head:
+        description: "Commit cabeza para DCO (vacío: github.sha; ignorado en push/pull_request)"
+        required: false
+        default: ""
+        type: string
 
 permissions:
   contents: read
@@ -35,3 +46,119 @@ jobs:
 
       - name: Calidad y documentación
         run: ./scripts/check.sh
+
+  # DCO 1.1: cada commit no-merge del rango debe llevar un trailer
+  # `Signed-off-by: Nombre <correo>`. Solo lectura; no usa secretos ni permisos
+  # de escritura. El ruleset/branch protection de GitHub no se configura aquí.
+  dco:
+    name: DCO
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+
+      # PR: base.sha..head.sha. Push: before..after (si before es todo ceros,
+      # check-dco.py revisa todo el historial alcanzable desde after).
+      # workflow_dispatch: inputs base/head opcionales; sin base, merge-base
+      # con la rama por defecto; si esa referencia no existe, todo el historial.
+      - name: Resolver rango de commits
+        id: range
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          PR_HEAD: ${{ github.event.pull_request.head.sha }}
+          PUSH_BEFORE: ${{ github.event.before }}
+          PUSH_AFTER: ${{ github.event.after }}
+          DISPATCH_BASE: ${{ github.event.inputs.base }}
+          DISPATCH_HEAD: ${{ github.event.inputs.head }}
+          DISPATCH_SHA: ${{ github.sha }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          set -euo pipefail
+          case "$EVENT_NAME" in
+            pull_request)
+              base="$PR_BASE"
+              head="$PR_HEAD"
+              ;;
+            push)
+              base="$PUSH_BEFORE"
+              head="$PUSH_AFTER"
+              ;;
+            workflow_dispatch)
+              base="$DISPATCH_BASE"
+              head="${DISPATCH_HEAD:-$DISPATCH_SHA}"
+              if [ -z "$base" ] && git rev-parse --verify --quiet "refs/remotes/origin/$DEFAULT_BRANCH^{commit}" >/dev/null; then
+                if ! base="$(git merge-base "refs/remotes/origin/$DEFAULT_BRANCH" "$head")"; then
+                  echo "No hay ancestro común entre origin/$DEFAULT_BRANCH y $head; indica el input base." >&2
+                  exit 2
+                fi
+              fi
+              # Si base sigue vacía, check-dco.py revisa todo el historial alcanzable.
+              ;;
+            *)
+              echo "Evento no soportado para DCO: $EVENT_NAME" >&2
+              exit 2
+              ;;
+          esac
+          if [ -z "$head" ]; then
+            echo "No se pudo determinar el commit cabeza para $EVENT_NAME." >&2
+            exit 2
+          fi
+          echo "base=$base" >> "$GITHUB_OUTPUT"
+          echo "head=$head" >> "$GITHUB_OUTPUT"
+          if [ -n "$base" ]; then
+            echo "Rango DCO: $base..$head"
+          else
+            echo "Rango DCO: sin base; todo el historial alcanzable desde $head"
+          fi
+
+      - name: Comprobar Signed-off-by
+        env:
+          BASE: ${{ steps.range.outputs.base }}
+          HEAD: ${{ steps.range.outputs.head }}
+        run: |
+          if [ -n "$BASE" ]; then
+            python3 scripts/check-dco.py --base "$BASE" --head "$HEAD"
+          else
+            python3 scripts/check-dco.py --head "$HEAD"
+          fi
+
+  # Escaneo básico de secretos sobre ficheros versionados/no ignorados.
+  # Los tests de scripts incluyen casos positivos/negativos con tokens
+  # sintéticos construidos en runtime y la comprobación del repo actual.
+  secrets:
+    name: Secret scanning
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+
+      - name: Tests de scripts de gobernanza
+        run: python3 -m unittest discover -s scripts/tests -p 'test_*.py' -v
+
+      - name: Escanear secretos
+        run: python3 scripts/check-secrets.py
+
+  # SBOM: validate_sbom.py --check valida el esquema, los valores derivados
+  # del workspace y que el artefacto sea byte a byte igual al generador, por
+  # lo que no se duplica generate_sbom.py --check (ver scripts/README.md).
+  sbom:
+    name: SBOM
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Validar SBOM y frescura
+        run: python3 tools/sbom/validate_sbom.py --check
