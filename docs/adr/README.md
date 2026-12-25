@@ -9,6 +9,7 @@ Un ADR registra una decisión técnica relevante, el contexto que la justifica y
 | [0003](0003-license.md) | Licencia GPL-3.0-or-later | Aceptado |
 | [0004](0004-visual-parity-and-open-assets.md) | Alta fidelidad visual con identidad propia y assets abiertos | Aceptado; complementado por 0005 |
 | [0005](0005-tivimate-as-primary-reference.md) | TiviMate como referencia principal y clean-room de expresión | Aceptado |
+| [0006](0006-persistence-and-credentials.md) | Persistencia local con SQLite, identidad estable de canales y credenciales protegidas | Propuesto |
 
 ## Cuándo crear uno
 
