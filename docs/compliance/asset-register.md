@@ -20,7 +20,7 @@ La tabla de registro de **producto** está vacía a fecha de esta revisión (la 
 
 ### 1.1 Auditoría de assets versionados en los spikes (2026-12-25)
 
-**Método.** `git ls-files` (2026-12-25; 315 ficheros versionados) filtrado por extensiones de imagen/fuente/audio/vídeo, por `.jar/.aar/.so/.apk/.aab` y por `spikes/**/res/**`; lectura de los XML de recursos, de los `AndroidManifest.xml`, de `Icons.kt`, de `LICENSE-APACHE` y de los READMEs de cada spike. No se copió ni se modificó ningún asset; no se inventan hashes.
+**Método.** `git ls-files` (2026-12-25; 316 ficheros versionados) filtrado por extensiones de imagen/fuente/audio/vídeo, por `.jar/.aar/.so/.apk/.aab` y por `spikes/**/res/**`; lectura de los XML de recursos, de los `AndroidManifest.xml`, de `Icons.kt`, de `LICENSE-APACHE` y de los READMEs de cada spike. No se copió ni se modificó ningún asset; no se inventan hashes.
 
 | Categoría / ficheros versionados | Qué es y procedencia | Licencia / tratamiento | ¿Fila en el registro? |
 |---|---|---|---|

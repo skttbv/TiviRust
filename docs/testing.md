@@ -25,7 +25,7 @@ Este documento explica cómo se generan, validan y referencian los datos sintét
 | Host de desarrollo | macOS 27.2.1, arm64; no es un dispositivo objetivo | Solo se usa para generar y validar; no cuenta como TV |
 | Python | 3.10.2 (solo biblioteca estándar) | Generadores sin dependencias externas |
 | ffmpeg / ffprobe | 8.0.1; incluye `libx264`, `libx265`, AAC, AC-3 y MP2 | Medios sintéticos locales; versión registrada en el manifiesto de streams |
-| `adb devices -l` | Sin dispositivos (`List of devices attached` vacío) | En esa fecha no hay TV real, caja Android TV ni emulador conectado ni autorizado; la ola 2 usa el emulador D05 (§2.1), que **no es TV real** |
+| `adb devices -l` | Sin dispositivos (`List of devices attached` vacío) | En esa fecha no hay TV real, caja Android TV ni emulador conectado ni autorizado; la ola 2 usa emuladores de teléfono con perfil TV (D05–D07; §2.1), que **no son TV real** |
 | AVD disponibles | Uno en esa fecha: `Medium_Phone_API_35` (teléfono) | Aparece como AVD de **teléfono**; no es Android TV y no se ha iniciado. La ola 2 usa además el AVD `TiviRust_TV_35_B` (D05, §2.1) |
 | Imágenes de sistema | `android-35` (`google_apis`, `google_apis_playstore`, `arm64-v8a`) | No hay imagen de Android TV instalada |
 | App TiviRust | No existe app Android/APK de producto en Fase 0 (la ola 2 usa un harness de spike, §2.1) | No hay build de producto que instalar; la evidencia de reproducción de la ola 2 (spike, no producto) está en [docs/spikes/playback.md](spikes/playback.md) |
@@ -177,7 +177,7 @@ Toda evidencia de reproducción, UI o rendimiento debe poder reproducirse y dist
 - Tarea / PR: AG-XXX (#N)
 - Dataset: <streams|guide>@<seed> · manifest_sha256=<sha256> · escenario=<S01…S26> / <ventana>
 - Tipo de dispositivo: TV real | emulador Android TV | emulador Android con perfil TV (no es TV real) | emulador de teléfono (no válido para TV) | escritorio
-- Fabricante / modelo / ID: <D01…D05 o datos confirmados>
+- Fabricante / modelo / ID: <D01…D07 o datos confirmados>
 - Android / API: <versión> (<API>)
 - ABI: <arm64-v8a | armeabi-v7a | x86_64>
 - Pantalla: <resolución, densidad, overscan>
@@ -207,7 +207,7 @@ Contrato común: **dataset + semilla + `manifest_sha256` + escenario/ventana**. 
 - **AG-002 (Media3, [#2](https://github.com/skttbv/TiviRust/issues/2))**
   1. Genera y verifica streams: `python3 tools/fixtures/generate.py generate streams` y `python3 tools/fixtures/generate.py verify streams`.
   2. Arranca el servidor de loopback de streams en el host (`tools/fixtures/streams/serve.py`, ver su README) y usa las URLs de `tools/fixtures/out/streams/scenarios.json`. En un emulador/TV, `127.0.0.1:8765` apunta al propio dispositivo: antes de reproducir ejecuta `adb reverse tcp:8765 tcp:8765` en el host (y compruébalo con `adb reverse --list`) para que el loopback del dispositivo llegue al servidor del host. Si el puerto cambia, invierte el mismo puerto. En la ola 2 el puente se usa con el emulador D05 (no es una TV real); su evidencia se registra en [docs/spikes/playback.md](spikes/playback.md). La alternativa `10.0.2.2` solo existe en algunos emuladores y exigiría reescribir las URLs de la matriz; no está soportada.
-  3. Identifica cada resultado con el ID de escenario (`S01`–`S26`), el resultado esperado y el observado, la duración, el dispositivo (D01–D05 o el que confirme el owner), Android, ABI, pantalla, red y build. Separa los **20 jugables** (S01–S14 + S21–S26) de las **6 pruebas de error/recuperación** (S15–S20).
+  3. Identifica cada resultado con el ID de escenario (`S01`–`S26`), el resultado esperado y el observado, la duración, el dispositivo (D01–D07 o el que confirme el owner), Android, ABI, pantalla, red y build. Separa los **20 jugables** (S01–S14 + S21–S26) de las **6 pruebas de error/recuperación** (S15–S20).
   4. Cita `out/streams/manifest.json` (o el `manifest_sha256` que imprime `verify`). Para la sesión de una hora, aplica las recetas de prolongación del README y registra la duración real; los clips por defecto son cortos. Los resultados observados de la ola 2 se registran en [docs/spikes/playback.md](spikes/playback.md).
   5. No copies los medios generados a `spikes/playback/` ni al PR: enlaza el manifiesto, la receta y el escenario.
 - **AG-004 (guía/EPG, [#3](https://github.com/skttbv/TiviRust/issues/3))**
@@ -233,12 +233,12 @@ El manifiesto agregado `tools/fixtures/out/manifest.json` (generado por `generat
 
 ## 9. Limitaciones conocidas
 
-- **Sin TV real de destino:** no hay TV real ni emulador Android TV (D01–D03). La ola 2 usa un emulador Android con perfil TV (D05), que **no es una TV real** ni sustituye a D01–D03; su evidencia (matriz smoke, soaks y métricas, si existen) se registra en [docs/spikes/playback.md](spikes/playback.md). No se declara rendimiento, D-pad ni paridad en TV real.
+- **Sin TV real de destino:** no hay TV real ni emulador Android TV (D01–D03). La ola 2 usa emuladores Android con perfil TV (D05–D07), que **no son una TV real** ni sustituye a D01–D03; su evidencia (matriz smoke, soaks y métricas, si existen) se registra en [docs/spikes/playback.md](spikes/playback.md). No se declara rendimiento, D-pad ni paridad en TV real.
 - **Streams:** los escenarios son clips cortos y sintéticos; los resultados esperados de error/recuperación son hipótesis hasta que se midan con Media3 (los resultados observados de la ola 2, si existen, están en [docs/spikes/playback.md](spikes/playback.md)). El esquema de catch-up es inventado (no es la API de un proveedor). La decodificación de 10 bits/HEVC/AC-3 depende del dispositivo; `ffprobe` solo demuestra que el archivo contiene lo que dice el manifiesto. El servidor de fallos es local y determinista, no simula una red real.
 - **Guía:** el XMLTV es un subconjunto sintético válido sintácticamente; el parser XMLTV futuro y la UI/índices de AG-004 no existen como producto (la ola 2 midió un prototipo en emulador, no TV real: [guide-scale.md](spikes/guide-scale.md)). Las fechas, títulos y descripciones son inventados; el DST está cubierto en los datos, no verificado en un consumidor. No se valida contra un DTD/XSD externo (no se usa red).
 - **Fuentes:** el contrato Xtream es una propuesta para el futuro adaptador; no se pierde de vista que Xtream no es un estándar único ni se prueba contra proveedores reales. El parser M3U actual ignora atributos `catchup*`/`tvg-chno`, no modela pistas de audio/subtítulo ni VOD/series y no valida hosts; estas limitaciones se documentan, no se cambian aquí.
 - **Determinismo:** byte a byte en el mismo host y versiones de herramientas. La salida de vídeo depende de `ffmpeg`/`libx264`/`libx265` (versión registrada en el manifiesto de streams); otra versión puede cambiar los bytes. El gzip de la guía es determinista con `mtime=0`.
-- **Matriz:** fabricante/modelo/Android/ABI/pantalla/red de las TV reales (D01/D02) están por confirmar y no se inventan; el owner debe completarlos y confirmar acceso. D05 registra los datos observados del emulador de la ola 2, que no es una TV real.
+- **Matriz:** fabricante/modelo/Android/ABI/pantalla/red de las TV reales (D01/D02) están por confirmar y no se inventan; el owner debe completarlos y confirmar acceso. D05–D07 registran los datos observados de los emuladores de la ola 2, que no son una TV real.
 - **Criterio 18/20 de AG-002:** resuelto en QA-01..03 (nota en §7): 20 jugables (S01–S14 + S21–S26) y 6 de error/recuperación aparte; el 18/20 se mide solo sobre los 20 jugables y no se declara estable 1 h sin ejecuciones identificadas. En la ola 2 el puente `adb reverse` se usa con el emulador D05 (no TV real).
 - **Handoff:** `docs/agents/status.md` y `CHANGELOG.md` no se editan en esta tarea (fuera de write scope); el texto sugerido para `status.md` va en el PR.
 
