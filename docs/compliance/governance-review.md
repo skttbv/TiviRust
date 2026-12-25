@@ -325,7 +325,7 @@ Las decisiones `DEC-01`…`DEC-05` de esta tabla se aceptaron el 2026-12-25 en l
 +- [ ] Licencias, procedencia, avisos o SBOM
 @@
  - [ ] He contrastado con TiviMate la pantalla, el flujo o la regla tocada (o indicado «no aplica» y por qué).
- 
+
 +## Licencias, procedencia y avisos
 +
 +<!-- Si no añades dependencias, assets, textos ni código de terceros, escribe "No aplica". -->
@@ -352,7 +352,7 @@ Las decisiones `DEC-01`…`DEC-05` de esta tabla se aceptaron el 2026-12-25 en l
        label: Dependencias y recursos
        description: Tareas/ADR previas, dispositivo real, emulador, credenciales propias, etc.
        placeholder: "Ninguna / AG-001 / TV real ADT-3..."
- 
+
 +  - type: textarea
 +    id: licencias_procedencia
 +    attributes:
@@ -389,14 +389,14 @@ Las decisiones `DEC-01`…`DEC-05` de esta tabla se aceptaron el 2026-12-25 en l
  - [ ] Prueba en dispositivo/emulador (modelo, Android, ABI, resultado)
  - [ ] Evidencia/mediciones adjuntas
 +- [ ] Si añade dependencias o assets de terceros: licencias, avisos e inventario/SBOM actualizados
- 
+
  ## Clean-room, datos y seguridad
 -- Material de origen permitido: estándares, docs públicas, repo, librerías con licencia y la referencia TiviMate (app, APK mod, decompilados, capturas).
 +- Material de origen permitido: estándares, docs públicas, repo, librerías con licencia compatible y la referencia TiviMate (app, APK mod, decompilados, capturas).
  - Referencia TiviMate consultada y paridad esperada: ...
  - ¿Hay algún riesgo de procedencia, datos personales o secretos? No / explicar.
  - ¿Se usan fixtures sintéticos? Sí / explicar.
- 
+
 +## Licencias, procedencia y avisos
 +- ¿Se añaden dependencias, assets, textos o código de terceros? No / sí: fuente, versión, licencia, atribución y hash.
 +- ¿Se actualizan `docs/compliance/third-party-notices.md`, `docs/compliance/dependency-inventory.md` o el SBOM? No / sí: ...
@@ -417,12 +417,12 @@ Las decisiones `DEC-01`…`DEC-05` de esta tabla se aceptaron el 2026-12-25 en l
  - Pruebas en dispositivo: modelo, Android, ABI, duración, resultado
  - Mediciones / capturas sintéticas / logs saneados: ruta o enlace
 +- DCO: todos los commits de la rama llevan `Signed-off-by` (sí/no); `Assisted-by:` si aplica
- 
+
  ### Referencia TiviMate y paridad
  - Referencia consultada (pantalla/flujo y fuente): ...
  - Paridad reproducida y desviaciones intencionadas: ...
  - Evidencia de comparación / QA visual: ...
- 
+
 +### Licencias, procedencia y avisos
 +- Dependencias, assets o material de terceros incorporados (fuente, versión, licencia, atribución, hash): ...
 +- `docs/compliance/third-party-notices.md`, inventario o SBOM actualizados: ...
@@ -441,7 +441,7 @@ Las decisiones `DEC-01`…`DEC-05` de esta tabla se aceptaron el 2026-12-25 en l
  1. Lee [`AGENTS.md`](AGENTS.md), [docs/product-brief.md](docs/product-brief.md), [docs/roadmap.md](docs/roadmap.md) y [docs/architecture.md](docs/architecture.md) para entender el alcance y los límites. Si implementas producto o UI, lee también [docs/tivimate-reference.md](docs/tivimate-reference.md) y [docs/visual-spec.md](docs/visual-spec.md).
  2. Busca una issue existente o abre una nueva con la plantilla adecuada. Para funcionalidades y spikes, **acuerda el enfoque antes de escribir código**.
  3. Para cambios pequeños (typos, enlaces, un test que falta) puedes abrir directamente un PR.
- 
+
 +El estado de licencias, procedencia y cadena de suministro se documenta en [docs/compliance/README.md](docs/compliance/README.md): inventario de dependencias, SBOM inicial, avisos de terceros y revisión de gobernanza.
 +
  Las etiquetas `status/good-first-issue` y `status/help-wanted` señalan tareas adecuadas para empezar.
@@ -450,7 +450,7 @@ Las decisiones `DEC-01`…`DEC-05` de esta tabla se aceptaron el 2026-12-25 en l
 +6. Abre el PR con la plantilla y enlaza la issue (`Closes #N` si la cierra o `Refs #N` si es parcial o relacionada).
 @@
  ### DCO y licencia
- 
+
  - Todos los commits deben incluir `Signed-off-by: Nombre <correo>`; `git commit -s` lo añade.
 -- El `Signed-off-by` debe usar la identidad autorizada por el owner. Un agente no inventa una identidad humana ni firma como modelo; si no hay identidad configurada, deja los cambios sin commit y avisa. Puedes añadir `Assisted-by:` para transparencia.
 +- El `Signed-off-by` debe usar la identidad autorizada por el owner. Un agente no inventa una identidad humana ni firma como modelo; si no hay identidad configurada, deja los cambios sin commit y avisa. Si usas `Assisted-by:` para transparencia, escríbelo como `Assisted-by: <Agente/Modelo>` (en el commit o en el campo del PR); es opcional y no sustituye al `Signed-off-by`.
