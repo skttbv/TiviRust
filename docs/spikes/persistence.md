@@ -1,19 +1,20 @@
 # Anexo AG-007: evidencia de persistencia y credenciales
 
-- **Estado:** anexo de evidencia del [ADR-0006](../adr/0006-persistence-and-credentials.md), que está **Propuesto** y pendiente de aceptación del owner.
-- **Fecha:** 2026-12-24
+- **Estado:** anexo de evidencia del [ADR-0006](../adr/0006-persistence-and-credentials.md), **Aceptado** el 2026-12-25. Actualizado el 2026-12-25 con el estado de validación de escritorio de la ola 2 (§9).
+- **Fecha:** 2026-12-24 (evidencia documental); actualización 2026-12-25 (spike de escritorio)
 - **Issue:** [#18](https://github.com/skttbv/TiviRust/issues/18) (AG-007)
-- **Alcance:** matriz de opciones con fuentes, fechas y versiones; detalle de cifrado y modelo de amenaza; DDL propuesto; identidad de canales; plan de migraciones, pruebas y rendimiento; registro de riesgos. **No decide por sí solo ni contiene código de producto**; la decisión está en el ADR.
+- **Alcance:** matriz de opciones con fuentes, fechas y versiones; detalle de cifrado y modelo de amenaza; DDL propuesto; identidad de canales; plan de migraciones, pruebas y rendimiento; registro de riesgos; validación de escritorio de la ola 2 (§9). **No decide por sí solo ni contiene código de producto**; la decisión está en el ADR. El spike de la ola 2 vive aislado en `spikes/persistence/`, fuera del workspace y de la app.
 
 Este documento reúne la evidencia que no debe inflar el [ADR-0006](../adr/0006-persistence-and-credentials.md). No repite la decisión: la desarrolla y la hace revisable por un implementador.
 
 ## 0. Método, fuentes y límites
 
 - **Investigación documental** sobre documentación oficial, crates.io, repositorios y Maven Central, consultada el **2026-12-24**. Cada afirmación externa lleva su fuente; las versiones son una foto de esa fecha y deben revalidarse al fijar `Cargo.lock`.
-- **Comprobaciones locales:** resolución de dependencias con `cargo metadata` en un directorio temporal (sin compilar SQLite ni SQLCipher), lectura de cabeceras de los crates descargados y de metadatos de Maven; `git` local. No se ejecutó ningún build Android/NDK, no hay emulador ni TV y no se midió rendimiento.
+- **Comprobaciones locales (2026-12-24):** resolución de dependencias con `cargo metadata` en un directorio temporal (sin compilar SQLite ni SQLCipher), lectura de cabeceras de los crates descargados y de metadatos de Maven; `git` local. No se ejecutó ningún build Android/NDK, no hay emulador ni TV y no se midió rendimiento.
+- **Validación de escritorio (2026-12-25):** spike aislado en `spikes/persistence/` con `rusqlite` `bundled`, migración, consultas representativas, AES-256-GCM de campo con AAD, reglas de identidad y benchmark sobre datos sintéticos 3.000/50.000 en un host macOS. Resultados, comandos y límites en §9. Sigue sin ejecutarse build Android/NDK, Keystore real, Auto Backup ni prueba en TV o emulador.
 - **Marcas:** **[V]** verificado en fuente oficial o con la comprobación local indicada; **[I]** inferencia o recomendación técnica; **[NV]** no verificado, a validar en spike o dispositivo.
 - **Datos:** todos los ejemplos son sintéticos y usan dominios `.invalid` o `.test`. No hay listas, URLs ni credenciales reales. Los tamaños del escenario 3.000/50.000 son datos de diseño, no mediciones.
-- **Fecha de evidencia:** 2026-12-24. Toda cifra de rendimiento de este anexo es un **objetivo propuesto**, nunca un resultado.
+- **Fecha de evidencia:** 2026-12-24 (documental) y 2026-12-25 (spike de escritorio). Las cifras de §6.4 son **objetivos**; las únicas mediciones reales son las de §9, en host macOS y con datos sintéticos, no en Android/TV.
 
 ## 1. Matriz de opciones
 
@@ -148,7 +149,7 @@ No se propone `openssl-src` (solo lo arrastraría SQLCipher vendored). Cualquier
 | Cadena de suministro / dependencia comprometida | El cifrado no protege de un binario que exfiltra | Lockfile, auditoría, SBOM y mínimo de dependencias |
 | Bug de la app (URL en un log, SQL inyectado, backup mal configurado) | El cifrado no arregla el log ni la inyección; un campo olvidado queda en claro | Pruebas de redacción, consultas parametrizadas, allowlist de columnas y test de esquema |
 | Pérdida/invalidación de la clave | Se pierden solo los campos cifrados; catálogo, favoritos e historial siguen legibles; se pide reintroducir credenciales | No debe haber fallback a texto claro, ni borrado de la BD, ni bucle de crash |
-| Rollback o borrado de filas | AEAD por campo detecta el valor alterado, no evita borrar filas ni sustituir el fichero por una copia válida antigua | Propuesto para el MVP; pendiente de aceptación del owner (R-18) |
+| Rollback o borrado de filas | AEAD por campo detecta el valor alterado, no evita borrar filas ni sustituir el fichero por una copia válida antigua | Riesgo residual aceptado del modelo de amenaza del MVP (Q1–Q2); sin control adicional (R-18) |
 
 ### 2.2 Claro frente a cifrado
 
@@ -192,7 +193,7 @@ No se propone `openssl-src` (solo lo arrastraría SQLCipher vendored). Cualquier
 - **Auto Backup / D2D:** `android:allowBackup="false"` **más** `android:dataExtractionRules` (API 31+) y `android:fullBackupContent` (API ≤30) excluyendo la BD, preferencias, copias y todo fichero con secretos o material envuelto. En Android 12+ algunos OEM permiten D2D aunque `allowBackup=false`; no basta una sola bandera. Copias de migración y temporales van en `getNoBackupFilesDir()`; se conserva la última copia verificada de migración (política en §5.2) y el resto se borra. El MVP no ofrece backup: un backup local con credenciales (Fase 2) requerirá passphrase propia y un formato versionado; nunca se exporta la KEK de Keystore.
 - **Logs y errores:** nunca URL completa, usuario, contraseña, token, query ni path con credenciales en `tracing`, `println!`, `Log.d`, `Exception.message`, `Display`/`Debug` ni notificaciones. Tipos con `Debug`/`Display` redactado (`secrecy::SecretBox` o envoltorio propio) y un `DisplayOrigin` (solo scheme+host) para UI y logs; errores de red y de SQLite mapeados a códigos propios sin URL ni parámetros; sin crash reporting de terceros; sin `tracing` de parámetros; SQL siempre parametrizado y nunca registrado con valores. Pruebas de captura de log y de `Debug`/`Display` con secretos sintéticos (incluida su forma URL-encoded).
 - **UI y red:** contraseñas enmascaradas, sin «copiar URL completa»; `FLAG_SECURE` en diálogos que muestran secretos (no es garantía frente a cámara/hombro); HTTPS con validación de certificado y host, sin cleartext ni `trust-all`; sin pinning para proveedores arbitrarios; revisar redirecciones para no reenviar credenciales a otro host; nunca se registra la URL destino. El proveedor y la red no quedan fuera del modelo: el proveedor ve lo necesario para reproducir y no hay anonimato.
-- **Retención y borrado:** «borrar historial», «borrar todos los datos» (BD, preferencias, alias de Keystore, copias) y borrado en cascada al eliminar una fuente; retención de historial y de tombstones es decisión de producto (propuesta: historial sin TTL automático en v1 salvo acción del usuario; tombstones 90 días solo si no tienen favorito/historial). Borrar filas de SQLite no garantiza sanitización física de la flash.
+- **Retención y borrado (aceptado, Q4, DAT-04):** «borrar historial», «borrar todos los datos» (BD, preferencias, alias de Keystore, copias) y borrado en cascada al eliminar una fuente con confirmación; historial sin TTL automático en v1 salvo acción del usuario; tombstones 90 días solo si no tienen favorito ni historial (los que tienen favorito o historial se mantienen vivos). Borrar filas de SQLite no garantiza sanitización física de la flash.
 
 ### 2.6 Afirmaciones que este ADR no hace
 
@@ -205,11 +206,11 @@ No se propone `openssl-src` (solo lo arrastraría SQLCipher vendored). Cualquier
 - No dice que el cifrado de campo proteja toda la BD: solo los campos clasificados como secretos; el historial y los metadatos quedan en claro en el MVP.
 - No dice que los textos libres del proveedor (títulos/descripciones EPG, `extra_json`) estén cifrados o saneados: se tratan como contenido y no como almacén de URLs; `extra_json` admite solo una allowlist de claves.
 
-## 3. Esquema SQLite v1 propuesto
+## 3. Esquema SQLite v1 de referencia
 
-El DDL siguiente es la propuesta completa de esquema v1. Requiere SQLite ≥ 3.38 (`STRICT` y `json_valid`; el `bundled` de rusqlite 0.44 trae 3.55.0) y no depende del driver. `schema_migrations` es el bootstrap del runner: se crea antes de aplicar la migración 1 y no forma parte de su SQL; el bloque representa el esquema resultante.
+El DDL siguiente es la referencia completa del esquema v1 aceptado en el ADR-0006; la implementación de Fase 1 puede ajustar nombres o detalles con migraciones nuevas, no editando migraciones publicadas. Requiere SQLite ≥ 3.38 (`STRICT` y `json_valid`; el `bundled` de rusqlite 0.44 trae 3.55.0) y no depende del driver. `schema_migrations` es el bootstrap del runner: se crea antes de aplicar la migración 1 y no forma parte de su SQL; el bloque representa el esquema resultante.
 
-**Validación ejecutada:** este bloque se ejecutó en una base temporal con `sqlite3` 3.54.0 de escritorio (2026-12-24): `PRAGMA integrity_check` → `ok`, `PRAGMA foreign_key_check` sin filas, 18 tablas y 7 propósitos insertados. Es una validación sintáctica/estructural, **no** una medición de rendimiento ni una prueba Android.
+**Validación ejecutada:** este bloque se ejecutó en una base temporal con `sqlite3` 3.54.0 de escritorio (2026-12-24): `PRAGMA integrity_check` → `ok`, `PRAGMA foreign_key_check` sin filas, 18 tablas y 7 propósitos insertados. Es una validación sintáctica/estructural, **no** una medición de rendimiento ni una prueba Android. La ola 2 añade la ejecución con `rusqlite` `bundled` en un crate aislado y datos sintéticos (§9); si el DDL del spike difiere en algún detalle de esta referencia, se indica en §9 y no se considera una migración publicada.
 
 ```sql
 -- =====================================================================
@@ -544,7 +545,7 @@ Cada entrada del snapshot, ya validada por el adaptador, produce un candidato co
 |---|---|---|
 | `stream_key` | Texto trim; en Xtream, `stream_id` decimal | Señal más fuerte; `NULL` en M3U v1. Si el proveedor repite `stream_id` entre activos en un snapshot, la primera aparición lo conserva y las demás van a `NULL` (regla de normalización + aviso). El índice único es solo entre activos; un tombstone conserva su `stream_key` |
 | `tvg_id` | Trim exacto; vacío → `NULL` | Sin casefold en v1: los ids XMLTV se tratan como exactos. Cambiar la normalización exige subir `identity.version` |
-| `name_key` | NFKC → minúsculas Unicode → colapsar espacios/controles a un espacio → trim | Dependencia candidata `unicode-normalization` (a aprobar); si no, v1 = minúsculas + colapso de espacios, documentado como limitación |
+| `name_key` | NFKC → minúsculas Unicode → colapsar espacios/controles a un espacio → trim | Dependencia candidata `unicode-normalization` (parámetro de Fase 1, Q8); si no, v1 = minúsculas + colapso de espacios, documentado como limitación |
 | `group_key` | Igual que `name_key`; sin grupo → `""` | El colapso evita que un nombre produzca el separador `0x1F` de la clave compuesta |
 | `url_fingerprint` | HMAC-SHA-256 con la clave `fingerprint` sobre los bytes UTF-8 de la URL **exacta** (trim del parser) | 32 B. No se canonicaliza la URL en v1: cambiar esquema/host/path/query = URL nueva. La URL nunca se guarda en claro para calcularla |
 | `ordinal` | Índice 0-based en el snapshot | Se actualiza en cada refresco; **solo** desempata duplicados indistinguibles (nivel 9), nunca es identidad general |
@@ -570,7 +571,7 @@ Entrada: snapshot de una fuente + canales y alias de esa fuente. Salida: para ca
 | 6 | `(name_key, url_fp)` | Cambio de `tvg-id` y de grupo |
 | 7 | `url_fp` | Cambio de `tvg-id`, nombre y grupo (si la URL es única en ambos lados) |
 | 8 | Alias: `tvg_id` actual ∈ alias `tvg_id`; luego `(name_key, group_key)` ∈ alias `name_group`; luego `url_fp` ∈ alias `url_fp` | Cambios encadenados y reversiones |
-| 9 | Tupla completa idéntica `(stream_key?, tvg_id?, name_key, group_key, url_fp)` | Duplicados **indistinguibles**; misma cardinalidad en ambos lados; se empareja la k-ésima por `ordinal` |
+| 9 | Tupla completa idéntica `(stream_key?, tvg_id?, name_key, group_key, url_fp)` | Duplicados **indistinguibles**: se emparejan `min(entradas, canales)` por `ordinal` (sobrantes de entrada = altas; sobrantes de canal = tombstone), como en el ejemplo 2→3/3→2 de §4.3 |
 
 **Después de emparejar, en la misma transacción `BEGIN IMMEDIATE`:**
 
@@ -579,10 +580,10 @@ Entrada: snapshot de una fuente + canales y alias de esa fuente. Salida: para ca
 - **Canal activo sin pareja:** `removed_at_utc = ahora` (tombstone). No se borra: conserva id, sobres, alias, favoritos e historial.
 - **Grupos:** upsert por `(source_id, name_key)`; `sort_order` = orden de primera aparición; se actualiza el nombre visible. Los grupos no se podan al quedarse sin canales: viven mientras viva la fuente (la UI puede ocultar los que no tengan canales activos). Así `group_id` y `group_key` no se desincronizan; si un canal cambia de grupo, ambos se actualizan en la misma transacción.
 - **Atomicidad:** todo el refresco (reconciliación, sobres, grupos, contadores, `outcome='ok'`, `last_*`) es una transacción. Si falla, rollback y la BD queda con el snapshot anterior. Ante fallo de red o de parseo **no se toca ningún canal**. `refresh_runs` se inserta al inicio fuera de esa transacción para dejar rastro; un run con `outcome IS NULL` al arrancar se marca `interrupted`.
-- **Salvaguarda de snapshot:** un snapshot anómalamente pequeño respecto al refresco anterior (propuesta: <50 % de canales activos) se aborta con `suspicious_snapshot` salvo confirmación explícita. Un error del proveedor no debe tumbar la biblioteca. El umbral es una pregunta abierta.
+- **Salvaguarda de snapshot (aceptado, Q6, DAT-06):** un snapshot anómalamente pequeño respecto al refresco anterior (<50 % de canales activos) se aborta con `suspicious_snapshot` salvo confirmación explícita. Un error del proveedor no debe tumbar la biblioteca.
 - **Rendimiento del matching:** cargar los canales de la fuente en memoria (3.000 filas) y emparejar con mapas en Rust; los índices de BD son para las consultas de la app. Para fuentes enormes se puede paginar por `source_id`; el algoritmo es el mismo.
 
-**Emparejamiento EPG (independiente):** tras refrescar canales/EPG, para cada canal sin link `manual` se buscan candidatos en las fuentes EPG asignadas por `source_epg_sources.priority`; el auto por `tvg_id` exacto elige el de menor prioridad, luego menor `epg_source_id`, luego menor `id`. Un `auto_name` por `display_name_key` único queda como opción a decidir. Los links `auto_*` se recalculan cuando cambia `tvg_id` o la asignación; `manual` nunca se pisa. Los `epg_channels` se hacen upsert por `(epg_source_id, epg_id)` y no se borran si desaparecen.
+**Emparejamiento EPG (independiente):** tras refrescar canales/EPG, para cada canal sin link `manual` se buscan candidatos en las fuentes EPG asignadas por `source_epg_sources.priority`; el auto por `tvg_id` exacto elige el de menor prioridad, luego menor `epg_source_id`, luego menor `id`. Un `auto_name` por `display_name_key` único queda como parámetro de Fase 1 a validar (Q8). Los links `auto_*` se recalculan cuando cambia `tvg_id` o la asignación; `manual` nunca se pisa. Los `epg_channels` se hacen upsert por `(epg_source_id, epg_id)` y no se borran si desaparecen.
 
 ### 4.3 Colisiones: reglas y contraejemplos
 
@@ -621,7 +622,7 @@ Base: fuente M3U `demo` (sin `stream_key`), canal `id=101`, `tvg_id="news.one"`,
 
 - Un refresco correcto marca como tombstone todo canal activo sin pareja. No se borran filas ni sobres; favoritos, historial y alias sobreviven.
 - Un tombstone puede revivir en Fase B con señales fuertes; conserva su id.
-- **Purga (propuesta a validar):** solo un tombstone sin favorito ni historial y con ≥90 días desde `last_seen_at_utc`; barrido en mantenimiento. Un favorito mantiene vivo el canal indefinidamente (la UI debe poder mostrarlo como «no disponible»).
+- **Purga (aceptada, Q4, DAT-04):** solo un tombstone sin favorito ni historial y con ≥90 días desde `last_seen_at_utc` (criterio implementado en el spike: `last_seen_at_utc <= now − 90 días`, no `removed_at_utc`); barrido en mantenimiento. Un favorito o historial mantiene vivo el canal indefinidamente (la UI debe poder mostrarlo como «no disponible»). Favoritos e historial solo se borran al eliminar la fuente, con confirmación.
 - **Favoritos/historial/ajustes nunca se reasignan automáticamente a otro id.** Si un canal desaparece, su favorito apunta al id original.
 - **Fuente recreada:** borrar y volver a añadir la misma lista crea un `source_id` nuevo y no transfiere favoritos; editar la URL de una fuente existente conserva `source_id` e identidad. La UI debe ofrecer «editar fuente» antes que «borrar y añadir».
 - **Xtream y M3U** producen el mismo `ChannelCandidate`; la lógica de identidad es agnóstica al adaptador. Los fixtures de AG-009 deben cubrir ambos formatos.
@@ -675,7 +676,7 @@ Se ejecuta **fuera del hilo de UI** (worker de arranque; la UI muestra carga y n
 ### 5.3 Recuperación y protección contra downgrade
 
 - **Fallo durante la migración** → rollback automático; BD en versión anterior; la app no sigue usando un esquema que no entiende hasta que el reintento funcione. El backup se conserva.
-- **Corrupción detectada** (`quick_check` falla tras migrar o al abrir): ofrecer restauración desde el backup verificado más reciente; cerrar conexiones, eliminar `-wal`/`-shm` del destino, copiar el backup a un temporal y renombrar atómicamente; reabrir y `quick_check`. Restaurar pierde los datos posteriores: solo con confirmación o en un flujo de recuperación explícito.
+- **Corrupción detectada** (`quick_check` falla tras migrar o al abrir): ofrecer restauración desde el backup verificado más reciente; cerrar conexiones, eliminar `-wal`/`-shm` del destino, copiar el backup a un temporal y renombrar atómicamente; reabrir y `quick_check`. Restaurar pierde los datos posteriores: solo con confirmación o en un flujo de recuperación explícito. **Estado en el spike (ola 2):** si `quick_check` falla tras migrar, el runner conserva el backup verificado y devuelve error; la restauración automática **no** está implementada (paso manual pendiente de Fase 1). Tampoco hay timeout cooperativo ni concurrencia multiproceso. Ver §9.4.
 - **Downgrade de app** (instalar versión antigua sobre BD nueva): `SchemaTooNew`, sin tocar el fichero; no hay «down-migrations».
 - **Checksum cambiado** → `MigrationChecksumMismatch`; no continuar.
 - **Clave ausente** no es un fallo de migración de esquema: una migración de datos que necesite descifrar (p. ej. recálculo de huella) aborta limpiamente; las migraciones DDL no necesitan clave.
@@ -701,7 +702,7 @@ Matriz en §6.6 (`DM-M01`…`DM-M10`). En resumen: instalación nueva; upgrade d
 
 ## 6. Plan de pruebas y rendimiento
 
-> **Ningún número de esta sección está medido.** No existe crate de persistencia ni app Android; solo se validó la sintaxis del DDL (§3). Los presupuestos son objetivos para discutir y ajustar tras medir; la medición real requiere la implementación y, para las cotas de producto, al menos dos TV Android reales de gama distinta (emulador solo como referencia).
+> **Esta sección contiene el plan de pruebas y los presupuestos, no resultados.** No existe crate de persistencia de producto ni app Android; la sintaxis del DDL se validó en §3. El spike de escritorio de la ola 2 (2026-12-25) ejecutó parte de las operaciones de §6.2 con datos sintéticos en un host macOS: sus mediciones reales y límites están en §9. Los presupuestos de §6.4 siguen siendo objetivos de producto y requieren medición en TV real (emulador solo como referencia).
 
 ### 6.1 Generador sintético (3.000 canales / 50.000 programas)
 
@@ -727,7 +728,7 @@ Matriz en §6.6 (`DM-M01`…`DM-M10`). En resumen: instalación nueva; upgrade d
 
 ### 6.3 Índices y `EXPLAIN QUERY PLAN`
 
-Cada consulta de §6.2 tiene un test que ejecuta `EXPLAIN QUERY PLAN` y **falla** si aparece `SCAN` sobre `channels`, `epg_programs` o `epg_channels` en las consultas calientes (se permite en tablas pequeñas: `favorites`, `watch_history`, `settings`, `groups` de una fuente, `meta`). Formas esperadas, a confirmar con el plan real:
+Cada consulta de §6.2 tiene un test que ejecuta `EXPLAIN QUERY PLAN` y **falla** si aparece un `SCAN` de tabla sobre `channels`, `epg_programs` o `epg_channels` en las consultas calientes. Las formas siguientes son las esperadas antes de medir; el plan real obtenido en el spike de la ola 2 (y sus desviaciones) está en §9.3 y debe leerse junto con esta lista.
 
 - Lista por fuente: `SEARCH channels USING INDEX channels_active_order (source_id=? AND removed_at_utc=?)`; por grupo, `channels_active_by_group`.
 - Guía: `SEARCH channels` → `SEARCH channel_epg_links` (PK `channel_id`) → `SEARCH epg_programs USING INDEX epg_programs_window (epg_channel_id=? AND start_utc<?)` con `stop_utc>` como filtro. Evitar `SCAN epg_programs` y ordenaciones grandes.
@@ -737,7 +738,7 @@ Cada consulta de §6.2 tiene un test que ejecuta `EXPLAIN QUERY PLAN` y **falla*
 - Purga: `epg_programs_by_stop`; borrado por fuente usando `epg_channels` + `epg_programs_window`.
 - `foreign_key_check` solo en migraciones/tests; `quick_check` en migración/mantenimiento.
 
-### 6.4 Presupuestos propuestos (objetivos a validar; **no medidos**)
+### 6.4 Presupuestos propuestos (objetivos de producto; mediciones de escritorio en §9)
 
 | Operación | Objetivo | Notas |
 |---|---|---|
@@ -758,6 +759,8 @@ Cada consulta de §6.2 tiene un test que ejecuta `EXPLAIN QUERY PLAN` y **falla*
 | WAL tras checkpoint | ≤ 1 MiB | `wal_checkpoint(TRUNCATE)`; medir pico en refresco |
 | Pico de memoria (delta RSS) en refresco EPG | ≤ 64 MiB | host `ru_maxrss`; Android `dumpsys meminfo` |
 | Pérdida de favoritos tras refresco/renombrado | 0 | invariante, no presupuesto temporal |
+
+**Mediciones de escritorio (ola 2):** la tabla de resultados reales del spike —host Apple M4 Pro, no TV— está en §9.2. Varias filas de esta tabla se cumplen con margen en escritorio; las cotas de producto siguen pendientes de TV real.
 
 **Cómo medir:** harness Rust de integración que crea BD temporal, carga el dataset y ejecuta cada operación con warm-up (≥20 iteraciones; ≥100 para consultas), registrando p50/p95/p99/max; distinguir caliente y frío; guardar `EXPLAIN QUERY PLAN` como evidencia; medir tamaños con `PRAGMA page_count/page_size/freelist_count` y `ls -l` de `.db`, `.db-wal`, `.db-shm`; memoria con `getrusage`/`/proc` en host y `dumpsys meminfo`/`Debug.MemoryInfo` en Android; separar parseo, red (no en tests) y BD. No mezclar debug/CI con release. Las cotas de producto se validan en TV real.
 
@@ -842,52 +845,47 @@ Cada consulta de §6.2 tiene un test que ejecuta `EXPLAIN QUERY PLAN` y **falla*
 
 ## 7. Registro de riesgos
 
-P = probabilidad; I = impacto. Estado: **Pendiente** = control decidido/implementable, sin código aún; **Pendiente de aceptación del owner** = residual que el owner debe aceptar (preguntas abiertas del ADR; mientras el ADR siga Propuesto no se da por aceptado); **No verificado** = depende de dispositivo/hardware/medición; **Mitigado** = existe control efectivo. La responsabilidad es una propuesta de fase/tarea, no una asignación en firme.
+P = probabilidad; I = impacto. Estado: **Pendiente** = control decidido/implementable, sin código aún; **Aceptado** = residual aceptado por las decisiones del owner del 2026-12-25 (DAT-01…DAT-08) dentro del modelo de amenaza del MVP —aceptar no equivale a implementar ni verificar—; **No verificado** = depende de dispositivo/hardware/medición; **Mitigado** = existe control efectivo. La responsabilidad es una propuesta de fase/tarea, no una asignación en firme.
 
 | ID | Riesgo | P | I | Mitigación | Estado | Responsable |
 |---|---|---|---|---|---|---|
 | R-01 | Fuga de credenciales/URLs por logs, errores, crash, Media3, SQL o `tracing` | Alta | Alto | §2.5: `SecretBox`/URL redactada, errores saneados, SQL parametrizado, sin crash reporting, tests de captura de logs; revisar logcat | Pendiente | Fase 1 / AG-003 |
 | R-02 | Se cifra la URL de fuente pero quedan URLs de canal, EPG o logo con token en claro | Media | Alto | §2.2: cifrar toda URL de proveedor, incluida la URL de stream derivada de Xtream (se persiste cifrada); allowlist de columnas claras y test de escaneo | Pendiente | Fase 1 |
-| R-03 | Auto Backup / D2D / OEM copia la BD o secretos; `allowBackup=false` no basta en Android 12+ | Media | Alto | `allowBackup=false` + `dataExtractionRules` + `fullBackupContent`; BD/copias fuera de backup; temporales en `no_backup`; test de manifest | Pendiente | Fase 1 / AG-006 |
+| R-03 | Auto Backup / D2D / OEM copia la BD o secretos; `allowBackup=false` no basta en Android 12+ | Media | Alto | `allowBackup=false` + `dataExtractionRules` + `fullBackupContent`; BD/copias fuera de backup; temporales en `no_backup`; test de manifest; exclusión o deshabilitación aceptada (D1/PRIV-01) | Aceptado; pendiente implementar y probar | Fase 1 / AG-006 |
 | R-04 | Pérdida o invalidación de la KEK deja secretos ilegibles o bloquea la app | Media | Medio | Solo se cifran secretos; error tipado; flujo de reingreso; no borrar BD ni fallback a claro; probar invalidación | Pendiente | Fase 1 |
 | R-05 | Backup restaurado en otra TV deja credenciales cifradas inservibles | Media | Medio | Excluir BD de backups; detectar clave ausente; pedir reingreso; export con passphrase en Fase 2 | Pendiente | Fase 1 / Fase 2 |
-| R-06 | Dispositivo rooteado / OS comprometido / desbloqueado: el atacante usa la app o lee memoria/UI | Media | Alto | Propuesto como límite del modelo; sin anti-tamper; no prometer protección | Pendiente de aceptación del owner | Owner / Fase 1 |
-| R-07 | TV sin bloqueo seguro o sin FBE (Android 9): el dispositivo está siempre «desbloqueado» | Alta | Medio | Cifrado de campo sigue protegiendo copias offline; recomendar bloqueo si existe; evaluar en TV real; no prometer FBE | No verificado / pendiente de aceptación del owner | Owner / QA |
-| R-08 | Historial, favoritos y metadatos quedan en claro en el MVP | Media | Medio | Propuesto y documentado; sandbox + FBE + exclusión de backups; si el owner exige más → SQLCipher o cifrado de campos con ADR | Pendiente de aceptación del owner (pregunta 2) | Owner / AG-007 |
+| R-06 | Dispositivo rooteado / OS comprometido / desbloqueado: el atacante usa la app o lee memoria/UI | Media | Alto | Límite aceptado del modelo; sin anti-tamper; no prometer protección | Aceptado como límite (Q1–Q3) | Owner / Fase 1 |
+| R-07 | TV sin bloqueo seguro o sin FBE (Android 9): el dispositivo está siempre «desbloqueado» | Alta | Medio | Cifrado de campo sigue protegiendo copias offline; recomendar bloqueo si existe; evaluar en TV real; no prometer FBE | No verificado; límite aceptado (Q3) | Owner / QA |
+| R-08 | Historial, favoritos y metadatos quedan en claro en el MVP | Media | Medio | Aceptado y documentado (Q2, DAT-02); sandbox + FBE + exclusión de backups; si cambia el modelo de amenaza → SQLCipher o cifrado de campos con ADR | Aceptado (Q2) | Owner / AG-007 |
 | R-09 | Extracción offline del fichero | Media | Alto | Cifrado de campos secretos + Keystore; no afirmar cobertura de metadata/historial | Pendiente | Fase 1 |
 | R-10 | Red: HTTP en claro, MITM, redirección con URL secreta a otro host | Media | Alto | HTTPS, Network Security Config, validación TLS, sin pinning para proveedores arbitrarios, revisar redirecciones, sin cleartext | Pendiente | Fase 1 |
-| R-11 | El proveedor (o su CDN) ve credenciales, IP y hábitos | Alta | Medio | Propuesto por diseño; recomendar credenciales únicas/revocables; no enviar datos extra; no hay anonimato | Pendiente de aceptación del owner | Owner |
+| R-11 | El proveedor (o su CDN) ve credenciales, IP y hábitos | Alta | Medio | Límite aceptado por diseño; recomendar credenciales únicas/revocables; no enviar datos extra; no hay anonimato | Aceptado como límite (Q1–Q3) | Owner |
 | R-12 | Cadena de suministro: crate malicioso, CVE en SQLite/SQLCipher/OpenSSL/NDK o CI | Baja | Alto | Lockfile, `cargo audit`/`deny`, SBOM, mínimo de dependencias, builds reproducibles, `debuggable=false` | Pendiente | AG-006 / Fase 1 |
 | R-13 | Error criptográfico: nonce reutilizado, AAD ausente, clave reutilizada entre propósitos | Media | Alto | AES-256-GCM, CSPRNG, AAD contextual, nonce único, separación de claves, tests de manipulación y revisión | Pendiente | Fase 1 |
-| R-14 | Atar la clave a autenticación/biometría rompe refresco y reproducción desatendidos; invalidación irreversible | Alta (si se elige) | Alto | No usarla en el MVP; si se ofrece modo bóveda, avisar de la pérdida al cambiar bloqueo | Pendiente | AG-007 / Owner |
+| R-14 | Atar la clave a autenticación/biometría rompe refresco y reproducción desatendidos; invalidación irreversible | Alta (si se elige) | Alto | No usarla en el MVP (Q3, DAT-03); si se ofrece modo bóveda, avisar de la pérdida al cambiar bloqueo | Aceptado: sin autenticación por uso | AG-007 / Owner |
 | R-15 | Confiar en `setUnlockedDeviceRequired` en Android 9–15 (bugs 12–14; ≤11 no restringe simétrico) | Alta | Medio | No usarlo como control; evaluar solo en Android 15+ con pruebas | Pendiente | Fase 1 |
 | R-16 | Asumir hardware-backed/StrongBox en todas las TV; claves en software sin saberlo | Alta | Medio | `getSecurityLevel()`/`isInsideSecureHardware()`; fallback TEE/software; registrar nivel; no prometer; medir en matriz | No verificado | QA / Fase 1 |
 | R-17 | Migración/actualización/rekey deja datos en claro o corrompe la BD a mitad | Media | Medio | Transacciones, backup verificado, `quick_check`, checksums, tests de fallo/rollback | Pendiente | Fase 1 |
-| R-18 | Rollback o borrado de filas por un atacante con escritura en la BD | Baja | Medio | Propuesto para el MVP; AEAD por campo no lo impide; SQLCipher tampoco evita un rollback íntegro | Pendiente de aceptación del owner | AG-007 |
+| R-18 | Rollback o borrado de filas por un atacante con escritura en la BD | Baja | Medio | Límite aceptado del modelo de amenaza del MVP; AEAD por campo no lo impide; SQLCipher tampoco evita un rollback íntegro | Aceptado como riesgo residual (Q1–Q2) | AG-007 |
 | R-19 | Inyección SQL, path traversal o import malicioso (M3U/EPG/backup) | Media | Alto | Consultas parametrizadas, parsers con límites, validación de entradas, fuzz/property tests | Pendiente | Fase 1 |
-| R-20 | Secretos o datos reales en repo, fixtures, capturas, CI o issues | Baja | Alto | Política AGENTS/clean-room, `.invalid`/`.test`, revisión y secret scanning | Mitigado (política) / Pendiente tooling | Todos |
+| R-20 | Secretos o datos reales en repo, fixtures, capturas, CI o issues | Baja | Alto | Política AGENTS/clean-room, `.invalid`/`.test`, revisión y secret scanning automatizado en CI (`scripts/check-secrets.py`) | Mitigado (política + secret scanning básico) | Todos |
 | R-21 | «Sin telemetría» se incumple por SDK/dependencia o petición oculta | Baja | Medio | SBOM, revisión de dependencias, test de allowlist de red, sin SDKs; explicar qué ve el proveedor | Pendiente | AG-006 / Fase 1 |
-| R-22 | La identidad heurística fusiona canales distintos o pierde un favorito | Media | Medio | Reglas estrictas de unicidad mutua, no fusionar ante ambigüedad, tests §4 y corpus de colisiones | Pendiente | Fase 1 |
-| R-23 | Snapshot parcial del proveedor marca bajas masivas | Media | Alto | Salvaguarda `<50 %` → `suspicious_snapshot`; no marcar bajas con snapshot parcial; umbral a validar | Pendiente | Fase 1 |
-| R-24 | Retención/borrado incompletos (historial, tombstones, copias) | Media | Medio | Retención configurable, «borrar historial», «borrar todos los datos», cascadas y GC | Pendiente | Fase 1 / Owner |
+| R-22 | La identidad heurística fusiona canales distintos o pierde un favorito | Media | Medio | Reglas estrictas de unicidad mutua, no fusionar ante ambigüedad, tests §4 y corpus de colisiones; nivel 5 aceptado con su riesgo (Q7) | Aceptado (Q7); pendiente implementar | Fase 1 |
+| R-23 | Snapshot parcial del proveedor marca bajas masivas | Media | Alto | Salvaguarda `<50 %` → `suspicious_snapshot`; no marcar bajas con snapshot parcial; umbral aceptado (Q6) | Aceptado (Q6); pendiente implementar | Fase 1 |
+| R-24 | Retención/borrado incompletos (historial, tombstones, copias) | Media | Medio | Retención y borrado aceptados (Q4): tombstones sin favorito ni historial >90 días; favoritos/historial solo al eliminar la fuente con confirmación; «borrar historial» y «borrar todos los datos» | Aceptado (Q4); pendiente implementar | Fase 1 / Owner |
 | R-25 | Garantías no verificadas en TV real (Keystore, Auto Backup, FBE, D2D, rendimiento) se presentan como hechos | Alta | Medio | Matriz de §1.6 y §6.5; no afirmar hasta medir; plan de emulador/TV; registrar modelo y Android | No verificado | QA / Lead |
 | R-26 | Pantalla, capturas, portapapeles o notificaciones exponen secretos | Media | Medio | Enmascarar, no copiar URL completa, `FLAG_SECURE` solo en diálogos de secretos, sin secretos en notificaciones | Pendiente | AG-001 / Fase 1 |
 | R-27 | `PII`/metadatos en ajustes o historial se filtran por un export o un informe de error | Media | Medio | Ajustes nunca contienen tokens; errores saneados; export Fase 2 con opt-in; borrado local | Pendiente | Fase 1 / Fase 2 |
 
-### 7.1 Preguntas abiertas de datos
+### 7.1 Decisiones de datos aceptadas y parámetros para Fase 1
 
-- **Retención (pregunta 4 al owner):** se propone purgar solo tombstones sin favorito ni historial pasados 90 días, manteniendo vivos los que tengan cualquiera de los dos; ¿o no purgar nunca? ¿Historial con TTL o solo por acción del usuario? ¿Los canales ausentes con favorito se muestran como «no disponible» o se ocultan?
-- **Nivel 5 (pregunta 7 al owner):** `(name_key, group_key)` único puede emparejar dos canales distintos con el mismo nombre y grupo si cambian URL y `tvg-id`; ¿se acepta o se endurece exigiendo además URL o `tvg-id`?
-- **Salvaguarda de snapshot:** ¿umbral 50 %? ¿se pregunta al usuario o se aborta siempre? ¿configurable?
-- **Normalización:** se propone `tvg-id` exacto y NFKC con `unicode-normalization` (dependencia a aprobar); revisar con datos si hace falta casefold. Cualquier cambio exige `identity.version` y migración.
-- **Huella:** se propone HMAC-SHA-256 con clave; si falta la clave el refresco falla (sin emparejamiento parcial). Rotar la clave recalcula la huella actual y descarta los alias `url_fp`; confirmar que la pérdida de esos alias es aceptable.
-- **Durabilidad:** se propone `synchronous=NORMAL` en operación y `FULL` en migraciones; medir el coste de `FULL` en toggles/historial y revisar si se exige no perder el último commit ante corte de corriente.
-- **`quick_check`:** ¿solo tras migración/mantenimiento o también en arranque? Medir coste con 50.000 programas.
-- **EPG:** horizonte de retención (propuesta: pasado 1 día, futuro 7–8), auto-mapeo por nombre (¿`auto_name` en v1?), prioridad entre varias fuentes EPG, programas sin `stop` o solapados.
-- **Búsqueda:** ¿`LIKE` sobre `name_key` basta o FTS5? Medir antes de decidir.
-- **Export/borrado:** qué entra en un export local (Fase 2), si las credenciales se exportan con passphrase o se excluyen por defecto, y qué significa «borrar todos los datos».
-- **Duplicados entre fuentes:** ¿se oculta/deduplica en UI (no en datos)? ¿Se permite «editar fuente» para conservar identidad?
-- **Crecimiento:** retención de `channel_aliases` (hoy viven con el canal; ¿poda por antigüedad/tamaño?) y de `refresh_runs` (propuesta: conservar los N últimos por fuente y purgar en mantenimiento).
+Las preguntas de producto de este anexo quedaron resueltas por la instrucción del owner del 2026-12-25, delegada en el Lead de la ola 2 ([decisiones de la ola 2](../decisions/2026-12-25-wave-2.md), DAT-01…DAT-08; respuestas 1–8 del ADR):
+
+- **Retención (Q4, DAT-04):** aceptada la purga de tombstones solo sin favorito ni historial pasados 90 días; los canales con favorito o historial se mantienen vivos. Favoritos e historial solo se borran al eliminar la fuente, con confirmación. Historial sin TTL automático en v1 salvo acción del usuario. La UI decidirá cómo mostrar los canales no disponibles.
+- **Nivel 5 (Q7, DAT-07):** aceptado `(name_key, group_key)` único en ambos lados tal cual, con el riesgo documentado de emparejar dos canales distintos con el mismo nombre y grupo si cambian URL y `tvg-id` a la vez.
+- **Salvaguarda de snapshot (Q6, DAT-06):** aceptado el umbral <50 % de activos con confirmación explícita; se aborta como `suspicious_snapshot` si no la hay.
+- **Renombrado completo o duplicado ambiguo (Q6, DAT-06):** se crea fila nueva antes que mover un favorito a un canal equivocado.
+- **Resto de parámetros (Q8, DAT-08):** quedan aceptados como valores por defecto a validar y ajustar con mediciones en Fase 1, sin cambiar el fondo del ADR: `tvg-id` exacto vs casefold y NFKC con `unicode-normalization`; HMAC de URL y política de alias `url_fp`; `synchronous=NORMAL`/`FULL`; `quick_check` al arrancar o solo tras migración; horizonte de retención EPG, `auto_name` y prioridad entre fuentes; búsqueda `LIKE` vs FTS5; export/borrado de Fase 2; duplicados entre fuentes; retención de `channel_aliases` y `refresh_runs`; y presupuestos concretos.
 
 ## 8. Fuentes consultadas (2026-12-24)
 
@@ -917,3 +915,90 @@ Todas las URL se consultaron el **2026-12-24**; las versiones son la foto de esa
 **Documentación interna de TiviRust**
 
 - [ADR-0001](../adr/0001-rust-first-android-host.md) · [ADR-0002](../adr/0002-ui-shell-spike.md) · [ADR-0003](../adr/0003-license.md) · [ADR-0005](../adr/0005-tivimate-as-primary-reference.md) · [Arquitectura](../architecture.md) · [Clean-room](../clean-room.md) · [Desarrollo](../development.md)
+
+## 9. Spike de persistencia en escritorio (ola 2, 2026-12-25)
+
+> **Alcance y límites.** Crate Rust aislado [`spikes/persistence/`](../../spikes/persistence/README.md) (con `[workspace]` y `Cargo.lock` propios; **no** es miembro del workspace raíz, no es código de producto y no entra en el SBOM). Se ejecutó en un Apple M4 Pro de escritorio (macOS 27.2.1, aarch64, 24 GiB RAM) con Rust 1.98.1, `rusqlite` 0.44.0 `bundled` (SQLite 3.55.0) y `aes-gcm` 0.11.1. **No** se probó Android/NDK, Android Keystore/TEE/StrongBox, Auto Backup/D2D, TV real, memoria/RSS, corte de energía ni `cargo audit`/`deny`. La clave es un host de prueba en memoria (`DesktopKeyHost`, KEK de 32 B, `keystore_alias=NULL`), **no Android Keystore**. Todos los datos son sintéticos (`.invalid`, marcadores `DEMO_*`, semilla `0x54565207`, reloj lógico fijo `1800000000`). Las cifras son orientativas de un host compartido y **no son cotas de producto**.
+
+### 9.1 Qué se validó
+
+Reproducir desde `spikes/persistence/`:
+
+```bash
+export PATH="$(rustup run 1.98.1 rustc --print sysroot)/bin:$PATH"
+cargo test                          # 47 tests, sin red; BD temporales
+cargo run --release --bin bench     # datos sintéticos 3.000 canales / 50.000 programas
+```
+
+- **Esquema y migraciones:** DDL v1 del anexo (18 tablas `STRICT`, índices parciales, CHECK/FK) y migración `0002` sintética (ALTER + backfill 3.000 filas + índice parcial); runner con `schema_migrations` + `PRAGMA user_version`, checksums SHA-256, backup `VACUUM INTO` verificado, `quick_check`, guardia de downgrade/`application_id`, rollback y reintento. `cargo test` → **47 passed, 0 failed** (6 unitarios, 8 de cifrado/rotación, 20 de identidad/refresco, 7 de migración/esquema, 5 de EPG/planes/escaneo/dataset y 1 smoke).
+- **Cifrado de campo:** AES-256-GCM con AAD contextual (`tivirust.secret.v1\0<purpose>\0<table>\0<id>\0<field>`), nonce de 96 bits aleatorio, tag de 128 bits y HMAC-SHA-256 de huella; roundtrip, nonces únicos, manipulación de ciphertext/tag/nonce/truncado, trasplante de AAD a otra fila/purpose/clave, host erróneo o `wrapped_material=NULL` → error tipado con datos no secretos legibles; rotación de sobres y de huella; GC de huérfanos. El escaneo de BD, WAL, SHM y backup con marcadores `DEMO_*` no encuentra secretos en claro (con controles positivos de que el escaneo detecta marcadores si se insertan).
+- **Identidad (nivel 5 y reglas):** niveles 1–9 con unicidad mutua; nivel 5 (`name_key`+`group_key` únicos) y ambigüedad 2×1/1×2/2×2 → fila nueva; renombrados; alias; tombstones solo con señales fuertes; duplicados exactos 2→3 y 3→2; `stream_key`/Xtream; guardia de snapshot <50 % con override; purga >90 días sin favorito ni historial; favoritos/historial no se mueven de id; borrado de fuente con cascadas.
+- **EPG y consultas:** upsert por `(epg_source_id, epg_id)`, reemplazo transaccional de 50.000 programas, enlaces `auto_tvg_id` con prioridad y `manual` preservado; consultas representativas y `EXPLAIN QUERY PLAN` con las mismas constantes SQL que las funciones.
+
+### 9.2 Medidas reales (release, host de escritorio; no TV)
+
+Ejecución canónica: [`bench-release-20261225-101400.txt`](../../spikes/persistence/bench-results/bench-release-20261225-101400.txt); repetición de variabilidad: [`bench-release-20261225-101617-repeat.txt`](../../spikes/persistence/bench-results/bench-release-20261225-101617-repeat.txt); salida de tests: [`cargo-test-20261225.txt`](../../spikes/persistence/bench-results/cargo-test-20261225.txt). Metodología y caveats en el [README del spike](../../spikes/persistence/README.md). Percentiles nearest-rank, warm-up previo, `Instant`, `--release`; `n` entre paréntesis.
+
+| Operación | n | p50 (ms) | p95 (ms) | p95 repetición (ms) | Presupuesto §6.4 |
+|---|---:|---:|---:|---:|---|
+| Instalación nueva (abrir + 0001 + 0002 + `quick_check`) | 20 | 2,122 | 3,228 | 5,803 | — |
+| Import total (abrir + migrar + claves + datos + checkpoint) | 5 | 166,681 | 185,797 | 216,748 | — |
+| Import canales 3.000 | 5 | 52,895 | 61,401 | 74,598 | — |
+| Import EPG 3.000 canales / 50.000 programas | 5 | 99,745 | 111,211 | 132,499 | — |
+| Mapeo EPG `auto_tvg_id` (2.760 enlaces) | 5 | 9,631 | 9,987 | 10,361 | — |
+| Abrir BD existente + verificar esquema + leer ajuste | 100 | 0,195 | 0,242 | 0,289 | ≤ 20 ms |
+| Lista de 3.000 canales (por fuente) | 100 | 0,961 | 2,780 | 3,276 | ≤ 50 ms |
+| Lista de grupo (115 canales) | 100 | 0,045 | 0,048 | 0,115 | — |
+| Ventana visible de 50 canales | 100 | 0,030 | 0,034 | 0,035 | ≤ 10 ms |
+| Guía 4 h × 50 canales (86 filas) | 50 | 0,071 | 0,183 | 0,095 | ≤ 30 ms |
+| Guía 4 h × 3.000 canales (4.831 filas) | 20 | 3,812 | 5,209 | 8,188 | ≤ 250 ms |
+| Detalle de programa por PK | 100 | 0,003 | 0,003 | 0,004 | ≤ 5 ms |
+| Búsqueda común `canal` (50 filas) | 100 | 0,049 | 0,055 | 0,055 | ≤ 30 ms |
+| Búsqueda rara `demo 0042` (1 fila) | 100 | 0,240 | 0,459 | 0,262 | ≤ 30 ms |
+| Favoritos top 50 (de 500) | 100 | 0,284 | 0,723 | 0,745 | ≤ 10 ms |
+| Recientes top 50 (de 300) | 100 | 0,019 | 0,019 | 0,020 | ≤ 10 ms |
+| Toggle favorito (`synchronous=NORMAL`) | 100 | 0,010 | 0,011 | 0,012 | ≤ 15 ms |
+| Toggle favorito (`synchronous=FULL`, comparativa) | 30 | 0,050 | 0,069 | 0,081 | — |
+| Resolver/descifrar URL de stream | 100 | 0,007 | 0,008 | 0,007 | ≤ 2 ms |
+| Refresco canales 3.000 (reconciliación + sobres + commit) | 10 | 123,169 | 141,175 | 209,175 | ≤ 1,0 s |
+| Refresco EPG 50.000 (delete + insert + commit) | 10 | 129,967 | 155,054 | 140,780 | ≤ 2,5 s |
+| Mantenimiento: 200 tombstones + 2.000 programas caducados | 10 | 112,023 | 125,607 | 146,965 | PF-16 ≤ 500 ms (solo programas) |
+| Migración v1→v2 con 3.000/50.000 (backup + DDL + backfill + `quick_check`) | 5 | 101,314 | 107,573 | 115,137 | ≤ 3 s |
+| Rotación de clave de sobres (7.322 sobres; 1 ejecución) | 1 | 55,956 total | — | — | — |
+| Rotación de clave de huella (4.010 canales, 598 alias `url_fp`; 1 ejecución) | 1 | 27,921 total | — | — | — |
+
+**Lectura honesta de las cifras.**
+
+- Todas las operaciones medidas quedan por debajo de los objetivos de §6.4 **en este host**, con margen amplio en las consultas calientes. No es una medición de TV ni de gama media: no hay presupuesto de memoria/RSS, arranque en frío, corte de energía ni parseo/red; `n` es pequeño en import/migración (p95≈máximo) y el host era compartido.
+- **Variabilidad:** las dos ejecuciones finales conservadas difieren (lista 3.000 p95 2,78→3,28 ms; guía 3.000 5,21→8,19 ms; refresco 3.000 141→209 ms; `fresh install` 3,23→5,80 ms; hasta 2,4× en lista por grupo). Dos ejecuciones previas (10:10 y 10:12, antes del ajuste del check de planes) dieron lista 3.000 p95 ~0,91–0,95 ms, guía 50 ~0,072–0,074 ms y favoritos ~0,26–0,28 ms. Las cifras son **orden de magnitud**, no garantía.
+- **Tamaños:** tras import + checkpoint, BD **10.440.704 B (9,96 MiB)** (`page_size=4096`, `page_count=2549`, `freelist=0`), WAL 0 B y SHM 32.768 B (objetivo BD ≤ 40 MiB: cumplido en host); tras refrescos + mantenimiento, 11.587.584 B (11,05 MiB). Backup v1 verificado (`VACUUM INTO`) 10.088.448 B (9,62 MiB); BD migrada v2 10.395.648 B (9,91 MiB), `quick_check=ok`, 0 FK.
+- **Pico de WAL antes de checkpoint:** 2.356.672 B (**2,25 MiB**) en refresco de canales y 7.976.352 B (**7,61 MiB**) en refresco EPG; tras `wal_checkpoint(TRUNCATE)` queda a 0 B. El anexo pedía medir el pico, no lo presupuestaba; supera 1 MiB y debe vigilarse en TV (espacio y tiempo de checkpoint).
+- **Refresco 3.000:** iteración 1 `created=10, updated=2990, revived=0, removed=10`; iteraciones 2–10 alternan base/mutado y dan `0/2990/10/10`, `active=3000`; totales `created=10, updated=29900, revived=90, removed=100`. El mutado rota token de URL cada 10.º canal, renombra cada 15.º con offset 7 (sin solape) y sustituye los 10 últimos; los «nuevos» alternan tombstone ↔ revivido por `tvg_id`. Una primera ejecución del bench falló con `(26, 2974, 0, 26)`: era el oráculo del bench (nombre y URL cambiados a la vez en canales sin señal única), no el refresco; el motor crea fila nueva y tombstone como dice §4.3.
+- **Refresco EPG:** 50.000 programas escritos por iteración y 3.000 canales EPG upsert; los rowids de programa pueden reutilizarse (no hay identidad estable en v1).
+- **Mantenimiento:** por iteración purga 200 tombstones (de 300; 50 con favorito y 50 con historial se retienen), 200 sobres y 2.000 programas caducados; quedan 100 tombstones retenidos. Setup no cronometrado.
+- **Rotación:** 7.322 sobres recifrados en 55,956 ms; 4.010 canales rehasheados y 598 alias `url_fp` descartados en 27,921 ms; después un refresco base da `created=0, removed=0, updated=3000`.
+
+### 9.3 Planes reales y desviaciones respecto a §6.3
+
+- La **lista por fuente** usa `channels_by_source_all` (también válido) en vez de `channels_active_order`; sin escaneo de tabla.
+- La **búsqueda `LIKE '%term%'`** no usa `channels_active_by_name` (el `%` inicial impide el prefijo): hace `SEARCH` acotado por `source_id`/activos sobre `channels_by_source_all` + filtro `name_key LIKE`. p95 ≤ 0,46 ms con 3.000 canales → **FTS5 no hace falta en host** (pendiente TV).
+- **Guía:** usa `epg_programs_window` + `channel_epg_links` PK; el `ORDER BY c.ordinal, p.start_utc` deja un `USE TEMP B-TREE FOR LAST 2 TERMS OF ORDER BY` (86 filas en 50 canales; 4.831 en 3.000). Entra en presupuesto; a revisar en TV.
+- **Favoritos top 50:** el plan real es `SCAN c USING INDEX channels_active_by_group` → `SEARCH f` PK + B-tree temporal, no `SCAN favorites` + `SEARCH channels` como se esperaba en §6.3. Es un escaneo de índice sobre canales activos (500 favoritos, p95 0,72–0,75 ms, dentro de presupuesto); optimizable en TV si escala mal.
+- **Recientes:** `SCAN h USING INDEX watch_history_recent` (300 filas, 0,019 ms), esperado.
+- **Purga de tombstones:** `SCAN c` sobre `channels` de forma intencional en mantenimiento (fuera de la ruta caliente); purga de programas por `epg_programs_by_stop`.
+- El bench **falla** si aparece cualquier paso `SCAN ` en una consulta caliente salvo los dos escaneos de índice aceptados y documentados (favoritos y recientes); detecta alias (`SCAN c`), no solo el literal `SCAN channels`. Un primer mensaje del bench que decía «ningún SCAN» era inexacto y se corrigió.
+
+### 9.4 Ajustes que el spike sugiere al anexo (no cambian el ADR)
+
+- **§4.2/§4.3 nivel 9:** el ejemplo 2→3/3→2 se implementa con `min(entradas, canales)` por `ordinal` dentro de la tupla idéntica; la redacción «misma cardinalidad en ambos lados» debe leerse así (los canales sobrantes quedan tombstone; las entradas sobrantes son altas).
+- **§4.5 purga:** criterio implementado `last_seen_at_utc <= now − 90 días` (no `removed_at_utc`); favoritos/historial retienen el canal.
+- **§5.2/§5.3:** si `quick_check` falla tras migrar, el runner deja el backup verificado y devuelve error; la **restauración automática** no está implementada (paso manual pendiente de Fase 1). `open_existing` no ejecuta `quick_check`; no hay timeout cooperativo ni concurrencia multiproceso. La migración `0002` es sintética (no es una versión publicada).
+- **§6.4:** añadir la fila de import y aclarar que `channels_updated` cuenta pares activos aunque el valor no cambie (la idempotencia se comprueba por ids y `created/removed/revived`).
+- **§6.5 / §1.6:** lo no verificado sigue **[NV]**: Android/NDK, Keystore/TEE/StrongBox, Auto Backup/D2D, TV real/gama media, memoria/RSS, energía, `cargo audit`/`deny`, SBOM, SQLCipher, parseo/red.
+
+### 9.5 Evidencia y límites
+
+- [`spikes/persistence/README.md`](../../spikes/persistence/README.md): comandos, entorno, metodología, tablas, planes y límites.
+- [`bench-release-20261225-101400.txt`](../../spikes/persistence/bench-results/bench-release-20261225-101400.txt) (canónica), [`…-101617-repeat.txt`](../../spikes/persistence/bench-results/bench-release-20261225-101617-repeat.txt) (variabilidad) y [`cargo-test-20261225.txt`](../../spikes/persistence/bench-results/cargo-test-20261225.txt) (47 tests).
+- `cargo build --release --bin bench` emite un warning de toolchain (`rust-objcopy` no encuentra `libLLVM.dylib`); el binario se enlaza y ejecuta. `cargo clippy --all-targets` no da errores pero sí avisos de estilo (no es gate).
+- **No es código de producto:** no se añadió ninguna dependencia al workspace raíz (`Cargo.toml`/`Cargo.lock` raíz sin cambios), no se modificó el SBOM y `./scripts/check.sh` no compila el spike. La validación de producto (Keystore real, Auto Backup, rendimiento/memoria en TV, `cargo audit`/`deny`, restauración) sigue pendiente de Fase 1 / AG-006 / AG-009.
