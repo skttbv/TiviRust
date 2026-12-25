@@ -1,0 +1,5 @@
+// AG-003 UniFFI spike — root Gradle project (see README.md).
+plugins {
+    id("com.android.application") version "8.7.3" apply false
+    id("org.jetbrains.kotlin.android") version "2.1.20" apply false
+}

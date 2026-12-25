@@ -1,0 +1,9 @@
+#EXTM3U
+#EXTINF:-1 tvg-id="nandu.news.invalid" group-title="Noticias",Canal Ñandú — 24/7
+https://stream.invalid/nandu-news.m3u8
+#EXTINF:-1 tvg-id="news24.invalid" group-title="Noticias",Noticias 24h
+https://stream.invalid/news-24.m3u8
+#EXTINF:-1 tvg-id="deportes.invalid" group-title="Deportes",Deportes X
+https://stream.invalid/deportes-x.m3u8
+#EXTINF:-1 tvg-id="sin.grupo.invalid" group-title="",Señal sin grupo
+https://stream.invalid/sin-grupo.m3u8

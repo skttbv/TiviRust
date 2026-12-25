@@ -1,0 +1,16 @@
+# Packaging spike: build artefacts are never versioned.
+/rust/target/
+/android/.gradle/
+/android/build/
+/android/app/build/
+/android/.kotlin/
+/android/local.properties
+/android/app/src/main/jniLibs/
+/dist/
+*.so
+*.aab
+*.apk
+
+# The repository root ignores *.m3u globally. Our two synthetic fixtures live
+# here on purpose (tiny, .invalid hosts); re-include only these.
+!fixtures/*.m3u
