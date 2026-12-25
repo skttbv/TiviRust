@@ -12,7 +12,7 @@ Hoy solo existen las crates [`tivirust-core`](../crates/tivirust-core) y [`tivir
 - La mayor parte de la lógica de producto debe poder probarse en escritorio con `cargo test`, sin emulador ni dispositivo.
 - Android exige APIs de sistema y un motor de vídeo probado: no se reimplementan en Rust.
 - Local-first: sin backend propio, sin cuentas y sin telemetría. Los datos sensibles se quedan en el dispositivo.
-- La shell de UI se decide con un spike ([ADR-0002](adr/0002-ui-shell-spike.md)); el núcleo no debe depender de esa elección.
+- La shell de UI está decidida para Fase 1 en [ADR-0002](adr/0002-ui-shell-spike.md) (revisión ola 2, 2026-12-25): Compose for TV (Kotlin), «Aceptada para Fase 1 con validación en TV real pendiente»; NSH (Native Shell) se evaluó con demo y no se seleccionó. El núcleo no depende de la shell.
 - La referencia de producto, UX y visual es TiviMate; su app y material de trabajo se consultan para obtener información ([`tivimate-reference.md`](tivimate-reference.md)). El objetivo visual y los assets propios están en [`visual-spec.md`](visual-spec.md), [ADR-0004](adr/0004-visual-parity-and-open-assets.md) y [ADR-0005](adr/0005-tivimate-as-primary-reference.md); no condicionan el núcleo.
 - Licencia GPL-3.0-or-later y procedencia limpia en todas las dependencias ([clean-room](clean-room.md)).
 
@@ -20,7 +20,7 @@ Hoy solo existen las crates [`tivirust-core`](../crates/tivirust-core) y [`tivir
 
 ```text
 ┌──────────────────────────── App Android TV ────────────────────────────┐
-│  Shell de UI · NSH (Rust) o Compose for TV (Kotlin) — ADR-0002         │
+│  Shell de UI · Compose for TV (Kotlin) — ADR-0002 (TV real pendiente)   │
 │                               │                                        │
 │  Núcleo Rust · casos de uso, guía, biblioteca, búsqueda, DVR           │
 │       │                                                               │
@@ -124,7 +124,7 @@ La persistencia y las credenciales están decididas en [ADR-0006](adr/0006-persi
 
 | Tema | Estado | Dónde se decide |
 |---|---|---|
-| Shell de UI | Pendiente de spike | [ADR-0002](adr/0002-ui-shell-spike.md) |
+| Shell de UI | Compose for TV (Kotlin) para Fase 1; «Aceptada para Fase 1 con validación en TV real pendiente»; NSH evaluado y no seleccionado (revisión 2026-12-25) | [ADR-0002](adr/0002-ui-shell-spike.md) · [spike](spikes/ui-shell.md) |
 | Frontera Rust↔Kotlin | Candidatos JNI/UniFFI | PoC de Fase 0 |
 | Persistencia y cifrado | **Aceptado** (2026-12-25); implementación pendiente de Fase 1 | [ADR-0006](adr/0006-persistence-and-credentials.md) |
 | Identidad de canales | **Aceptada** (2026-12-25); implementación pendiente de Fase 1 | [ADR-0006](adr/0006-persistence-and-credentials.md) |
