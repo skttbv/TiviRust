@@ -5,6 +5,8 @@
 - **Ámbito:** producto técnico / diseño / licencias
 - **Relacionados:** [Visual spec](../visual-spec.md), [ADR-0002](0002-ui-shell-spike.md), [ADR-0005](0005-tivimate-as-primary-reference.md), [Guía de referencia](../tivimate-reference.md), [Clean-room](../clean-room.md), [Roadmap](../roadmap.md)
 
+> **Nota de vigencia (2026-12-25).** Este ADR se redactó el 2026-12-24. La mención a la shell «pendiente de ADR-0002» en Alternativas es contexto histórico de la fecha de redacción: la shell está decidida condicionalmente para Fase 1 en [ADR-0002](0002-ui-shell-spike.md) (Compose for TV, validación en TV real pendiente) y la frontera FFI está aceptada en [ADR-0007](0007-ffi-boundary.md) (no implementada). La decisión de este ADR no cambia.
+
 ## Contexto
 
 El objetivo de producto fijado por el owner es una experiencia **casi 1:1 con TiviMate**, no solo en funciones sino también en lo visual: composición, densidad, foco D-pad, transiciones y calidad percibida. **TiviMate es la referencia principal**: la app, el APK mod y sus decompilados pueden consultarse para obtener información conforme a [ADR-0005](0005-tivimate-as-primary-reference.md). A la vez, TiviRust es un proyecto open source y de clean-room de expresión: no puede copiar archivos de layout, iconos, fuentes, textos, animaciones ni la identidad visual de TiviMate; la implementación y los assets son propios.

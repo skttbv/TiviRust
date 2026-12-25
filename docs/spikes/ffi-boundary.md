@@ -1,6 +1,6 @@
 # Anexo AG-003: evidencia de la frontera Rust↔Kotlin (JNI manual frente a UniFFI)
 
-- **Estado:** anexo de evidencia del [ADR-0007](../adr/0007-ffi-boundary.md), que está **Propuesto** y pendiente de aceptación del owner.
+- **Estado:** anexo de evidencia del [ADR-0007](../adr/0007-ffi-boundary.md), **Aceptado** el 2026-12-25 ([decisiones de continuación](../decisions/2026-12-25-continuacion-fase-0.md), CONT-01); la aceptación no implementa `tivirust-ffi` ni añade dependencias de producto (eso es Fase 1).
 - **Fecha:** 2026-12-25
 - **Issues:** [#17](https://github.com/skttbv/TiviRust/issues/17) (AG-003) y [#4](https://github.com/skttbv/TiviRust/issues/4) (AG-006, coordinación de empaquetado)
 - **Rama:** `spike/wave2-ffi-packaging` · **Base:** `integration/wave-1` (`c5d48f2`)
@@ -85,7 +85,7 @@
 - **Firma de release, Play/F-Droid, AAB, claves de producción:** fuera de alcance; solo firma RSA de desarrollo en `local/`.
 - **Cobertura de errores/strings:** se probó un tipo de error del parser y strings con `Ñ`, `—` y `🚀`; no todos los `M3uErrorKind`, surrogates inválidos, cadenas enormes ni todos los alfabetos.
 - **Auditoría legal/licencias:** evaluación de ingeniería, no dictamen legal; MPL-2.0, JNA y avisos de release deben revisarse antes de publicar (GOV-04).
-- **Producto:** no se ha creado `tivirust-ffi` ni se ha tocado la arquitectura de capas; este anexo solo informa el ADR-0007 (que sigue **Propuesto**). La shell de UI ya está decidida para Fase 1 en [ADR-0002](../adr/0002-ui-shell-spike.md) (Compose for TV, condicionada a validación en TV real) y este spike no la decide.
+- **Producto:** no se ha creado `tivirust-ffi` ni se ha tocado la arquitectura de capas; este anexo informa el ADR-0007, ya **Aceptado** el 2026-12-25. La shell de UI ya está decidida para Fase 1 en [ADR-0002](../adr/0002-ui-shell-spike.md) (Compose for TV, condicionada a validación en TV real) y este spike no la decide.
 
 ## 6. Cómo reproducir
 

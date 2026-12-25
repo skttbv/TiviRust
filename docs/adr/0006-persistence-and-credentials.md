@@ -8,9 +8,11 @@
 
 > **Alcance de la aceptación.** La aceptación fija la decisión y las respuestas 1–8; **no implementa la persistencia de producto**. `tivirust-storage`, las migraciones, el cifrado y las pruebas de integración siguen siendo trabajo de Fase 1. La ola 2 solo aporta un spike aislado en `spikes/persistence/` que valida supuestos en escritorio (SQLite embebido, cifrado de campo y reglas de identidad); Android, Keystore, Auto Backup y TV real quedan fuera de esa validación y constan como no verificados en el [anexo de evidencia](../spikes/persistence.md).
 
+> **Nota de vigencia (2026-12-25).** Este ADR se redactó el 2026-12-24, cuando la shell de UI y la frontera FFI estaban abiertas. A la fecha de esta nota, la shell está decidida condicionalmente para Fase 1 en [ADR-0002](0002-ui-shell-spike.md) (validación en TV real pendiente) y la frontera FFI está aceptada en [ADR-0007](0007-ffi-boundary.md) (no implementada). La decisión y las respuestas Q1–Q8 de este ADR no cambian.
+
 ## Contexto
 
-TiviRust guarda en el dispositivo fuentes, canales, grupos, EPG, favoritos, historial y ajustes sin backend, cuenta ni telemetría. La [arquitectura](../architecture.md) ya fija las restricciones: local-first; SQLite con migraciones versionadas y pruebas de actualización; credenciales y URLs con credenciales protegidas en reposo; datos de usuario borrables; `tivirust-core` sin I/O ni runtime asíncrono; host Android fino y Rust-first. La shell de UI ([ADR-0002](0002-ui-shell-spike.md), AG-001) y la frontera FFI (AG-003) siguen abiertas: esta decisión no las prejuzga. El escenario de referencia es **3.000 canales y 50.000 programas**.
+TiviRust guarda en el dispositivo fuentes, canales, grupos, EPG, favoritos, historial y ajustes sin backend, cuenta ni telemetría. La [arquitectura](../architecture.md) ya fija las restricciones: local-first; SQLite con migraciones versionadas y pruebas de actualización; credenciales y URLs con credenciales protegidas en reposo; datos de usuario borrables; `tivirust-core` sin I/O ni runtime asíncrono; host Android fino y Rust-first. La shell de UI ([ADR-0002](0002-ui-shell-spike.md), AG-001) y la frontera FFI (AG-003) estaban abiertas al redactar (ver la nota de vigencia de 2026-12-25): esta decisión no las prejuzga. El escenario de referencia es **3.000 canales y 50.000 programas**.
 
 Hechos que condicionan la decisión:
 

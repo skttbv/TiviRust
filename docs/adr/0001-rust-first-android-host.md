@@ -16,7 +16,7 @@ Un reproductor 100 % Rust (FFmpeg/mpv vía JNI contra `Surface`/`MediaCodec`) es
 1. **El núcleo de producto se escribe en Rust.** Dominio, adaptadores de fuentes, EPG, biblioteca, búsqueda, datos, red, reglas de DVR y casos de uso viven en crates Rust sin dependencias de Android.
 2. **El host Android es una capa fina en Kotlin.** Es dueño de la reproducción con Media3/ExoPlayer, el ciclo de vida, PiP, audio focus, servicios en primer plano, alarmas, notificaciones, Keystore, almacenamiento del sistema, cast y actualizaciones.
 3. **La reproducción usa Media3.** La extensión FFmpeg solo se evaluará para huecos reales de códecs o encapsulados, con revisión de licencia y patentes.
-4. **La frontera Rust↔Kotlin es tipada y explícita.** No se filtran tipos Android en las crates Rust. La tecnología concreta (UniFFI, JNI u otra) se elegirá durante el PoC y quedará en un ADR.
+4. **La frontera Rust↔Kotlin es tipada y explícita.** No se filtran tipos Android en las crates Rust. La tecnología concreta (UniFFI, JNI u otra) se elegirá durante el PoC y quedará en un ADR. *(Nota de vigencia 2026-12-25: decidida en [ADR-0007](0007-ffi-boundary.md) — UniFFI principal, JNI manual como escape acotado, no implementado; esta ADR no cambia.)*
 5. **La shell de UI no se decide aquí.** NSH y Compose for TV se evalúan en ADR-0002. La arquitectura debe admitir ambas sin reescribir el núcleo.
 6. **No se busca «100 % Rust».** Se busca maximizar lógica portable y fiable sin pelear con APIs de plataforma que Kotlin ya resuelve.
 

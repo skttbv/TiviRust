@@ -1,6 +1,6 @@
 # Anexo AG-006: empaquetado reproducible por ABI, firma de desarrollo y SBOM del spike
 
-- **Estado:** anexo de evidencia de un **spike** de Fase 0; no es una app de producto, no es una release y no fija por sí solo la frontera FFI. La frontera FFI está en [ADR-0007](../adr/0007-ffi-boundary.md), **Propuesto** y pendiente de aceptación del owner (la decisión no está tomada).
+- **Estado:** anexo de evidencia de un **spike** de Fase 0; no es una app de producto, no es una release y no fija por sí solo la frontera FFI. La frontera FFI está en [ADR-0007](../adr/0007-ffi-boundary.md), **Aceptado** el 2026-12-25 ([decisiones de continuación](../decisions/2026-12-25-continuacion-fase-0.md), CONT-01); no implementado en producto.
 - **Fecha de evidencia:** 2026-12-25.
 - **Issue:** [#4](https://github.com/skttbv/TiviRust/issues/4) (AG-006, empaquetado y SBOM) y línea SBOM-D1; coordinado con el SBOM inicial del workspace.
 - **Ámbito:** `spikes/packaging/**`, `tools/sbom/**` (tooling nuevo de APK) y `docs/compliance/sbom/**` (SBOM del APK/spike). No se tocó el SBOM raíz ni `Cargo.toml`/`Cargo.lock` de la raíz.

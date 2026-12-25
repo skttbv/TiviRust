@@ -58,7 +58,9 @@ Para pasar de «Aceptada para Fase 1 con validación en TV real pendiente» a **
 
 Si alguna de estas condiciones falla, esta ADR se reabre y se reevalúa la shell (incluida NSH).
 
-### Documentos pendientes de actualización en la integración
+### Documentos pendientes de actualización en la integración (atendidos)
+
+> **Nota de vigencia (2026-12-25).** Esta lista quedó atendida en la integración de la ola 2 y la [continuación de Fase 0](../decisions/2026-12-25-continuacion-fase-0.md): `AGENTS.md`, `README.md`, `docs/product-brief.md`, `docs/roadmap.md`, `docs/agents/status.md`, `docs/agents/backlog.md`, `CHANGELOG.md` y `docs/compliance/**` se actualizaron; ADR-0004, ADR-0005 y ADR-0006 llevan su nota de vigencia (2026-12-25). No quedan pendientes de esta lista. La decisión sigue condicionada a la validación en TV real.
 
 La revisión de la ola 2 actualizó los documentos vivos de arquitectura y referencia afectados (`docs/architecture.md`, `docs/tivimate-reference.md` y `apps/android-tv/README.md`). Quedan otros que siguen describiendo la shell como pendiente y que la integración de la ola 2 debe actualizar; no se tocan en este PR por write scope o por ser ADR aceptadas/fotos fechadas:
 
