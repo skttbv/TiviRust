@@ -1,8 +1,10 @@
 # Registro de assets y su procedencia
 
-**Estado:** registro oficial y gate de release (adoptado por las decisiones de la ola 2, 2026-12-25); **sin filas de producto**; auditoría de assets versionados en los spikes en §1.1 · **Fecha:** 2026-12-24 · **Actualización ola 2:** 2026-12-25 · **Reconciliación de integración:** 2026-12-25 · **Base:** `1c04776` · **Issue:** [#8](https://github.com/skttbv/TiviRust/issues/8) · **Rama:** `docs/issue-008-licensing-sbom` (revisión inicial); actualización en `docs/wave2-data-governance`; reconciliación en `integration/wave-1`
+**Estado:** registro oficial y gate de release (adoptado por las decisiones de la ola 2, 2026-12-25); **sin filas de producto**; auditoría de assets versionados en los spikes en §1.1 · **Fecha:** 2026-12-24 · **Actualización ola 2:** 2026-12-25 · **Reconciliación de integración:** 2026-12-25 · **Continuación de Fase 0:** 2026-12-25 · **Base:** `1c04776` · **Issue:** [#8](https://github.com/skttbv/TiviRust/issues/8) (cerrada como entregada en la continuación) · **Rama:** `docs/issue-008-licensing-sbom` (revisión inicial); actualización en `docs/wave2-data-governance`; reconciliación en `integration/wave-1`; continuación en `docs/cierre-fase-0`
 
 > **No es una política nueva ni una declaración de cumplimiento.** Es un registro documental de ingeniería para dejar trazabilidad de la procedencia de los assets (iconos, fuentes, ilustraciones, imágenes, sonidos, layouts y cualquier otro recurso) que se incorporen a TiviRust. La ola 2 (2026-12-25) lo **adopta como registro oficial y como puerta previa a la incorporación y gate de release** (`DEC-02`/`GOV-02` y `DEC-03`/`GOV-03`; ver [docs/decisions/2026-12-25-wave-2.md](../decisions/2026-12-25-wave-2.md) y [`governance-review.md`](governance-review.md)); cualquier asset fuera de la lista de [ADR-0004](../adr/0004-visual-parity-and-open-assets.md) o con una licencia nueva exige decisión del owner y, si procede, ADR. La adopción **no crea assets ni filas**: el registro sigue **sin filas de producto**; no hay ningún asset de terceros incorporado y no se ha verificado ningún cumplimiento. La integración de la ola 2 añadió prototipos en `spikes/` con recursos propios y algunos ficheros de terceros (un wrapper jar y un texto de licencia), auditados en [§1.1](#11-auditoría-de-assets-versionados-en-los-spikes-2026-12-25) sin abrir filas.
+
+> **Continuación de Fase 0 (2026-12-25).** La [segunda instrucción del owner](../decisions/2026-12-25-continuacion-fase-0.md) acepta [ADR-0007](../adr/0007-ffi-boundary.md) (UniFFI principal/JNI escape; no implementado) y configura el ruleset `Proteger main` (PR + checks `Calidad y documentación`, `DCO`, `SBOM` y `Secret scanning`; 0 aprobaciones obligatorias por maintainer único; sin bypass; la revisión independiente sigue siendo requisito de proceso), pero **no crea assets, no añade filas y no cierra el gate de Fase 0** (TV real D01–D03 pendiente, [#29](https://github.com/skttbv/TiviRust/issues/29)/AG-011; 18/20 a 1 h no demostrado; AG-010 abierto). Sigue sin haber release ni identidad de marca implementada; la auditoría de §1.1 no cambia.
 
 ## 1. Estado actual
 
@@ -11,6 +13,7 @@
 - Las librerías abiertas aprobadas en [ADR-0004](../adr/0004-visual-parity-and-open-assets.md) (Phosphor Icons, Roboto, Noto Sans, Material Symbols como alternativa) **están aprobadas pero no incorporadas**. Sus obligaciones y fuentes están en [`third-party-notices.md`](third-party-notices.md).
 - El material de referencia TiviMate (`local/reference/tivimate/`) **no es un asset de TiviRust**: no se versiona, no se distribuye y no se registra aquí. Se consulta bajo el clean-room de expresión de [`docs/clean-room.md`](../clean-room.md).
 - Los componentes de software (crates, Media3, herramientas) se inventarían en [`dependency-inventory.md`](dependency-inventory.md) y en el [SBOM](sbom/README.md); este registro es para **assets**.
+- **Continuación (2026-12-25):** el plan de Fase 1 ([docs/plans/phase-1.md](../plans/phase-1.md)) y el runbook de TV real ([docs/plans/tv-real-validation.md](../plans/tv-real-validation.md)) no incorporan assets; si una fase futura lo hace, se abrirán las filas correspondientes antes de la incorporación. El gate sigue abierto y no hay release.
 
 La tabla de registro de **producto** está vacía a fecha de esta revisión (la auditoría de los spikes no abre filas; ver §1.1):
 
@@ -20,7 +23,7 @@ La tabla de registro de **producto** está vacía a fecha de esta revisión (la 
 
 ### 1.1 Auditoría de assets versionados en los spikes (2026-12-25)
 
-**Método.** `git ls-files` (2026-12-25; 316 ficheros versionados) filtrado por extensiones de imagen/fuente/audio/vídeo, por `.jar/.aar/.so/.apk/.aab` y por `spikes/**/res/**`; lectura de los XML de recursos, de los `AndroidManifest.xml`, de `Icons.kt`, de `LICENSE-APACHE` y de los READMEs de cada spike. No se copió ni se modificó ningún asset; no se inventan hashes.
+**Método.** `git ls-files` (2026-12-25; 319 ficheros versionados con los tres documentos nuevos de la continuación —decisión y dos planes—, 316 seguidos por `git ls-files` hasta que el Lead los añada/commitee) filtrado por extensiones de imagen/fuente/audio/vídeo, por `.jar/.aar/.so/.apk/.aab` y por `spikes/**/res/**`; lectura de los XML de recursos, de los `AndroidManifest.xml`, de `Icons.kt`, de `LICENSE-APACHE` y de los READMEs de cada spike. No se copió ni se modificó ningún asset; no se inventan hashes. La continuación no añade assets: los tres documentos nuevos son decisiones/planes, no recursos.
 
 | Categoría / ficheros versionados | Qué es y procedencia | Licencia / tratamiento | ¿Fila en el registro? |
 |---|---|---|---|
@@ -86,6 +89,7 @@ Una fila por archivo o conjunto coherente de assets. Se añade únicamente cuand
 - [`dependency-inventory.md` §4A](dependency-inventory.md#4a-spikes-de-la-ola-2-no-producto) — inventario de los spikes de la ola 2 (no producto), versiones y fuentes.
 - [`governance-review.md`](governance-review.md) — auditoría, hallazgos CR-01/LIC-04 y DEC-03.
 - [`../decisions/2026-12-25-wave-2.md`](../decisions/2026-12-25-wave-2.md) — decisiones del owner de la ola 2 (`GOV-02`, `GOV-03`, `GOV-04`).
+- [`../decisions/2026-12-25-continuacion-fase-0.md`](../decisions/2026-12-25-continuacion-fase-0.md) — continuación de Fase 0 (ADR-0007 aceptado, ruleset configurado, gate abierto); no añade assets. [`../plans/phase-1.md`](../plans/phase-1.md) · [`../plans/tv-real-validation.md`](../plans/tv-real-validation.md).
 - [`sbom/README.md`](sbom/README.md) — SBOM inicial de los componentes del workspace.
 - [`sbom/APK-SBOM.md`](sbom/APK-SBOM.md) — SBOM del APK del spike de empaquetado (perfil aparte; no release).
 - [Anexo UI](../spikes/ui-shell.md) · [README Compose](../../spikes/ui-shell/compose/README.md) · [README NSH](../../spikes/ui-shell/nsh/README.md) · [anexo playback](../spikes/playback.md) · [README playback](../../spikes/playback/README.md) · [anexo FFI](../spikes/ffi-boundary.md) · [anexo packaging](../spikes/packaging.md) · [anexo persistencia](../spikes/persistence.md) — procedencia de recursos y datos sintéticos de los spikes.

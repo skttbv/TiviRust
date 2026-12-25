@@ -35,7 +35,7 @@ python3 scripts/check-dco.py --base origin/main --head HEAD
 
 `rustup show` instala y activa la toolchain declarada por el repositorio. `./scripts/check.sh` ejecuta formato, Clippy, tests, doctests, rustdoc y la comprobación de documentación. `python3 scripts/check-docs.py` se puede ejecutar por separado: valida ficheros obligatorios, enlaces relativos, índice de ADR, ausencia de rutas locales absolutas y que la guía y las plantillas conserven la política de referencia TiviMate.
 
-`scripts/check-dco.py` verifica el trailer `Signed-off-by` (DCO 1.1) de un rango de commits y `scripts/check-secrets.py` hace un escaneo básico de secretos; su alcance, allowlist y límites están en [`scripts/README.md`](../scripts/README.md). Son controles de apoyo: no validan identidad legal ni sustituyen la revisión humana. Que los checks de CI sean obligatorios antes del merge depende de que el owner los exija en el ruleset o la branch protection de GitHub; el repositorio no configura esa protección.
+`scripts/check-dco.py` verifica el trailer `Signed-off-by` (DCO 1.1) de un rango de commits y `scripts/check-secrets.py` hace un escaneo básico de secretos; su alcance, allowlist y límites están en [`scripts/README.md`](../scripts/README.md). Son controles de apoyo: no validan identidad legal ni sustituyen la revisión humana. El ruleset activo `Proteger main` (configurado el 2026-12-25; ver [decisiones de continuación](decisions/2026-12-25-continuacion-fase-0.md) CONT-06 y [scripts/README.md](../scripts/README.md)) ya exige pull request y los checks `Calidad y documentación`, `DCO`, `SBOM` y `Secret scanning` como requeridos; no exige aprobaciones formales (ver «Integración continua»).
 
 Si `cargo` no está en tu `PATH` pero `rustup` sí, el script localiza la toolchain y añade sus binarios al `PATH` automáticamente. Para ejecutar los comandos a mano en ese caso, haz lo mismo o añade el directorio de la toolchain a tu `PATH`:
 
@@ -65,6 +65,7 @@ apps/
 docs/
   adr/               Decisiones de arquitectura
   agents/            Manual de operación con agentes
+  plans/             Plan de Fase 1 y runbook de validación en TV real
   architecture.md    Límites, flujos y decisiones abiertas
   product-brief.md   Visión, principios y alcance del MVP
   roadmap.md         Fases y criterios de salida
@@ -93,7 +94,7 @@ spikes/              Spikes y prototipos aislados de Fase 0 (no producto; ver sp
 5. **Pasa la calidad:** `./scripts/check.sh` y `python3 scripts/check-docs.py`.
 6. **Firma tus commits:** `git commit -s` añade `Signed-off-by` según el [DCO](../DCO). Usa la identidad autorizada por el owner; si eres un agente y no está configurada, no inventes una firma: deja los cambios y avisa. Sin firma, el PR no se puede integrar.
 7. **Abre el PR** con la plantilla, enlaza la issue y explica qué has probado y qué no has podido verificar.
-8. **Revisión y merge.** Se busca una **revisión independiente** (otro agente o el owner; nunca el propio autor). Se prefiere squash o rebase con historia lineal. El merge corresponde al owner o al Lead designado, solo con CI verde y revisión independiente; no se hace merge de PRs con CI rojo.
+8. **Revisión y merge.** Se busca una **revisión independiente** (otro agente o el owner; nunca el propio autor). El ruleset `Proteger main` exige pull request, los cuatro checks requeridos e historia lineal (`required_linear_history`): no hay push directo a `main` y el merge es por squash o rebase. No exige aprobaciones formales (0 aprobaciones obligatorias) porque hay un único maintainer y GitHub no permite autoaprobar, pero la **revisión independiente sigue siendo requisito de proceso**. El merge corresponde al owner o al Lead designado, solo con CI verde y revisión independiente; no se hace merge de PRs con CI rojo.
 
 ### Commits
 
@@ -112,7 +113,7 @@ El asunto en imperativo, claro y en inglés o español; el repositorio ya mezcla
 
 - **Rust 2024**, formateado con `rustfmt`; sin opciones inestables.
 - **Clippy sin warnings** en CI (`-D warnings`).
-- **`unsafe` prohibido** en las crates de dominio y parsers mediante `forbid(unsafe_code)`. Cualquier necesidad futura de FFI debe aislarse en una crate específica y justificarse en un ADR.
+- **`unsafe` prohibido** en las crates de dominio y parsers mediante `forbid(unsafe_code)`. Cualquier necesidad futura de FFI debe aislarse en una crate específica y justificarse en un ADR; la frontera Rust↔Kotlin está decidida en [ADR-0007](adr/0007-ffi-boundary.md) (UniFFI principal, JNI manual como escape acotado; `tivirust-ffi`, aún no implementada).
 - **Rustdoc y API pública en inglés**, con ejemplos cuando ayuden. La documentación de producto y las decisiones se escriben en español.
 - **Errores tipados** con `Display` y `std::error::Error`; sin `unwrap()`/`expect()` en código de producción, sin pánicos ante entrada de usuario.
 - **Sin I/O oculto:** un parser recibe datos y devuelve dominio o error. La red, disco y reloj se inyectan como puertos en capas superiores.
@@ -176,9 +177,11 @@ El resto de jobs añade:
 8. tests de scripts y `python3 scripts/check-secrets.py` en el job `secrets` (`Secret scanning`);
 9. tests de `tools/sbom` y `python3 tools/sbom/validate_sbom.py --check` (SBOM del workspace), más `python3 tools/sbom/generate_apk_sbom.py --check` y `python3 tools/sbom/validate_apk_sbom.py --check` (SBOM del APK del spike, perfil propio), en el job `sbom` (`SBOM`), que validan esquema, valores derivados y frescura byte a byte de ambos artefactos.
 
-Los checks `DCO`, `Secret scanning`, `SBOM` y `Calidad y documentación` solo bloquean el merge si el owner los exige en el ruleset o la branch protection de GitHub; **el repositorio no configura esa protección y no se afirma configurada**. Los límites de cada script y de los rangos DCO están en [`scripts/README.md`](../scripts/README.md).
+El ruleset activo **`Proteger main`** (configurado el 2026-12-25; [decisiones de continuación](decisions/2026-12-25-continuacion-fase-0.md) CONT-06) exige **pull request** y los checks requeridos **`Calidad y documentación`**, **`DCO`**, **`SBOM`** y **`Secret scanning`**; mantiene `deletion`, `non_fast_forward` y `required_linear_history` y no configura actores de bypass. `required_approving_review_count` es **0** porque el repositorio tiene un único maintainer con cuenta y GitHub no permite autoaprobar: la **revisión independiente sigue siendo requisito de proceso** (`AGENTS.md` y [`workflow.md`](agents/workflow.md)) y se elevará a aprobación obligatoria cuando exista un segundo revisor con permisos. El owner puede modificar el ruleset. Los límites de cada script, de los rangos DCO y del propio ruleset están en [`scripts/README.md`](../scripts/README.md).
 
-La primera ejecución real del workflow (PR #24, run `51762577936`, 2026-12-25) pasó los cuatro jobs con el workflow de la ola 2; en la integración se añade al job `SBOM` la validación del SBOM del APK del spike y los tests de `tools/sbom`; su primera ejecución en GitHub fue el PR #28 (run `51840478446`), en verde. El ruleset/branch protection sigue pendiente de configurar por el owner.
+La primera ejecución real del workflow (PR #24, run `51762577936`, 2026-12-25) pasó los cuatro jobs con el workflow de la ola 2; en la integración se añadió al job `SBOM` la validación del SBOM del APK del spike y los tests de `tools/sbom`. El PR #28 pasó 4/4 jobs en verde en sus runs `51840478446`, `51840712086` y `51842019486`, y el push a `main` tras el merge (`29ddecc`) pasó 4/4 en el run `51845519963`. El ruleset `Proteger main` está activo desde el 2026-12-25; su primera validación real con un PR nuevo será el PR de seguimiento previsto #38 (si se confirma).
+
+El siguiente hito de Fase 0 es la validación en TV real ([runbook](plans/tv-real-validation.md); AG-011 [#29](https://github.com/skttbv/TiviRust/issues/29)); el [plan de Fase 1](plans/phase-1.md) y sus issues están preparados y bloqueados hasta el cierre del gate (AG-010).
 
 Dependabot abre PRs semanales para Cargo y GitHub Actions. Se revisan como cualquier otro cambio.
 
