@@ -1,0 +1,85 @@
+{
+  "seasons": [
+    {
+      "season_number": 1,
+      "name": "Season 1",
+      "cover": "https://cdn.xtream.invalid/series/synthetic-chronicles-s1.jpg",
+      "episode_count": 2
+    },
+    {
+      "season_number": 2,
+      "name": "Season 2, The Return",
+      "cover": "https://cdn.xtream.invalid/series/synthetic-chronicles-s2.jpg",
+      "episode_count": 1
+    }
+  ],
+  "episodes": {
+    "1": [
+      {
+        "id": "700101",
+        "episode_num": 1,
+        "title": "Pilot, The Signal",
+        "container_extension": "mp4",
+        "custom_sid": "synthetic-sid-070101",
+        "added": "1767225600",
+        "season": 1,
+        "direct_source": "https://vod.xtream.invalid/series/synthetic-chronicles/s01e01.mp4",
+        "info": {
+          "tmdb_id": "900101",
+          "releasedate": "2025-09-01",
+          "plot": "Invented episode plot: a test signal appears on every screen in a fictional town.",
+          "duration_secs": 2700,
+          "duration": "00:45:00",
+          "movie_image": "https://cdn.xtream.invalid/series/synthetic-chronicles/s01e01.jpg",
+          "season": 1,
+          "rating": "7.8",
+          "rating_5based": 3.9
+        }
+      },
+      {
+        "id": "700102",
+        "episode_num": 2,
+        "title": "Echoes, Part 2",
+        "container_extension": "mp4",
+        "custom_sid": "synthetic-sid-070102",
+        "added": "1767225600",
+        "season": 1,
+        "direct_source": "https://vod.xtream.invalid/series/synthetic-chronicles/s01e02.mp4",
+        "info": {
+          "tmdb_id": "900102",
+          "releasedate": "2025-09-08",
+          "plot": "Invented episode plot: the signal repeats, but only inside the test fixtures.",
+          "duration_secs": 2700,
+          "duration": "00:45:00",
+          "movie_image": "https://cdn.xtream.invalid/series/synthetic-chronicles/s01e02.jpg",
+          "season": 1,
+          "rating": "8.1",
+          "rating_5based": 4.05
+        }
+      }
+    ],
+    "2": [
+      {
+        "id": "700201",
+        "episode_num": 1,
+        "title": "Season Two, Episode One — 4K",
+        "container_extension": "mkv",
+        "custom_sid": "synthetic-sid-070201",
+        "added": "1768176000",
+        "season": 2,
+        "direct_source": "https://vod.xtream.invalid/series/synthetic-chronicles/s02e01.mkv",
+        "info": {
+          "tmdb_id": "900201",
+          "releasedate": "2025-12-01",
+          "plot": "Invented episode plot: a return to the synthetic archive, now with more commas.",
+          "duration_secs": 3600,
+          "duration": "01:00:00",
+          "movie_image": "https://cdn.xtream.invalid/series/synthetic-chronicles/s02e01.jpg",
+          "season": 2,
+          "rating": "8.4",
+          "rating_5based": 4.2
+        }
+      }
+    ]
+  }
+}

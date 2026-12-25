@@ -6,7 +6,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        Antes de rellenar: lee `AGENTS.md`, `docs/tivimate-reference.md` y `docs/agents/workflow.md`. No incluyas credenciales, listas reales, URLs de proveedores ni capturas con datos personales. Puedes citar la referencia TiviMate (app, APK mod, decompilados, capturas); describe en palabras propias y no pegues código, ficheros de recursos ni cadenas propietarias. Las capturas de referencia sí pueden adjuntarse para comparar.
+        Antes de rellenar: lee `AGENTS.md`, `docs/tivimate-reference.md` y `docs/agents/workflow.md`. No incluyas credenciales, listas reales, URLs de proveedores ni capturas con datos personales. Puedes citar la referencia TiviMate (app, APK mod, decompilados, capturas); describe en palabras propias y no pegues código, ficheros de recursos ni cadenas propietarias. Las capturas de referencia sí pueden adjuntarse para comparar. No se leen informes internos ni análisis de costes. Si la tarea añade dependencias o assets de terceros, declara licencia, fuente, atribución y compatibilidad con GPL-3.0-or-later; el detalle está en `docs/compliance/README.md`. Si la tarea no es de producto pero consultaste TiviMate igualmente, indícalo con pantalla/flujo y fuente.
 
   - type: input
     id: id
@@ -58,7 +58,7 @@ body:
     id: referencia_tivimate
     attributes:
       label: Referencia TiviMate y paridad
-      description: Si toca producto, UX, visual, datos o comportamiento, indica pantalla/flujo/regla, fuente (app, APK mod, decompilado, captura), paridad esperada y desviaciones intencionadas. Si no aplica, escribe "No aplica".
+      description: Si toca producto, UX, visual, datos o comportamiento, indica pantalla/flujo/regla, fuente (app, APK mod, decompilado, captura), paridad esperada y desviaciones intencionadas. Si no aplica, escribe "No aplica"; si has consultado TiviMate igualmente, indícalo con pantalla/flujo y fuente.
       placeholder: "Guía principal, foco y zapping; referencia: app + APK mod; desviaciones: marca y copy propios."
     validations:
       required: true
@@ -98,7 +98,15 @@ body:
     id: riesgos
     attributes:
       label: Riesgos, clean-room y notas
-      description: ¿Hay alguna duda de procedencia, licencia, dato personal o limitación de dispositivo?
+      description: "¿Hay algún riesgo, dato personal o limitación de dispositivo? Las dudas sensibles de procedencia van por el canal privado [PROCEDENCIA], no en un issue público."
+    validations:
+      required: true
+
+  - type: textarea
+    id: licencias_procedencia
+    attributes:
+      label: Licencias, procedencia y privacidad
+      description: ¿La tarea añade dependencias, assets o material de terceros? Indica fuente, versión, licencia, compatibilidad con GPL-3.0-or-later, atribución y si afecta al inventario, avisos o SBOM. ¿Toca credenciales, backups o logs? Revisa docs/compliance/privacy-risk-register.md. Si no aplica, dilo.
     validations:
       required: true
 
@@ -109,7 +117,9 @@ body:
       options:
         - label: He leído AGENTS.md y docs/agents/workflow.md.
           required: true
-        - label: La tarea no requiere credenciales reales ni datos personales; la referencia TiviMate que pueda usar no se copia.
+        - label: La tarea no requiere credenciales reales ni datos personales, ni leer informes internos o análisis de costes; la referencia TiviMate que pueda usar no se copia.
+          required: true
+        - label: Si la tarea incorpora dependencias o assets de terceros, indicaré su licencia, fuente, atribución y compatibilidad con GPL-3.0-or-later; no se usan recursos del APK de TiviMate como assets.
           required: true
         - label: El write scope no se solapa con otra tarea activa (o lo he indicado arriba).
           required: true

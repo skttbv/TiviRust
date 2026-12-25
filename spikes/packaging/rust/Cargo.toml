@@ -1,0 +1,30 @@
+# Spike-only crate: its own workspace root so it never joins the repository
+# workspace (Cargo.toml/Cargo.lock at the repo root are untouched).
+[workspace]
+
+[package]
+name = "tivirust-packaging-spike"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.98"
+license = "GPL-3.0-or-later"
+repository = "https://github.com/skttbv/TiviRust"
+publish = false
+description = "Packaging spike: minimal JNI cdylib around the real tivirust-m3u parser."
+
+[lib]
+name = "tivirust_packaging_spike"
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+tivirust-m3u = { path = "../../../crates/tivirust-m3u" }
+
+[profile.release]
+# Deterministic size/codegen trade-off is left at Cargo defaults on purpose;
+# the reproducibility measurement records what the defaults produce.
+debug = 0
+strip = "debuginfo"
+
+[lints.rust]
+# The JNI entry point is the only unsafe code in this spike (see README).
+unsafe_code = "allow"

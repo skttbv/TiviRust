@@ -1,0 +1,7 @@
+#EXTM3U
+#EXTINF:-1 tvg-id="news.one" group-title="News",Query & Fragment
+https://stream.xtream.invalid/live/101.m3u8?token=synthetic-token-ag009&quality=1080p#t=10
+#EXTINF:-1 tvg-id="radio.one" group-title="Radio",Radio With Port
+   https://radio.invalid:8443/live/local-radio?user=synthetic_user_ag009&pass=synthetic-pass-not-a-secret#now   
+#EXTINF:-1 tvg-id="edge.one" group-title="Test TLD",Test TLD Stream
+https://edge.test/stream/42.ts?session=synthetic-session-ag009

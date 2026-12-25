@@ -1,0 +1,215 @@
+{
+  "schema": "tivirust-apk-artifacts-v1",
+  "profile": "tivirust-apk-cdx-1.5-subset-v1",
+  "spike": {
+    "applicationId": "dev.tivirust.spike.packaging",
+    "versionName": "0.1.0-spike",
+    "versionCode": 1,
+    "license": "GPL-3.0-or-later"
+  },
+  "artifact_selection": {
+    "policy": "APK hashes are those of clean build run2. Clean build run1 produced the same signed and unsigned bytes for both ABIs. APKs are not versioned in Git; this file is the versioned snapshot of the real build outputs.",
+    "versioned": false,
+    "source": "spikes/packaging/build.sh",
+    "evidence": "local/wave2-ffi/evidence/packaging"
+  },
+  "reproducibility": {
+    "byte_identical": true,
+    "builds_compared": [
+      "run1",
+      "run2"
+    ],
+    "signed_apk_identical": true,
+    "unsigned_apk_identical": true,
+    "zip_timestamp": "1981-01-01 01:01:02 DOS (unzip shows 01-01-1981 01:01)",
+    "vcs_metadata": "Not embedded: vcsInfo.include = false in the release build type; META-INF/version-control-info.textproto is absent from both APKs (16 entries each). Without this option a worktree reports NO_SUPPORTED_VCS_FOUND while a normal checkout/CI could embed the commit SHA.",
+    "scope": "Same host (macOS 27.2.1 arm64), same worktree, same pinned toolchain and same development key; clean builds delete project build outputs and the Cargo target directory but keep dependency caches. Cross-host and cross-toolchain reproducibility were not verified.",
+    "signing_notes": "AGP release output is unsigned. An earlier trial using AGP integrated signing (RSA 3072, v1+v2) differed in 338 bytes confined to the v2 APK Signing Block; ZIP entry content, order and timestamps were identical. Final APKs are signed externally with apksigner (RSA PKCS#1 v1.5, v2 only).",
+    "evidence": "local/wave2-ffi/evidence/packaging/reproducibility-run1-vs-run2.txt"
+  },
+  "builds": [
+    {
+      "id": "run1",
+      "started_utc": "2026-12-25T09:12:24Z",
+      "finished_utc": "2026-12-25T09:12:40Z",
+      "seconds": {
+        "total": 16,
+        "rust": 2,
+        "gradle": 13
+      },
+      "artifacts": {
+        "arm64-v8a": {
+          "bytes": 1160475,
+          "sha256": "2d10abdb5d367c98e9c94921f0d5e6c9ee53333925e051993445d685dd73de27"
+        },
+        "armeabi-v7a": {
+          "bytes": 1017117,
+          "sha256": "b33f731fde15e27fb48b4e58cb651d942489e3426fbc513376bb4aabdf9a6c45"
+        }
+      },
+      "unsigned": {
+        "arm64-v8a": {
+          "bytes": 1154475,
+          "sha256": "8882b864eb63e52a2fe6d78c1214a6f5be054c98d98f76b43352a53abe58188f"
+        },
+        "armeabi-v7a": {
+          "bytes": 1010861,
+          "sha256": "059917b3daed2319c6ffd5f82a02e60ba2c84a201c322c366279f2c05b5c5eff"
+        }
+      }
+    },
+    {
+      "id": "run2",
+      "started_utc": "2026-12-25T09:12:44Z",
+      "finished_utc": "2026-12-25T09:12:59Z",
+      "seconds": {
+        "total": 15,
+        "rust": 1,
+        "gradle": 13
+      },
+      "artifacts": {
+        "arm64-v8a": {
+          "bytes": 1160475,
+          "sha256": "2d10abdb5d367c98e9c94921f0d5e6c9ee53333925e051993445d685dd73de27"
+        },
+        "armeabi-v7a": {
+          "bytes": 1017117,
+          "sha256": "b33f731fde15e27fb48b4e58cb651d942489e3426fbc513376bb4aabdf9a6c45"
+        }
+      },
+      "unsigned": {
+        "arm64-v8a": {
+          "bytes": 1154475,
+          "sha256": "8882b864eb63e52a2fe6d78c1214a6f5be054c98d98f76b43352a53abe58188f"
+        },
+        "armeabi-v7a": {
+          "bytes": 1010861,
+          "sha256": "059917b3daed2319c6ffd5f82a02e60ba2c84a201c322c366279f2c05b5c5eff"
+        }
+      }
+    }
+  ],
+  "artifacts": [
+    {
+      "bom_ref": "artifact:tivirust-apk:arm64-v8a",
+      "name": "tivirust-packaging-spike-arm64-v8a.apk",
+      "abi": "arm64-v8a",
+      "bytes": 1160475,
+      "sha256": "2d10abdb5d367c98e9c94921f0d5e6c9ee53333925e051993445d685dd73de27",
+      "selected_build": "run2",
+      "signature": {
+        "scheme": "APK Signature Scheme v2 only",
+        "key_algorithm": "RSA",
+        "key_bits": 3072,
+        "v1": false,
+        "v2": true,
+        "v3": false,
+        "v4": false,
+        "certificate_sha256": "c74b554d946060653fc6aa2e28d126ad608e3467599c01587737e3d7a4168b5a"
+      },
+      "native_library": {
+        "path": "lib/arm64-v8a/libtivirust_packaging_spike.so",
+        "bytes": 516608,
+        "sha256": "16c3fb07fafb59adf28460488a341968eae49c51653073d2c680ebb87646d5f3"
+      },
+      "classes_dex": {
+        "path": "classes.dex",
+        "bytes": 2048676,
+        "sha256": "bb7f18ed792cca8d5172f56d980eff088880795f171f7a90af58dc78559d54c0"
+      },
+      "entry_count": 16,
+      "evidence": "local/wave2-ffi/evidence/packaging/inspect/arm64-v8a/"
+    },
+    {
+      "bom_ref": "artifact:tivirust-apk:armeabi-v7a",
+      "name": "tivirust-packaging-spike-armeabi-v7a.apk",
+      "abi": "armeabi-v7a",
+      "bytes": 1017117,
+      "sha256": "b33f731fde15e27fb48b4e58cb651d942489e3426fbc513376bb4aabdf9a6c45",
+      "selected_build": "run2",
+      "signature": {
+        "scheme": "APK Signature Scheme v2 only",
+        "key_algorithm": "RSA",
+        "key_bits": 3072,
+        "v1": false,
+        "v2": true,
+        "v3": false,
+        "v4": false,
+        "certificate_sha256": "c74b554d946060653fc6aa2e28d126ad608e3467599c01587737e3d7a4168b5a"
+      },
+      "native_library": {
+        "path": "lib/armeabi-v7a/libtivirust_packaging_spike.so",
+        "bytes": 372992,
+        "sha256": "a0aef76c46338bf6ddfbb1e8ad6f7890b9b649bfca0c4b2a3a415ae95bb7d3a0"
+      },
+      "classes_dex": {
+        "path": "classes.dex",
+        "bytes": 2048676,
+        "sha256": "bb7f18ed792cca8d5172f56d980eff088880795f171f7a90af58dc78559d54c0"
+      },
+      "entry_count": 16,
+      "evidence": "local/wave2-ffi/evidence/packaging/inspect/armeabi-v7a/"
+    }
+  ],
+  "inspection": {
+    "dex_packages": {
+      "dev.tivirust.spike.packaging": {
+        "declared_classes": 21,
+        "methods": 24,
+        "bytes": 2395
+      },
+      "kotlin": {
+        "declared_classes": 10307,
+        "methods": 11349,
+        "bytes": 920859
+      },
+      "org.jetbrains.annotations": {
+        "declared_classes": 5,
+        "methods": 5,
+        "bytes": 610
+      },
+      "org.intellij.lang.annotations": {
+        "declared_classes": 18,
+        "methods": 18,
+        "bytes": 2112
+      }
+    },
+    "dex_total_declared_classes": 10351,
+    "dex_identical_across_abis": true,
+    "classes_dex": {
+      "path": "classes.dex",
+      "bytes": 2048676,
+      "sha256": "bb7f18ed792cca8d5172f56d980eff088880795f171f7a90af58dc78559d54c0"
+    },
+    "artifact_entry_counts": {
+      "arm64-v8a": 16,
+      "armeabi-v7a": 16
+    },
+    "manifest": {
+      "package": "dev.tivirust.spike.packaging",
+      "versionCode": 1,
+      "versionName": "0.1.0-spike",
+      "minSdk": 24,
+      "targetSdk": 35,
+      "compileSdk": 35,
+      "permissions": []
+    },
+    "native_libraries": {
+      "arm64-v8a": {
+        "path": "lib/arm64-v8a/libtivirust_packaging_spike.so",
+        "bytes": 516608,
+        "sha256": "16c3fb07fafb59adf28460488a341968eae49c51653073d2c680ebb87646d5f3"
+      },
+      "armeabi-v7a": {
+        "path": "lib/armeabi-v7a/libtivirust_packaging_spike.so",
+        "bytes": 372992,
+        "sha256": "a0aef76c46338bf6ddfbb1e8ad6f7890b9b649bfca0c4b2a3a415ae95bb7d3a0"
+      }
+    },
+    "tools_observed_in_apk": {
+      "app_metadata.androidGradlePluginVersion": "8.7.3",
+      "kotlin_tooling_metadata.buildSystemVersion": "8.9",
+      "kotlin_tooling_metadata.buildPluginVersion": "2.1.20"
+    }
+  }
+}

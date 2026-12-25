@@ -1,0 +1,26 @@
+[package]
+name = "tivirust-jni-spike"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.98"
+license = "GPL-3.0-or-later"
+publish = false
+description = "Hand-written JNI glue for the TiviRust FFI boundary spike (AG-003)."
+
+[lib]
+name = "tivirust_jni_spike"
+crate-type = ["cdylib"]
+path = "src/lib.rs"
+
+# Standalone workspace: this spike must not become a member of the root
+# workspace or touch the root Cargo.toml / Cargo.lock.
+[workspace]
+
+[dependencies]
+# Pinned directly; transitive crates are pinned by Cargo.lock.
+jni = "=0.21.1"
+tivirust-m3u = { path = "../../../../crates/tivirust-m3u" }
+
+# Release profile: Cargo defaults (opt-level 3, panic = "unwind"). Unwinding is
+# required for catch_unwind at the FFI boundary; debug symbols are stripped by
+# build.sh with the NDK llvm-strip.

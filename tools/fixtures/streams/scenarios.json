@@ -1,0 +1,1484 @@
+{
+  "schema": "tivirust.fixtures.streams.scenarios.v1",
+  "area": "streams",
+  "seed": 20261224,
+  "loopback": {
+    "host": "127.0.0.1",
+    "port": 8765,
+    "base_url": "http://127.0.0.1:8765/"
+  },
+  "generator": "tools/fixtures/streams/generate.py",
+  "server": "tools/fixtures/streams/serve.py",
+  "policy": {
+    "allowed_url_hosts": [
+      "127.0.0.1:8765"
+    ],
+    "allowed_reserved_domain_suffixes": [
+      ".invalid",
+      ".test"
+    ],
+    "loopback_only_for_streams": true,
+    "real_domains_forbidden": true,
+    "network_access_during_generation": false,
+    "note": "Todas las URL de escenario son loopback 127.0.0.1:8765 o dominios reservados .invalid/.test; el generador y --check no abren red ni resuelven DNS."
+  },
+  "media": {
+    "synthetic": true,
+    "video": "ffmpeg lavfi testsrc2 + filtro hue (patrón de barras/movimiento generado, sin material de terceros)",
+    "audio": "ffmpeg lavfi sine (tono puro); sin voces, música ni contenido de terceros",
+    "subtitles": "Texto inventado en español; se genera desde generate.py",
+    "catchup": "Esquema propio inventado (tivirust.fixtures.catchup.v1); no es una API de proveedor",
+    "note": "La semilla 20261224 identifica el dataset; la generación no usa aleatoriedad ni el reloj."
+  },
+  "expected_counts": {
+    "scenarios": 26,
+    "playable": 20,
+    "error": 4,
+    "recovery": 2
+  },
+  "scenarios": [
+    {
+      "id": "S01",
+      "slug": "hls-live-1080p-avc-aac",
+      "title": "HLS en directo · 1080p25 · H.264 High + AAC estéreo",
+      "family": "hls-live",
+      "category": "live",
+      "protocol": "HLS",
+      "container": "MPEG-TS (HLS)",
+      "expected": "playable",
+      "failure_mode": null,
+      "url": "http://127.0.0.1:8765/hls/live-1080p-avc-aac/index.m3u8",
+      "path": "/hls/live-1080p-avc-aac/index.m3u8",
+      "auxiliary_urls": [],
+      "duration_seconds": 20,
+      "live": true,
+      "video": {
+        "codec": "h264",
+        "label": "H.264 High",
+        "profile": "High",
+        "width": 1920,
+        "height": 1080,
+        "fps": 25,
+        "pix_fmt": "yuv420p"
+      },
+      "audio": [
+        {
+          "codec": "aac",
+          "label": "AAC-LC estéreo",
+          "profile": "LC",
+          "channels": 2,
+          "channel_layout": "stereo",
+          "sample_rate": 48000,
+          "language": "spa",
+          "role": "main",
+          "default": true
+        }
+      ],
+      "subtitles": [],
+      "variants": [],
+      "fault": null,
+      "synthetic_source": {
+        "pattern": "testsrc2",
+        "hue_deg": 0,
+        "tone_hz": 440
+      },
+      "expected_behavior": "Hipótesis: un reproductor con HLS/MPEG-TS debe arrancar, mostrar el patrón 1080p y reproducir el tono AAC estéreo. La playlist no lleva #EXT-X-ENDLIST y el servidor devuelve siempre la misma ventana finita de 20 s (5×4 s): al agotarla, el reproductor puede quedar esperando actualizaciones o cerrar según su política de directo. No es un directo infinito; para 1 h, ver recetas del README.",
+      "notes": "Playlist viva sintética y finita (sin ENDLIST). El número de segmentos no crece; no se simula una ventana deslizante. Los segmentos TS empiezan en PTS ≈ 0,02 s y son continuos.",
+      "artifacts": [
+        "hls/live-1080p-avc-aac/index.m3u8",
+        "hls/live-1080p-avc-aac/seg-000.ts",
+        "hls/live-1080p-avc-aac/seg-001.ts",
+        "hls/live-1080p-avc-aac/seg-002.ts",
+        "hls/live-1080p-avc-aac/seg-003.ts",
+        "hls/live-1080p-avc-aac/seg-004.ts"
+      ]
+    },
+    {
+      "id": "S02",
+      "slug": "hls-live-4k-hevc-ac3",
+      "title": "HLS en directo · 4K UHD (3840×2160) · HEVC Main + AC-3 5.1",
+      "family": "hls-live",
+      "category": "live",
+      "protocol": "HLS",
+      "container": "MPEG-TS (HLS)",
+      "expected": "playable",
+      "failure_mode": null,
+      "url": "http://127.0.0.1:8765/hls/live-4k-hevc-ac3/index.m3u8",
+      "path": "/hls/live-4k-hevc-ac3/index.m3u8",
+      "auxiliary_urls": [],
+      "duration_seconds": 12,
+      "live": true,
+      "video": {
+        "codec": "hevc",
+        "label": "HEVC Main",
+        "profile": "Main",
+        "width": 3840,
+        "height": 2160,
+        "fps": 25,
+        "pix_fmt": "yuv420p"
+      },
+      "audio": [
+        {
+          "codec": "ac3",
+          "label": "AC-3 5.1",
+          "channels": 6,
+          "channel_layout": "5.1",
+          "sample_rate": 48000,
+          "language": "spa",
+          "role": "main",
+          "default": true
+        }
+      ],
+      "subtitles": [],
+      "variants": [],
+      "fault": null,
+      "synthetic_source": {
+        "pattern": "testsrc2",
+        "hue_deg": 40,
+        "tone_hz": 330
+      },
+      "expected_behavior": "Hipótesis: requiere decodificador HEVC hasta 4K y audio AC-3 5.1; si el dispositivo carece de alguno, el escenario puede fallar o quedarse sin audio (información válida para AG-002). Ventana finita de 12 s (3×4 s) sin #EXT-X-ENDLIST, igual que S01.",
+      "notes": "Depende de decodificadores del dispositivo; ffprobe solo acredita el contenido de los archivos. El audio AC-3 5.1 se sintetiza remezclando un seno mono a 5.1.",
+      "artifacts": [
+        "hls/live-4k-hevc-ac3/index.m3u8",
+        "hls/live-4k-hevc-ac3/seg-000.ts",
+        "hls/live-4k-hevc-ac3/seg-001.ts",
+        "hls/live-4k-hevc-ac3/seg-002.ts"
+      ]
+    },
+    {
+      "id": "S03",
+      "slug": "hls-vod-1080p-avc-aac-subs",
+      "title": "HLS VOD · 1080p25 · H.264 High + AAC estéreo + subtítulos WebVTT (spa)",
+      "family": "hls-vod",
+      "category": "vod",
+      "protocol": "HLS",
+      "container": "MPEG-TS (HLS) + WebVTT (HLS)",
+      "expected": "playable",
+      "failure_mode": null,
+      "url": "http://127.0.0.1:8765/hls/vod-1080p-avc-aac-subs/master.m3u8",
+      "path": "/hls/vod-1080p-avc-aac-subs/master.m3u8",
+      "auxiliary_urls": [],
+      "duration_seconds": 8,
+      "live": false,
+      "video": {
+        "codec": "h264",
+        "label": "H.264 High",
+        "profile": "High",
+        "width": 1920,
+        "height": 1080,
+        "fps": 25,
+        "pix_fmt": "yuv420p"
+      },
+      "audio": [
+        {
+          "codec": "aac",
+          "label": "AAC-LC estéreo",
+          "profile": "LC",
+          "channels": 2,
+          "channel_layout": "stereo",
+          "sample_rate": 48000,
+          "language": "spa",
+          "role": "main",
+          "default": true
+        }
+      ],
+      "subtitles": [
+        {
+          "type": "webvtt",
+          "delivery": "in-band-hls",
+          "language": "spa",
+          "label": "Español (WebVTT)",
+          "group": "subs",
+          "playlist": "hls/vod-1080p-avc-aac-subs/subs/index.m3u8",
+          "segments": [
+            "hls/vod-1080p-avc-aac-subs/subs/sub-000.vtt",
+            "hls/vod-1080p-avc-aac-subs/subs/sub-001.vtt"
+          ]
+        }
+      ],
+      "variants": [],
+      "fault": null,
+      "synthetic_source": {
+        "pattern": "testsrc2",
+        "hue_deg": 80,
+        "tone_hz": 520
+      },
+      "expected_behavior": "Hipótesis: el máster anuncia una rendición de subtítulos WebVTT (grupo «subs») con dos segmentos .vtt; el reproductor debería ofrecer la pista «Español (WebVTT)» y mostrar dos frases sintéticas entre 0,5–3,5 s y 4,2–7,5 s. La alineación fina de X-TIMESTAMP-MAP y el render de WebVTT no están verificados en Media3.",
+      "notes": "WebVTT por segmentos con X-TIMESTAMP-MAP (MPEGTS 0 y 360000) y texto inventado; los segmentos TS empiezan en PTS ≈ 0,02 s, por lo que el mapa de tiempos es casi equivalente a la línea de tiempo de la playlist.",
+      "artifacts": [
+        "hls/vod-1080p-avc-aac-subs/master.m3u8",
+        "hls/vod-1080p-avc-aac-subs/subs/index.m3u8",
+        "hls/vod-1080p-avc-aac-subs/subs/sub-000.vtt",
+        "hls/vod-1080p-avc-aac-subs/subs/sub-001.vtt",
+        "hls/vod-1080p-avc-aac-subs/video/index.m3u8",
+        "hls/vod-1080p-avc-aac-subs/video/seg-000.ts",
+        "hls/vod-1080p-avc-aac-subs/video/seg-001.ts"
+      ]
+    },
+    {
+      "id": "S04",
+      "slug": "hls-vod-4k-hevc-aac51-fmp4",
+      "title": "HLS VOD fMP4 · 4K UHD · HEVC Main + AAC 5.1 con EXT-X-MAP",
+      "family": "hls-vod",
+      "category": "vod",
+      "protocol": "HLS",
+      "container": "fMP4 (HLS/CMAF, EXT-X-MAP)",
+      "expected": "playable",
+      "failure_mode": null,
+      "url": "http://127.0.0.1:8765/hls/vod-4k-hevc-aac51-fmp4/master.m3u8",
+      "path": "/hls/vod-4k-hevc-aac51-fmp4/master.m3u8",
+      "auxiliary_urls": [],
+      "duration_seconds": 8,
+      "live": false,
+      "video": {
+        "codec": "hevc",
+        "label": "HEVC Main",
+        "profile": "Main",
+        "width": 3840,
+        "height": 2160,
+        "fps": 25,
+        "pix_fmt": "yuv420p"
+      },
+      "audio": [
+        {
+          "codec": "aac",
+          "label": "AAC-LC 5.1",
+          "profile": "LC",
+          "channels": 6,
+          "channel_layout": "5.1",
+          "sample_rate": 48000,
+          "language": "spa",
+          "role": "main",
+          "default": true
+        }
+      ],
+      "subtitles": [],
+      "variants": [],
+      "fault": null,
+      "synthetic_source": {
+        "pattern": "testsrc2",
+        "hue_deg": 120,
+        "tone_hz": 620
+      },
+      "expected_behavior": "Hipótesis: el máster apunta a una playlist fMP4 con #EXT-X-MAP:URI=\"init.mp4\"; requiere HEVC 4K y AAC 5.1. Sirve para comparar la ruta fMP4/CMAF frente a segmentos MPEG-TS. Si el dispositivo no decodifica HEVC 4K o AAC 5.1, fallará o quedará sin audio.",
+      "notes": "Segmentos .m4s + init.mp4 generados con el muxer HLS de ffmpeg; ffprobe acredita contenedor, códecs y resolución.",
+      "artifacts": [
+        "hls/vod-4k-hevc-aac51-fmp4/master.m3u8",
+        "hls/vod-4k-hevc-aac51-fmp4/video/index.m3u8",
+        "hls/vod-4k-hevc-aac51-fmp4/video/init.mp4",
+        "hls/vod-4k-hevc-aac51-fmp4/video/seg-000.m4s",
+        "hls/vod-4k-hevc-aac51-fmp4/video/seg-001.m4s"
+      ]
+    },
+    {
+      "id": "S05",
+      "slug": "hls-vod-abr-1080p-720p-avc-aac",
+      "title": "HLS VOD ABR · variantes 1080p25 y 720p25 · H.264 High + AAC estéreo",
+      "family": "hls-vod",
+      "category": "vod",
+      "protocol": "HLS",
+      "container": "MPEG-TS (HLS)",
+      "expected": "playable",
+      "failure_mode": null,
+      "url": "http://127.0.0.1:8765/hls/vod-abr-1080p-720p-avc-aac/master.m3u8",
+      "path": "/hls/vod-abr-1080p-720p-avc-aac/master.m3u8",
+      "auxiliary_urls": [],
+      "duration_seconds": 8,
+      "live": false,
+      "video": {
+        "codec": "h264",
+        "label": "H.264 High",
+        "profile": "High",
+        "width": 1920,
+        "height": 1080,
+        "fps": 25,
+        "pix_fmt": "yuv420p"
+      },
+      "audio": [
+        {
+          "codec": "aac",
+          "label": "AAC-LC estéreo",
+          "profile": "LC",
+          "channels": 2,
+          "channel_layout": "stereo",
+          "sample_rate": 48000,
+          "language": "spa",
+          "role": "main",
+          "default": true
+        }
+      ],
+      "subtitles": [],
+      "variants": [
+        {
+          "id": "1080p",
+          "width": 1920,
+          "height": 1080,
+          "fps": 25,
+          "video_codec": "h264",
+          "playlist": "hls/vod-abr-1080p-720p-avc-aac/v1080/index.m3u8"
+        },
+        {
+          "id": "720p",
+          "width": 1280,
+          "height": 720,
+          "fps": 25,
+          "video_codec": "h264",
+          "playlist": "hls/vod-abr-1080p-720p-avc-aac/v720/index.m3u8"
+        }
+      ],
+      "fault": null,
+      "synthetic_source": {
+        "pattern": "testsrc2",
+        "hue_deg": 160,
+        "tone_hz": 700
+      },
+      "expected_behavior": "Hipótesis: el máster ofrece dos variantes (1080p y 720p) con BANDWIDTH y CODECS distintos; el reproductor elige una y podría conmutar según su política ABR. Ambas apuntan a playlists VOD de 8 s con H.264 y AAC estéreo. No se simulan cambios de ancho de banda.",
+      "notes": "ABR sintético de dos variantes; sin limitación de tasa ni cambios de red.",
+      "artifacts": [
+        "hls/vod-abr-1080p-720p-avc-aac/master.m3u8",
+        "hls/vod-abr-1080p-720p-avc-aac/v1080/index.m3u8",
+        "hls/vod-abr-1080p-720p-avc-aac/v1080/seg-000.ts",
+        "hls/vod-abr-1080p-720p-avc-aac/v1080/seg-001.ts",
+        "hls/vod-abr-1080p-720p-avc-aac/v720/index.m3u8",
+        "hls/vod-abr-1080p-720p-avc-aac/v720/seg-000.ts",
+        "hls/vod-abr-1080p-720p-avc-aac/v720/seg-001.ts"
+      ]
+    },
+    {
+      "id": "S06",
+      "slug": "hls-vod-1080p-multiaudio",
+      "title": "HLS VOD multiaudio · 1080p25 · H.264 High + AAC estéreo (spa) y AAC 5.1 (eng) separados",
+      "family": "hls-vod",
+      "category": "vod",
+      "protocol": "HLS",
+      "container": "MPEG-TS (HLS)",
+      "expected": "playable",
+      "failure_mode": null,
+      "url": "http://127.0.0.1:8765/hls/vod-1080p-multiaudio/master.m3u8",
+      "path": "/hls/vod-1080p-multiaudio/master.m3u8",
+      "auxiliary_urls": [],
+      "duration_seconds": 8,
+      "live": false,
+      "video": {
+        "codec": "h264",
+        "label": "H.264 High",
+        "profile": "High",
+        "width": 1920,
+        "height": 1080,
+        "fps": 25,
+        "pix_fmt": "yuv420p"
+      },
+      "audio": [
+        {
+          "codec": "aac",
+          "label": "AAC-LC estéreo",
+          "profile": "LC",
+          "channels": 2,
+          "channel_layout": "stereo",
+          "sample_rate": 48000,
+          "language": "spa",
+          "role": "alternate",
+          "default": true,
+          "name": "Español (estéreo)",
+          "group": "aud",
+          "playlist": "hls/vod-1080p-multiaudio/audio-es/index.m3u8"
+        },
+        {
+          "codec": "aac",
+          "label": "AAC-LC 5.1",
+          "profile": "LC",
+          "channels": 6,
+          "channel_layout": "5.1",
+          "sample_rate": 48000,
+          "language": "eng",
+          "role": "alternate",
+          "default": false,
+          "name": "Original (5.1)",
+          "group": "aud",
+          "playlist": "hls/vod-1080p-multiaudio/audio-en/index.m3u8"
+        }
+      ],
+      "subtitles": [],
+      "variants": [],
+      "fault": null,
+      "synthetic_source": {
+        "pattern": "testsrc2",
+        "hue_deg": 200,
+        "tone_hz": 780
+      },
+      "expected_behavior": "Hipótesis: el máster declara dos rendiciones de audio separadas (AAC estéreo spa, por defecto, y AAC 5.1 eng) y un vídeo sin audio muxado; el reproductor debería listar dos pistas de audio y permitir cambiar entre ellas. Las rendiciones de audio duran ≈7,92 s (dos segmentos) frente a 8,0 s del vídeo.",
+      "notes": "Audio separado en HLS (TS solo-audio) con duración 7,9 s para evitar un segmento residual de 0,02 s; vídeo sin audio. La duración ligeramente distinta es intencionada y debe tolerarse. Para distinguir las pistas al cambiar de audio, audio-es usa un tono de 780 Hz y audio-en uno de 880 Hz.",
+      "artifacts": [
+        "hls/vod-1080p-multiaudio/audio-en/index.m3u8",
+        "hls/vod-1080p-multiaudio/audio-en/seg-000.ts",
+        "hls/vod-1080p-multiaudio/audio-en/seg-001.ts",
+        "hls/vod-1080p-multiaudio/audio-es/index.m3u8",
+        "hls/vod-1080p-multiaudio/audio-es/seg-000.ts",
+        "hls/vod-1080p-multiaudio/audio-es/seg-001.ts",
+        "hls/vod-1080p-multiaudio/master.m3u8",
+        "hls/vod-1080p-multiaudio/video/index.m3u8",
+        "hls/vod-1080p-multiaudio/video/seg-000.ts",
+        "hls/vod-1080p-multiaudio/video/seg-001.ts"
+      ]
+    },
+    {
+      "id": "S07",
+      "slug": "mpegts-progressive-1080p-avc-mp2",
+      "title": "MPEG-TS progresivo · 1080p25 · H.264 High + MP2 estéreo",
+      "family": "mpegts-progressive",
+      "category": "progressive",
+      "protocol": "HTTP progresivo (MPEG-TS)",
+      "container": "MPEG-TS",
+      "expected": "playable",
+      "failure_mode": null,
+      "url": "http://127.0.0.1:8765/ts/progressive-1080p-avc-mp2.ts",
+      "path": "/ts/progressive-1080p-avc-mp2.ts",
+      "auxiliary_urls": [],
+      "duration_seconds": 10,
+      "live": false,
+      "video": {
+        "codec": "h264",
+        "label": "H.264 High",
+        "profile": "High",
+        "width": 1920,
+        "height": 1080,
+        "fps": 25,
+        "pix_fmt": "yuv420p"
+      },
+      "audio": [
+        {
+          "codec": "mp2",
+          "label": "MPEG-1 Layer II (MP2) estéreo",
+          "channels": 2,
+          "channel_layout": "stereo",
+          "sample_rate": 48000,
+          "language": "spa",
+          "role": "main",
+          "default": true
+        }
+      ],
+      "subtitles": [],
+      "variants": [],
+      "fault": null,
+      "synthetic_source": {
+        "pattern": "testsrc2",
+        "hue_deg": 240,
+        "tone_hz": 860
+      },
+      "expected_behavior": "Hipótesis: descarga progresiva de un único .ts (10 s) con H.264 y MP2; el reproductor debe detectar PAT/PMT y reproducir. El soporte de MP2 depende del decodificador de audio del dispositivo; si no existe, puede haber vídeo sin audio o error. El servidor admite Range para seek.",
+      "notes": "MP2 es un códec heredado; se incluye para probar la dependencia del decodificador. El contenedor es MPEG-TS, no HLS.",
+      "artifacts": [
+        "ts/progressive-1080p-avc-mp2.ts"
+      ]
+    },
+    {
+      "id": "S08",
+      "slug": "mpegts-progressive-1080p-hevc-aac51",
+      "title": "MPEG-TS progresivo · 1080p25 · HEVC Main + AAC 5.1",
+      "family": "mpegts-progressive",
+      "category": "progressive",
+      "protocol": "HTTP progresivo (MPEG-TS)",
+      "container": "MPEG-TS",
+      "expected": "playable",
+      "failure_mode": null,
+      "url": "http://127.0.0.1:8765/ts/progressive-1080p-hevc-aac51.ts",
+      "path": "/ts/progressive-1080p-hevc-aac51.ts",
+      "auxiliary_urls": [],
+      "duration_seconds": 8,
+      "live": false,
+      "video": {
+        "codec": "hevc",
+        "label": "HEVC Main",
+        "profile": "Main",
+        "width": 1920,
+        "height": 1080,
+        "fps": 25,
+        "pix_fmt": "yuv420p"
+      },
+      "audio": [
+        {
+          "codec": "aac",
+          "label": "AAC-LC 5.1",
+          "profile": "LC",
+          "channels": 6,
+          "channel_layout": "5.1",
+          "sample_rate": 48000,
+          "language": "spa",
+          "role": "main",
+          "default": true
+        }
+      ],
+      "subtitles": [],
+      "variants": [],
+      "fault": null,
+      "synthetic_source": {
+        "pattern": "testsrc2",
+        "hue_deg": 280,
+        "tone_hz": 940
+      },
+      "expected_behavior": "Hipótesis: .ts único (8 s) con HEVC y AAC 5.1; el reproductor debe detectar los flujos por PAT/PMT. Depende de decodificador HEVC y de salida 5.1 del dispositivo.",
+      "notes": "Depende de decodificadores; no es HLS. AAC 5.1 obtenido remezclando un seno mono a 5.1.",
+      "artifacts": [
+        "ts/progressive-1080p-hevc-aac51.ts"
+      ]
+    },
+    {
+      "id": "S09",
+      "slug": "vod-mp4-1080p-avc-aac-movtext",
+      "title": "VOD MP4 faststart · 1080p25 · H.264 High + AAC estéreo + mov_text (spa)",
+      "family": "vod-mp4",
+      "category": "vod",
+      "protocol": "HTTP progresivo (MP4 faststart)",
+      "container": "MP4 (moov antes de mdat)",
+      "expected": "playable",
+      "failure_mode": null,
+      "url": "http://127.0.0.1:8765/vod/movie-1080p-avc-aac-movtext.mp4",
+      "path": "/vod/movie-1080p-avc-aac-movtext.mp4",
+      "auxiliary_urls": [],
+      "duration_seconds": 8,
+      "live": false,
+      "video": {
+        "codec": "h264",
+        "label": "H.264 High",
+        "profile": "High",
+        "width": 1920,
+        "height": 1080,
+        "fps": 25,
+        "pix_fmt": "yuv420p"
+      },
+      "audio": [
+        {
+          "codec": "aac",
+          "label": "AAC-LC estéreo",
+          "profile": "LC",
+          "channels": 2,
+          "channel_layout": "stereo",
+          "sample_rate": 48000,
+          "language": "spa",
+          "role": "main",
+          "default": true
+        }
+      ],
+      "subtitles": [
+        {
+          "type": "mov_text",
+          "delivery": "embedded",
+          "language": "spa",
+          "label": "Español (mov_text)"
+        }
+      ],
+      "variants": [],
+      "fault": null,
+      "synthetic_source": {
+        "pattern": "testsrc2",
+        "hue_deg": 320,
+        "tone_hz": 1020
+      },
+      "expected_behavior": "Hipótesis: MP4 con moov al inicio (faststart) para arranque y seek progresivos; pista de subtítulos mov_text en español con dos frases sintéticas (0,5–3,5 s y 4,2–7,5 s). El soporte de mov_text y su render dependen del reproductor.",
+      "notes": "Faststart verificado a nivel de átomos (moov antes de mdat); la extracción de mov_text se comprueba con ffmpeg en la validación. Reproducción no verificada.",
+      "artifacts": [
+        "vod/movie-1080p-avc-aac-movtext.mp4"
+      ]
+    },
+    {
+      "id": "S10",
+      "slug": "vod-mp4-1080p-avc-ac3-sidecar",
+      "title": "VOD MP4 faststart · 1080p25 · H.264 High + AC-3 5.1 + sidecar SRT/WebVTT (spa)",
+      "family": "vod-mp4",
+      "category": "vod",
+      "protocol": "HTTP progresivo (MP4 faststart)",
+      "container": "MP4 (moov antes de mdat) + sidecars SRT/WebVTT",
+      "expected": "playable",
+      "failure_mode": null,
+      "url": "http://127.0.0.1:8765/vod/movie-1080p-avc-ac3.mp4",
+      "path": "/vod/movie-1080p-avc-ac3.mp4",
+      "auxiliary_urls": [
+        "http://127.0.0.1:8765/vod/movie-1080p-avc-ac3.es.srt",
+        "http://127.0.0.1:8765/vod/movie-1080p-avc-ac3.es.vtt"
+      ],
+      "duration_seconds": 8,
+      "live": false,
+      "video": {
+        "codec": "h264",
+        "label": "H.264 High",
+        "profile": "High",
+        "width": 1920,
+        "height": 1080,
+        "fps": 25,
+        "pix_fmt": "yuv420p"
+      },
+      "audio": [
+        {
+          "codec": "ac3",
+          "label": "AC-3 5.1",
+          "channels": 6,
+          "channel_layout": "5.1",
+          "sample_rate": 48000,
+          "language": "spa",
+          "role": "main",
+          "default": true
+        }
+      ],
+      "subtitles": [
+        {
+          "type": "srt",
+          "delivery": "sidecar",
+          "language": "spa",
+          "label": "Español (SRT)",
+          "path": "vod/movie-1080p-avc-ac3.es.srt"
+        },
+        {
+          "type": "webvtt",
+          "delivery": "sidecar",
+          "language": "spa",
+          "label": "Español (WebVTT)",
+          "path": "vod/movie-1080p-avc-ac3.es.vtt"
+        }
+      ],
+      "variants": [],
+      "fault": null,
+      "synthetic_source": {
+        "pattern": "testsrc2",
+        "hue_deg": 20,
+        "tone_hz": 1100
+      },
+      "expected_behavior": "Hipótesis: MP4 faststart 1080p con AC-3 5.1; no incrusta subtítulos y se ofrecen dos sidecars inventados (SRT y WebVTT) con el mismo texto. El vídeo debería reproducir; la carga de sidecars depende de la app/reproductor, no del MP4.",
+      "notes": "Los sidecars no están referenciados dentro del MP4; se sirven junto a él. AC-3 5.1 en MP4 puede requerir decodificador AC-3.",
+      "artifacts": [
+        "vod/movie-1080p-avc-ac3.es.srt",
+        "vod/movie-1080p-avc-ac3.es.vtt",
+        "vod/movie-1080p-avc-ac3.mp4"
+      ]
+    },
+    {
+      "id": "S11",
+      "slug": "vod-mp4-4k-hevc-aac51",
+      "title": "VOD MP4 faststart · 4K UHD (3840×2160) · HEVC Main + AAC 5.1",
+      "family": "vod-mp4",
+      "category": "vod",
+      "protocol": "HTTP progresivo (MP4 faststart)",
+      "container": "MP4 (moov antes de mdat)",
+      "expected": "playable",
+      "failure_mode": null,
+      "url": "http://127.0.0.1:8765/vod/movie-4k-hevc-aac51.mp4",
+      "path": "/vod/movie-4k-hevc-aac51.mp4",
+      "auxiliary_urls": [],
+      "duration_seconds": 8,
+      "live": false,
+      "video": {
+        "codec": "hevc",
+        "label": "HEVC Main",
+        "profile": "Main",
+        "width": 3840,
+        "height": 2160,
+        "fps": 25,
+        "pix_fmt": "yuv420p"
+      },
+      "audio": [
+        {
+          "codec": "aac",
+          "label": "AAC-LC 5.1",
+          "profile": "LC",
+          "channels": 6,
+          "channel_layout": "5.1",
+          "sample_rate": 48000,
+          "language": "spa",
+          "role": "main",
+          "default": true
+        }
+      ],
+      "subtitles": [],
+      "variants": [],
+      "fault": null,
+      "synthetic_source": {
+        "pattern": "testsrc2",
+        "hue_deg": 60,
+        "tone_hz": 1180
+      },
+      "expected_behavior": "Hipótesis: MP4 faststart 4K con HEVC Main y AAC 5.1; requiere decodificador HEVC 4K y AAC 5.1. Sirve para medir arranque y seek de un VOD 4K.",
+      "notes": "Depende de decodificadores 4K/HEVC del dispositivo.",
+      "artifacts": [
+        "vod/movie-4k-hevc-aac51.mp4"
+      ]
+    },
+    {
+      "id": "S12",
+      "slug": "catchup-hls-archive-1080p-avc-aac",
+      "title": "Catch-up sintético · archivo HLS VOD 1080p25 · H.264 High + AAC estéreo + catálogo JSON",
+      "family": "catch-up",
+      "category": "catch-up",
+      "protocol": "HLS VOD de archivo + catálogo JSON sintético (catch-up inventado)",
+      "container": "MPEG-TS (HLS) + JSON",
+      "expected": "playable",
+      "failure_mode": null,
+      "url": "http://127.0.0.1:8765/catchup/archive/prog-001/index.m3u8",
+      "path": "/catchup/archive/prog-001/index.m3u8",
+      "auxiliary_urls": [
+        "http://127.0.0.1:8765/catchup/catalog.json",
+        "http://127.0.0.1:8765/catchup/archive/prog-002/index.m3u8"
+      ],
+      "duration_seconds": 8,
+      "live": false,
+      "video": {
+        "codec": "h264",
+        "label": "H.264 High",
+        "profile": "High",
+        "width": 1920,
+        "height": 1080,
+        "fps": 25,
+        "pix_fmt": "yuv420p"
+      },
+      "audio": [
+        {
+          "codec": "aac",
+          "label": "AAC-LC estéreo",
+          "profile": "LC",
+          "channels": 2,
+          "channel_layout": "stereo",
+          "sample_rate": 48000,
+          "language": "spa",
+          "role": "main",
+          "default": true
+        }
+      ],
+      "subtitles": [],
+      "variants": [],
+      "fault": null,
+      "synthetic_source": {
+        "pattern": "testsrc2",
+        "hue_deg": 100,
+        "tone_hz": 1319
+      },
+      "expected_behavior": "Hipótesis: cada programa del catálogo apunta a un HLS VOD de archivo de 8 s reproducible como cualquier VOD; el catálogo (catchup/catalog.json) es un esquema propio inventado, sin relación con APIs de proveedores. El reproductor puede reproducir la URL de archivo; la lógica de catch-up de la app es futura y no se valida aquí.",
+      "notes": "Catch-up es un esquema sintético inventado (tivirust.fixtures.catchup.v1). Fechas, títulos y «ventana» son inventados; las URL de archivo del catálogo son relativas al propio catálogo. prog-002 usa otro patrón/tono (hue 140, 1397 Hz).",
+      "artifacts": [
+        "catchup/archive/prog-001/index.m3u8",
+        "catchup/archive/prog-001/seg-000.ts",
+        "catchup/archive/prog-001/seg-001.ts",
+        "catchup/archive/prog-002/index.m3u8",
+        "catchup/archive/prog-002/seg-000.ts",
+        "catchup/archive/prog-002/seg-001.ts",
+        "catchup/catalog.json"
+      ]
+    },
+    {
+      "id": "S13",
+      "slug": "hls-vod-1080p50-avc-aac",
+      "title": "HLS VOD · 1080p50 · H.264 High + AAC estéreo (50 fps)",
+      "family": "hls-vod",
+      "category": "vod",
+      "protocol": "HLS",
+      "container": "MPEG-TS (HLS)",
+      "expected": "playable",
+      "failure_mode": null,
+      "url": "http://127.0.0.1:8765/hls/vod-1080p50-avc-aac/index.m3u8",
+      "path": "/hls/vod-1080p50-avc-aac/index.m3u8",
+      "auxiliary_urls": [],
+      "duration_seconds": 8,
+      "live": false,
+      "video": {
+        "codec": "h264",
+        "label": "H.264 High",
+        "profile": "High",
+        "width": 1920,
+        "height": 1080,
+        "fps": 50,
+        "pix_fmt": "yuv420p"
+      },
+      "audio": [
+        {
+          "codec": "aac",
+          "label": "AAC-LC estéreo",
+          "profile": "LC",
+          "channels": 2,
+          "channel_layout": "stereo",
+          "sample_rate": 48000,
+          "language": "spa",
+          "role": "main",
+          "default": true
+        }
+      ],
+      "subtitles": [],
+      "variants": [],
+      "fault": null,
+      "synthetic_source": {
+        "pattern": "testsrc2",
+        "hue_deg": 180,
+        "tone_hz": 1420
+      },
+      "expected_behavior": "Hipótesis: flujo HLS VOD a 50 fps reales; el reproductor debería mostrar 50 fps o adaptar la salida a la frecuencia del panel. Útil para comprobar el tratamiento de 1080p50.",
+      "notes": "50 fps reales en el flujo; la salida a 50/60 Hz y la ausencia de judder dependen del dispositivo.",
+      "artifacts": [
+        "hls/vod-1080p50-avc-aac/index.m3u8",
+        "hls/vod-1080p50-avc-aac/seg-000.ts",
+        "hls/vod-1080p50-avc-aac/seg-001.ts"
+      ]
+    },
+    {
+      "id": "S14",
+      "slug": "vod-mp4-1080p-hevc10-aac-movtext",
+      "title": "VOD MP4 faststart · 1080p25 · HEVC Main 10 (10 bits) + AAC estéreo + mov_text (spa)",
+      "family": "vod-mp4",
+      "category": "vod",
+      "protocol": "HTTP progresivo (MP4 faststart)",
+      "container": "MP4 (moov antes de mdat)",
+      "expected": "playable",
+      "failure_mode": null,
+      "url": "http://127.0.0.1:8765/vod/movie-1080p-hevc10-aac-movtext.mp4",
+      "path": "/vod/movie-1080p-hevc10-aac-movtext.mp4",
+      "auxiliary_urls": [],
+      "duration_seconds": 8,
+      "live": false,
+      "video": {
+        "codec": "hevc",
+        "label": "HEVC Main 10 (10 bits)",
+        "profile": "Main 10",
+        "width": 1920,
+        "height": 1080,
+        "fps": 25,
+        "pix_fmt": "yuv420p10le"
+      },
+      "audio": [
+        {
+          "codec": "aac",
+          "label": "AAC-LC estéreo",
+          "profile": "LC",
+          "channels": 2,
+          "channel_layout": "stereo",
+          "sample_rate": 48000,
+          "language": "spa",
+          "role": "main",
+          "default": true
+        }
+      ],
+      "subtitles": [
+        {
+          "type": "mov_text",
+          "delivery": "embedded",
+          "language": "spa",
+          "label": "Español (mov_text)"
+        }
+      ],
+      "variants": [],
+      "fault": null,
+      "synthetic_source": {
+        "pattern": "testsrc2",
+        "hue_deg": 220,
+        "tone_hz": 1500
+      },
+      "expected_behavior": "Hipótesis: MP4 faststart con HEVC Main 10 (10 bits) y mov_text en español; requiere decodificador HEVC 10 bits (habitual en TVs recientes, no universal). Si el dispositivo no decodifica 10 bits, el escenario debe fallar; es información válida para AG-002 y no un defecto del fixture.",
+      "notes": "Único escenario de 10 bits (pix_fmt yuv420p10le); el resto de HEVC es Main 8 bits. Depende del decodificador.",
+      "artifacts": [
+        "vod/movie-1080p-hevc10-aac-movtext.mp4"
+      ]
+    },
+    {
+      "id": "S15",
+      "slug": "error-http-404-entry",
+      "title": "Error HTTP 404 en la URL de entrada",
+      "family": "fault-injection",
+      "category": "error",
+      "protocol": "HTTP (HLS nominal)",
+      "container": null,
+      "expected": "error",
+      "failure_mode": "http-404",
+      "url": "http://127.0.0.1:8765/faults/not-found/index.m3u8",
+      "path": "/faults/not-found/index.m3u8",
+      "auxiliary_urls": [],
+      "duration_seconds": null,
+      "live": false,
+      "video": null,
+      "audio": [],
+      "subtitles": [],
+      "variants": [],
+      "fault": {
+        "kind": "http_404",
+        "path_prefix": "/faults/not-found/",
+        "status": 404
+      },
+      "synthetic_source": null,
+      "expected_behavior": "Hipótesis: el servidor responde 404 text/plain a cualquier petición bajo /faults/not-found/; no existe archivo estático. El reproductor debería reportar error HTTP 404 y no iniciar reproducción. No aplica ffprobe ni comprobación de medios.",
+      "notes": "Fallo determinista del servidor de loopback; sin artefactos de medio. No verificado en Media3.",
+      "artifacts": []
+    },
+    {
+      "id": "S16",
+      "slug": "error-timeout-stall",
+      "title": "Timeout/stall · el primer segmento tarda 30 s en servirse",
+      "family": "fault-injection",
+      "category": "error",
+      "protocol": "HLS (nominal)",
+      "container": "MPEG-TS (HLS)",
+      "expected": "error",
+      "failure_mode": "timeout-stall",
+      "url": "http://127.0.0.1:8765/faults/stall/index.m3u8",
+      "path": "/faults/stall/index.m3u8",
+      "auxiliary_urls": [],
+      "duration_seconds": 8,
+      "live": false,
+      "video": {
+        "codec": "h264",
+        "label": "H.264 High",
+        "profile": "High",
+        "width": 1280,
+        "height": 720,
+        "fps": 25,
+        "pix_fmt": "yuv420p"
+      },
+      "audio": [
+        {
+          "codec": "aac",
+          "label": "AAC-LC estéreo",
+          "profile": "LC",
+          "channels": 2,
+          "channel_layout": "stereo",
+          "sample_rate": 48000,
+          "language": "spa",
+          "role": "main",
+          "default": true
+        }
+      ],
+      "subtitles": [],
+      "variants": [],
+      "fault": {
+        "kind": "stall",
+        "path_prefix": "/faults/stall/",
+        "match_suffix": ".ts",
+        "delay_seconds": 30,
+        "client_timeout_hint_ms": 5000
+      },
+      "synthetic_source": {
+        "pattern": "testsrc2",
+        "hue_deg": 260,
+        "tone_hz": 1580
+      },
+      "expected_behavior": "Hipótesis: la playlist VOD se sirve al instante (200), pero cualquier .ts bajo /faults/stall/ retrasa la respuesta 30 s (configurable con --stall-seconds). Un cliente con timeout de red inferior (p. ej. 5–10 s) debería reportar timeout/stall; uno con timeout >30 s acabaría recibiendo el segmento. Resultado esperado: error o espera prolongada, según la política de timeout/reintentos.",
+      "notes": "Retardo determinista y local; no simula pérdida de paquetes. Para probarlo con curl: --max-time 2 sobre seg-000.ts. No verificado en Media3.",
+      "artifacts": [
+        "faults/stall/index.m3u8",
+        "faults/stall/seg-000.ts",
+        "faults/stall/seg-001.ts"
+      ]
+    },
+    {
+      "id": "S17",
+      "slug": "error-malformed-playlist",
+      "title": "Playlist HLS malformada (sin #EXTM3U, EXT-X-TARGETDURATION inválido y EXTINF sin URI)",
+      "family": "fault-injection",
+      "category": "error",
+      "protocol": "HTTP (HLS nominal)",
+      "container": null,
+      "expected": "error",
+      "failure_mode": "malformed-playlist",
+      "url": "http://127.0.0.1:8765/faults/malformed/index.m3u8",
+      "path": "/faults/malformed/index.m3u8",
+      "auxiliary_urls": [],
+      "duration_seconds": null,
+      "live": false,
+      "video": null,
+      "audio": [],
+      "subtitles": [],
+      "variants": [],
+      "fault": {
+        "kind": "malformed_playlist",
+        "path": "/faults/malformed/index.m3u8"
+      },
+      "synthetic_source": null,
+      "expected_behavior": "Hipótesis: el servidor devuelve 200 con un cuerpo que no es una playlist HLS válida; ffprobe local rechaza el archivo (código de salida distinto de 0). El reproductor debería reportar error de parseo y no reproducir.",
+      "notes": "El fallo está en el texto de la playlist, no en la red. Sin #EXTM3U, TARGETDURATION no numérico y EXTINF sin URI válida; el archivo se sirve con Content-Type application/vnd.apple.mpegurl.",
+      "artifacts": [
+        "faults/malformed/index.m3u8"
+      ]
+    },
+    {
+      "id": "S18",
+      "slug": "recovery-transient-503",
+      "title": "Fallo transitorio · las 3 primeras peticiones a la playlist devuelven 503 y la 4.ª devuelve 200",
+      "family": "fault-injection",
+      "category": "recovery",
+      "protocol": "HLS",
+      "container": "MPEG-TS (HLS)",
+      "expected": "recovery",
+      "failure_mode": "transient-503-then-200",
+      "url": "http://127.0.0.1:8765/faults/flaky-503/index.m3u8",
+      "path": "/faults/flaky-503/index.m3u8",
+      "auxiliary_urls": [],
+      "duration_seconds": 8,
+      "live": false,
+      "video": {
+        "codec": "h264",
+        "label": "H.264 High",
+        "profile": "High",
+        "width": 1280,
+        "height": 720,
+        "fps": 25,
+        "pix_fmt": "yuv420p"
+      },
+      "audio": [
+        {
+          "codec": "aac",
+          "label": "AAC-LC estéreo",
+          "profile": "LC",
+          "channels": 2,
+          "channel_layout": "stereo",
+          "sample_rate": 48000,
+          "language": "spa",
+          "role": "main",
+          "default": true
+        }
+      ],
+      "subtitles": [],
+      "variants": [],
+      "fault": {
+        "kind": "transient_503",
+        "path": "/faults/flaky-503/index.m3u8",
+        "failures": 3,
+        "retry_after_seconds": 1
+      },
+      "synthetic_source": {
+        "pattern": "testsrc2",
+        "hue_deg": 300,
+        "tone_hz": 1660
+      },
+      "expected_behavior": "Hipótesis: las 3 primeras peticiones GET a la playlist reciben 503 con Retry-After: 1; a partir de la 4.ª se sirve la playlist VOD válida y los segmentos se sirven siempre con 200. Un reproductor que reintente la carga de la playlist con backoff debería acabar reproduciendo; si agota sus reintentos antes de la 4.ª petición, mostrará error. El contador es por proceso y se reinicia con POST /__admin/reset o reiniciando el servidor.",
+      "notes": "Fallo transitorio determinista; el contador solo avanza con GET a la playlist. Si el reproductor hace peticiones extra (p. ej. sondeo), el umbral de 3 puede alcanzarse antes.",
+      "artifacts": [
+        "faults/flaky-503/index.m3u8",
+        "faults/flaky-503/seg-000.ts",
+        "faults/flaky-503/seg-001.ts"
+      ]
+    },
+    {
+      "id": "S19",
+      "slug": "recovery-midstream-drop-once",
+      "title": "Caída a mitad de stream · primer intento del segmento 2 truncado a 4 KiB; el reintento lo recibe completo",
+      "family": "fault-injection",
+      "category": "recovery",
+      "protocol": "HLS",
+      "container": "MPEG-TS (HLS)",
+      "expected": "recovery",
+      "failure_mode": "midstream-drop-once-then-retry",
+      "url": "http://127.0.0.1:8765/faults/drop-once/index.m3u8",
+      "path": "/faults/drop-once/index.m3u8",
+      "auxiliary_urls": [],
+      "duration_seconds": 8,
+      "live": false,
+      "video": {
+        "codec": "h264",
+        "label": "H.264 High",
+        "profile": "High",
+        "width": 1280,
+        "height": 720,
+        "fps": 25,
+        "pix_fmt": "yuv420p"
+      },
+      "audio": [
+        {
+          "codec": "aac",
+          "label": "AAC-LC estéreo",
+          "profile": "LC",
+          "channels": 2,
+          "channel_layout": "stereo",
+          "sample_rate": 48000,
+          "language": "spa",
+          "role": "main",
+          "default": true
+        }
+      ],
+      "subtitles": [],
+      "variants": [],
+      "fault": {
+        "kind": "drop_once_truncated_segment",
+        "path": "/faults/drop-once/seg-002.ts",
+        "truncate_after_bytes": 4096
+      },
+      "synthetic_source": {
+        "pattern": "testsrc2",
+        "hue_deg": 340,
+        "tone_hz": 1740
+      },
+      "expected_behavior": "Hipótesis: la playlist y los segmentos 0, 1 y 3 se sirven con normalidad. La primera petición GET de seg-002.ts recibe cabeceras 200 con Content-Length completo pero solo 4 KiB de cuerpo y el servidor cierra la conexión (caída a mitad de segmento); el siguiente intento del mismo segmento recibe el archivo completo y el reproductor debería continuar y terminar el stream. Si no reintenta segmentos, mostrará error.",
+      "notes": "Truncado determinista de la respuesta HTTP, no un fallo real de red; el contador es por proceso y se reinicia con POST /__admin/reset o reiniciando el servidor.",
+      "artifacts": [
+        "faults/drop-once/index.m3u8",
+        "faults/drop-once/seg-000.ts",
+        "faults/drop-once/seg-001.ts",
+        "faults/drop-once/seg-002.ts",
+        "faults/drop-once/seg-003.ts"
+      ]
+    },
+    {
+      "id": "S20",
+      "slug": "error-dns-invalid",
+      "title": "DNS inválido · endpoint en dominio reservado .invalid (sin servidor)",
+      "family": "dns-invalid",
+      "category": "error",
+      "protocol": "HTTP (DNS)",
+      "container": null,
+      "expected": "error",
+      "failure_mode": "dns-invalid",
+      "url": "http://iptv.invalid/live/index.m3u8",
+      "path": "/live/index.m3u8",
+      "auxiliary_urls": [],
+      "duration_seconds": null,
+      "live": false,
+      "video": null,
+      "audio": [],
+      "subtitles": [],
+      "variants": [],
+      "fault": {
+        "kind": "dns_nxdomain",
+        "host": "iptv.invalid"
+      },
+      "synthetic_source": null,
+      "expected_behavior": "Hipótesis: el reproductor intenta resolver iptv.invalid; el TLD .invalid está reservado (RFC 2606) y no debe resolver, por lo que debería reportar error de DNS/conexión sin tráfico a ningún servicio real. No se ha hecho ninguna consulta DNS durante la generación ni la validación; el fallo de resolución debe confirmarse en el dispositivo/emulador.",
+      "notes": "Sin servidor de loopback ni artefactos. No se resuelve ni se prueba en vivo aquí; solo se valida la política de URL (.invalid reservado).",
+      "artifacts": []
+    },
+    {
+      "id": "S21",
+      "slug": "hls-vod-1080p-avc-aac-fmp4",
+      "title": "HLS VOD fMP4 · 1080p25 · H.264 High + AAC estéreo con EXT-X-MAP",
+      "family": "hls-vod",
+      "category": "vod",
+      "protocol": "HLS",
+      "container": "fMP4 (HLS/CMAF, EXT-X-MAP)",
+      "expected": "playable",
+      "failure_mode": null,
+      "url": "http://127.0.0.1:8765/hls/vod-1080p-avc-aac-fmp4/master.m3u8",
+      "path": "/hls/vod-1080p-avc-aac-fmp4/master.m3u8",
+      "auxiliary_urls": [],
+      "duration_seconds": 8,
+      "live": false,
+      "video": {
+        "codec": "h264",
+        "label": "H.264 High",
+        "profile": "High",
+        "width": 1920,
+        "height": 1080,
+        "fps": 25,
+        "pix_fmt": "yuv420p"
+      },
+      "audio": [
+        {
+          "codec": "aac",
+          "label": "AAC-LC estéreo",
+          "profile": "LC",
+          "channels": 2,
+          "channel_layout": "stereo",
+          "sample_rate": 48000,
+          "language": "spa",
+          "role": "main",
+          "default": true
+        }
+      ],
+      "subtitles": [],
+      "variants": [],
+      "fault": null,
+      "synthetic_source": {
+        "pattern": "testsrc2",
+        "hue_deg": 30,
+        "tone_hz": 466
+      },
+      "expected_behavior": "Hipótesis: el máster apunta a una playlist fMP4 con #EXT-X-MAP:URI=\"init.mp4\" y dos segmentos .m4s; el reproductor HLS debe inicializar el demuxer CMAF con init.mp4 y reproducir 8 s de H.264 High 1080p25 + AAC estéreo muxado. Complementa a S04 (fMP4 HEVC 4K) con la combinación fMP4 + H.264 1080p.",
+      "notes": "fMP4/CMAF de una sola variante en un máster, como S04; init.mp4 + 2×4 s de segmentos .m4s con audio muxado (sin rendición separada). La validación comprueba el EXT-X-MAP, los segmentos .m4s y la decodificación con ffmpeg.",
+      "artifacts": [
+        "hls/vod-1080p-avc-aac-fmp4/master.m3u8",
+        "hls/vod-1080p-avc-aac-fmp4/video/index.m3u8",
+        "hls/vod-1080p-avc-aac-fmp4/video/init.mp4",
+        "hls/vod-1080p-avc-aac-fmp4/video/seg-000.m4s",
+        "hls/vod-1080p-avc-aac-fmp4/video/seg-001.m4s"
+      ]
+    },
+    {
+      "id": "S22",
+      "slug": "mpegts-progressive-1080p-avc-aac",
+      "title": "MPEG-TS progresivo · 1080p25 · H.264 High + AAC estéreo",
+      "family": "mpegts-progressive",
+      "category": "progressive",
+      "protocol": "HTTP progresivo (MPEG-TS)",
+      "container": "MPEG-TS",
+      "expected": "playable",
+      "failure_mode": null,
+      "url": "http://127.0.0.1:8765/ts/progressive-1080p-avc-aac.ts",
+      "path": "/ts/progressive-1080p-avc-aac.ts",
+      "auxiliary_urls": [],
+      "duration_seconds": 8,
+      "live": false,
+      "video": {
+        "codec": "h264",
+        "label": "H.264 High",
+        "profile": "High",
+        "width": 1920,
+        "height": 1080,
+        "fps": 25,
+        "pix_fmt": "yuv420p"
+      },
+      "audio": [
+        {
+          "codec": "aac",
+          "label": "AAC-LC estéreo",
+          "profile": "LC",
+          "channels": 2,
+          "channel_layout": "stereo",
+          "sample_rate": 48000,
+          "language": "spa",
+          "role": "main",
+          "default": true
+        }
+      ],
+      "subtitles": [],
+      "variants": [],
+      "fault": null,
+      "synthetic_source": {
+        "pattern": "testsrc2",
+        "hue_deg": 50,
+        "tone_hz": 606
+      },
+      "expected_behavior": "Hipótesis: descarga progresiva de un único .ts de 8 s con H.264 High 1080p25 y AAC-LC estéreo; el reproductor debe detectar PAT/PMT y reproducir. Frente a S07 (MP2) y S08 (HEVC), usa la pareja H.264 + AAC, que evita depender de decodificadores menos habituales. El servidor admite Range para seek.",
+      "notes": "TS progresivo único, sin HLS; H.264 + AAC estéreo. PTS cercanos a 0 con -muxdelay 0 -muxpreload 0 (start_time ≈ 0,02 s).",
+      "artifacts": [
+        "ts/progressive-1080p-avc-aac.ts"
+      ]
+    },
+    {
+      "id": "S23",
+      "slug": "hls-live-abr-1080p-720p-avc-aac",
+      "title": "HLS en directo ABR · variantes 1080p25 y 720p25 · H.264 High + AAC estéreo (sin ENDLIST)",
+      "family": "hls-live",
+      "category": "live",
+      "protocol": "HLS",
+      "container": "MPEG-TS (HLS)",
+      "expected": "playable",
+      "failure_mode": null,
+      "url": "http://127.0.0.1:8765/hls/live-abr-1080p-720p-avc-aac/master.m3u8",
+      "path": "/hls/live-abr-1080p-720p-avc-aac/master.m3u8",
+      "auxiliary_urls": [],
+      "duration_seconds": 12,
+      "live": true,
+      "video": {
+        "codec": "h264",
+        "label": "H.264 High",
+        "profile": "High",
+        "width": 1920,
+        "height": 1080,
+        "fps": 25,
+        "pix_fmt": "yuv420p"
+      },
+      "audio": [
+        {
+          "codec": "aac",
+          "label": "AAC-LC estéreo",
+          "profile": "LC",
+          "channels": 2,
+          "channel_layout": "stereo",
+          "sample_rate": 48000,
+          "language": "spa",
+          "role": "main",
+          "default": true
+        }
+      ],
+      "subtitles": [],
+      "variants": [
+        {
+          "id": "1080p",
+          "width": 1920,
+          "height": 1080,
+          "fps": 25,
+          "video_codec": "h264",
+          "playlist": "hls/live-abr-1080p-720p-avc-aac/v1080/index.m3u8"
+        },
+        {
+          "id": "720p",
+          "width": 1280,
+          "height": 720,
+          "fps": 25,
+          "video_codec": "h264",
+          "playlist": "hls/live-abr-1080p-720p-avc-aac/v720/index.m3u8"
+        }
+      ],
+      "fault": null,
+      "synthetic_source": {
+        "pattern": "testsrc2",
+        "hue_deg": 70,
+        "tone_hz": 746
+      },
+      "expected_behavior": "Hipótesis: el máster live ofrece dos variantes (1080p y 720p) con BANDWIDTH y CODECS distintos y sin #EXT-X-ENDLIST; cada variante es una ventana finita de 12 s (3×4 s) que no crece. El reproductor debería elegir una variante y reproducir; al agotar la ventana puede quedar esperando actualizaciones o cerrar según su política de directo. No se simula una ventana deslizante ni cambios de ancho de banda.",
+      "notes": "ABR live sintético: mismo patrón de dos variantes que S05, pero con playlists live sin ENDLIST ni PLAYLIST-TYPE (como S01/S02). El servidor es estático: la ventana no avanza. Para 1 h, ver recetas del README.",
+      "artifacts": [
+        "hls/live-abr-1080p-720p-avc-aac/master.m3u8",
+        "hls/live-abr-1080p-720p-avc-aac/v1080/index.m3u8",
+        "hls/live-abr-1080p-720p-avc-aac/v1080/seg-000.ts",
+        "hls/live-abr-1080p-720p-avc-aac/v1080/seg-001.ts",
+        "hls/live-abr-1080p-720p-avc-aac/v1080/seg-002.ts",
+        "hls/live-abr-1080p-720p-avc-aac/v720/index.m3u8",
+        "hls/live-abr-1080p-720p-avc-aac/v720/seg-000.ts",
+        "hls/live-abr-1080p-720p-avc-aac/v720/seg-001.ts",
+        "hls/live-abr-1080p-720p-avc-aac/v720/seg-002.ts"
+      ]
+    },
+    {
+      "id": "S24",
+      "slug": "hls-vod-1080p-hevc-aac51",
+      "title": "HLS VOD · 1080p25 · HEVC Main 8 bits + AAC 5.1",
+      "family": "hls-vod",
+      "category": "vod",
+      "protocol": "HLS",
+      "container": "MPEG-TS (HLS)",
+      "expected": "playable",
+      "failure_mode": null,
+      "url": "http://127.0.0.1:8765/hls/vod-1080p-hevc-aac51/index.m3u8",
+      "path": "/hls/vod-1080p-hevc-aac51/index.m3u8",
+      "auxiliary_urls": [],
+      "duration_seconds": 8,
+      "live": false,
+      "video": {
+        "codec": "hevc",
+        "label": "HEVC Main",
+        "profile": "Main",
+        "width": 1920,
+        "height": 1080,
+        "fps": 25,
+        "pix_fmt": "yuv420p"
+      },
+      "audio": [
+        {
+          "codec": "aac",
+          "label": "AAC-LC 5.1",
+          "profile": "LC",
+          "channels": 6,
+          "channel_layout": "5.1",
+          "sample_rate": 48000,
+          "language": "spa",
+          "role": "main",
+          "default": true
+        }
+      ],
+      "subtitles": [],
+      "variants": [],
+      "fault": null,
+      "synthetic_source": {
+        "pattern": "testsrc2",
+        "hue_deg": 90,
+        "tone_hz": 840
+      },
+      "expected_behavior": "Hipótesis: playlist HLS VOD directa (sin máster) con dos segmentos TS de 4 s; HEVC Main de 8 bits 1080p25 y AAC 5.1. Evita el HEVC 4K de S02/S04/S11 y el Main 10 de S14; sirve para medir la ruta HLS VOD HEVC 8 bits 1080p frente a las demás variantes HEVC.",
+      "notes": "HEVC Main 8 bits (yuv420p) 1080p y AAC 5.1; la URL apunta directamente a index.m3u8, sin máster (como S13). Depende del decodificador HEVC del dispositivo (el emulador de la ola 2 lo decodifica por software).",
+      "artifacts": [
+        "hls/vod-1080p-hevc-aac51/index.m3u8",
+        "hls/vod-1080p-hevc-aac51/seg-000.ts",
+        "hls/vod-1080p-hevc-aac51/seg-001.ts"
+      ]
+    },
+    {
+      "id": "S25",
+      "slug": "vod-mp4-1080p-avc-aac51",
+      "title": "VOD MP4 faststart · 1080p25 · H.264 High + AAC 5.1",
+      "family": "vod-mp4",
+      "category": "vod",
+      "protocol": "HTTP progresivo (MP4 faststart)",
+      "container": "MP4 (moov antes de mdat)",
+      "expected": "playable",
+      "failure_mode": null,
+      "url": "http://127.0.0.1:8765/vod/movie-1080p-avc-aac51.mp4",
+      "path": "/vod/movie-1080p-avc-aac51.mp4",
+      "auxiliary_urls": [],
+      "duration_seconds": 8,
+      "live": false,
+      "video": {
+        "codec": "h264",
+        "label": "H.264 High",
+        "profile": "High",
+        "width": 1920,
+        "height": 1080,
+        "fps": 25,
+        "pix_fmt": "yuv420p"
+      },
+      "audio": [
+        {
+          "codec": "aac",
+          "label": "AAC-LC 5.1",
+          "profile": "LC",
+          "channels": 6,
+          "channel_layout": "5.1",
+          "sample_rate": 48000,
+          "language": "spa",
+          "role": "main",
+          "default": true
+        }
+      ],
+      "subtitles": [],
+      "variants": [],
+      "fault": null,
+      "synthetic_source": {
+        "pattern": "testsrc2",
+        "hue_deg": 110,
+        "tone_hz": 988
+      },
+      "expected_behavior": "Hipótesis: MP4 faststart de 8 s con H.264 High 1080p25 y AAC 5.1; moov al inicio para arranque y seek progresivos. Combina vídeo H.264 con audio 5.1 AAC, sin depender de AC-3 (S10) ni de HEVC 4K (S11).",
+      "notes": "Faststart verificado a nivel de átomos (moov antes de mdat); sin subtítulos ni sidecars. AAC 5.1 obtenido remezclando un seno mono a 5.1.",
+      "artifacts": [
+        "vod/movie-1080p-avc-aac51.mp4"
+      ]
+    },
+    {
+      "id": "S26",
+      "slug": "vod-mp4-720p-avc-aac-movtext",
+      "title": "VOD MP4 faststart · 720p25 · H.264 High + AAC estéreo + mov_text (spa)",
+      "family": "vod-mp4",
+      "category": "vod",
+      "protocol": "HTTP progresivo (MP4 faststart)",
+      "container": "MP4 (moov antes de mdat)",
+      "expected": "playable",
+      "failure_mode": null,
+      "url": "http://127.0.0.1:8765/vod/movie-720p-avc-aac-movtext.mp4",
+      "path": "/vod/movie-720p-avc-aac-movtext.mp4",
+      "auxiliary_urls": [],
+      "duration_seconds": 8,
+      "live": false,
+      "video": {
+        "codec": "h264",
+        "label": "H.264 High",
+        "profile": "High",
+        "width": 1280,
+        "height": 720,
+        "fps": 25,
+        "pix_fmt": "yuv420p"
+      },
+      "audio": [
+        {
+          "codec": "aac",
+          "label": "AAC-LC estéreo",
+          "profile": "LC",
+          "channels": 2,
+          "channel_layout": "stereo",
+          "sample_rate": 48000,
+          "language": "spa",
+          "role": "main",
+          "default": true
+        }
+      ],
+      "subtitles": [
+        {
+          "type": "mov_text",
+          "delivery": "embedded",
+          "language": "spa",
+          "label": "Español (mov_text)"
+        }
+      ],
+      "variants": [],
+      "fault": null,
+      "synthetic_source": {
+        "pattern": "testsrc2",
+        "hue_deg": 130,
+        "tone_hz": 1046
+      },
+      "expected_behavior": "Hipótesis: MP4 faststart 720p25 H.264 + AAC estéreo con una pista mov_text en español y dos frases sintéticas (0,5–3,5 s y 4,2–7,5 s). Es el único MP4 VOD a 720p de la matriz; el resto de 720p son la variante ABR de S05 y los medios de fallo S16/S18/S19. Permite comprobar el subtítulo incrustado en un clip más ligero que S09/S14.",
+      "notes": "Faststart verificado a nivel de átomos; la extracción de mov_text se comprueba con ffmpeg en la validación. Depende del render de mov_text del reproductor.",
+      "artifacts": [
+        "vod/movie-720p-avc-aac-movtext.mp4"
+      ]
+    }
+  ]
+}

@@ -5,10 +5,18 @@ Un ADR registra una decisión técnica relevante, el contexto que la justifica y
 | ADR | Título | Estado |
 |---|---|---|
 | [0001](0001-rust-first-android-host.md) | Núcleo Rust-first con host Android fino y Media3 | Aceptado |
-| [0002](0002-ui-shell-spike.md) | Elegir shell de UI tras un spike: NSH frente a Compose for TV | Propuesto |
+| [0002](0002-ui-shell-spike.md) | Elegir shell de UI tras un spike: NSH frente a Compose for TV | Aceptada para Fase 1 con validación en TV real pendiente (revisión 2026-12-25; Compose for TV) |
 | [0003](0003-license.md) | Licencia GPL-3.0-or-later | Aceptado |
 | [0004](0004-visual-parity-and-open-assets.md) | Alta fidelidad visual con identidad propia y assets abiertos | Aceptado; complementado por 0005 |
 | [0005](0005-tivimate-as-primary-reference.md) | TiviMate como referencia principal y clean-room de expresión | Aceptado |
+| [0006](0006-persistence-and-credentials.md) | Persistencia local con SQLite, identidad estable de canales y credenciales protegidas | Aceptado (2026-12-25) |
+| [0007](0007-ffi-boundary.md) | Frontera Rust↔Kotlin: UniFFI como mecanismo principal y JNI manual como escape acotado | Propuesto |
+
+ADR-0002 queda «Aceptada para Fase 1 con validación en TV real pendiente» (revisión ola 2, 2026-12-25): adopta Compose for TV y evalúa NSH sin seleccionarlo; no es aceptación plena mientras falten TV real, TalkBack y rendimiento de gama media.
+
+ADR-0006 se aceptó el 2026-12-25 en respuesta a la instrucción del owner del 2026-12-25, delegada en el Lead de la ola 2; las respuestas 1–8 y el alcance de la aceptación están en el propio ADR y en las [decisiones de la ola 2](../decisions/2026-12-25-wave-2.md). La aceptación no implementa la persistencia de producto: corresponde a Fase 1.
+
+ADR-0007 está **Propuesto** y pendiente de aceptación del owner: recomienda UniFFI como mecanismo principal y JNI manual como escape acotado, con la evidencia de [docs/spikes/ffi-boundary.md](../spikes/ffi-boundary.md). No se aplica en código de producto hasta su aceptación.
 
 ## Cuándo crear uno
 

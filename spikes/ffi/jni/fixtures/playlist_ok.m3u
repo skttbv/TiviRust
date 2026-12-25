@@ -1,0 +1,9 @@
+#EXTM3U
+#EXTINF:-1 tvg-id="nandu.uno" group-title="Ñandú Noticias",Canal Ñandú — 24/7
+https://stream.invalid/nandu-24-7.m3u8
+#EXTINF:-1 group-title="Cultura",Cine de Prueba
+https://stream.invalid/cine-prueba.m3u8
+#EXTINF:-1 group-title="Ñandú Noticias",Noticias Test
+https://stream.invalid/noticias-test.m3u8
+#EXTINF:-1,Canal Sin Grupo
+https://stream.invalid/canal-sin-grupo.m3u8

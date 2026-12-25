@@ -1,0 +1,19 @@
+# Build outputs for the manual-JNI FFI spike. Nothing here is versioned.
+rust/target/
+android/.gradle/
+android/.kotlin/
+android/build/
+android/app/build/
+android/local.properties
+dist/
+*.so
+*.apk
+*.aab
+*.jks
+*.keystore
+
+# The root .gitignore ignores *.m3u globally (playlist privacy) except under
+# crates/**/fixtures. These are synthetic .invalid spike fixtures and are
+# versioned inputs shared with the Rust tests, so re-include them explicitly.
+!fixtures/
+!fixtures/*.m3u

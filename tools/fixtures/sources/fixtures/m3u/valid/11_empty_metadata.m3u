@@ -1,0 +1,5 @@
+#EXTM3U
+#EXTINF:-1 tvg-id="" tvg-logo="   " group-title="" tvg-name="  ",Padded Title   
+https://stream.xtream.invalid/live/padded.m3u8
+#EXTINF:  -1   tvg-id="  news.one  "	tvg-logo="	https://cdn.xtream.invalid/logos/news-one.png	"   group-title="  News  "  ,Tabbed Attributes
+https://stream.xtream.invalid/live/tabs.m3u8

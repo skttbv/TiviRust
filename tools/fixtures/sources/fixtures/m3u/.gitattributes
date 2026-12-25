@@ -1,0 +1,5 @@
+# Preserva los bytes exactos de los fixtures M3U: BOM, CRLF, tabuladores y
+# Unicode forman parte de la gramática que se prueba. El .gitattributes raíz
+# normaliza a LF; esta regla más específica lo impide solo bajo fixtures/m3u/.
+*.m3u -text
+*.m3u8 -text

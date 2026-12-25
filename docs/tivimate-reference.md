@@ -13,7 +13,7 @@
 - **La paridad es el punto de partida.** Dentro del alcance y de la arquitectura aprobada, sigue el comportamiento y el acabado de TiviMate. Las diferencias deben ser intencionadas y quedar registradas: marca y expresión propias, licencias, alcance, plataforma, accesibilidad, rendimiento o decisión del owner.
 - **Casi 1:1 no es «pixel diff» cero.** El criterio es funcional y perceptual (a distancia de sofá y con D-pad), no una comparación binaria de píxeles. Un parecido alto es el objetivo; las diferencias no explicadas se registran y justifican.
 
-**Fuera del objetivo:** cuenta, activación, billing, nube, Google Drive, publicidad, telemetría, anti-tamper, bypass de licencias/Premium y DRM circumvention. La shell de UI sigue pendiente de [ADR-0002](adr/0002-ui-shell-spike.md); la referencia no la decide.
+**Fuera del objetivo:** cuenta, activación, billing, nube, Google Drive, publicidad, telemetría, anti-tamper, bypass de licencias/Premium y DRM circumvention. La shell de UI quedó decidida para Fase 1 en [ADR-0002](adr/0002-ui-shell-spike.md) (revisión ola 2, 2026-12-25: Compose for TV, con validación en TV real pendiente); la referencia no la decide.
 
 **Fuente de referencia de producto:** TiviMate y su material de trabajo. Patina y otros clientes no se usan como base ni como referencia de paridad.
 
@@ -26,9 +26,25 @@
 | Capturas de referencia: públicas, del material de referencia o tomadas por el equipo | Comparar composición, densidad, foco, movimiento y estados | No son assets del producto ni se versionan en `docs/` |
 | Documentación pública, ayuda, ficha de tienda, vídeos y reseñas | Inventario de funciones, vocabulario de producto y expectativas de usuarios | No sustituye a la app, al APK ni a los decompilados cuando el detalle importa |
 
-El material de referencia incluye smali/dex, Java/Kotlin descompilado, manifiesto, recursos, valores, layouts, animaciones y datos de referencia. Se puede consultar para obtener información; el APK y sus ficheros no se incorporan al repositorio ni al APK de TiviRust. No fijes otra versión de referencia por tu cuenta.
+El material de referencia incluye smali/dex, Java/Kotlin descompilado, manifiesto, recursos, valores, layouts, animaciones y datos de referencia. Se puede consultar para obtener información; el APK y sus ficheros no se versionan en Git ni se incorporan al APK de TiviRust. No fijes otra versión de referencia por tu cuenta.
 
-**Referencia vigente (a 2026-12-24):** TiviMate 6.0.0. El material de trabajo (APK mod y árbol decompilado) se mantiene fuera de Git; su ubicación y acceso los coordina el owner. Si no tienes acceso, pídelo. Si se actualiza la referencia, se revisa esta línea y la paridad afectada.
+**Referencia vigente (a 2026-12-24):** TiviMate 6.0.0. La ruta local autorizada en el proyecto es **`local/reference/tivimate/`** (ignorada por Git; no forma parte del producto). Si no está disponible en tu workspace, pídelo al owner. Si se actualiza la referencia, se revisa esta ruta y la paridad afectada.
+
+### Ruta local autorizada
+
+Desde la raíz de TiviRust, todo el material autorizado en disco está bajo `local/reference/tivimate/`:
+
+| Ruta | Contenido |
+|---|---|
+| `apk/tvmate-6.0.0-mod.apk` | APK mod 6.0.0 |
+| `decompiled/smali_orig/` | smali original de TiviMate 6.0.0 |
+| `decompiled/resources/` | 119 recursos XML descifrados |
+| `decompiled/strings.tsv` | cadenas extraídas de referencia |
+| `decompiled/dec_res_manifest.tsv` | manifiesto de recursos descifrados |
+| `screenshots/ui/` | 8 capturas de UI, ajustes y reproducción |
+| `screenshots/verify/` | 15 capturas de la verificación de la app |
+
+El manifiesto de enlaces y orígenes, con el hash del APK, está en `local/reference/tivimate/README.md`. La app instalada se observa en el dispositivo o emulador del owner; pídele acceso. La ruta local no se versiona ni se copia a `docs/`; para añadir capturas, usa `local/reference/tivimate/screenshots/`.
 
 **Siguen fuera del clean-room:** los informes internos y análisis de costes del owner, incluido el informe de costes. No los leas: son material interno, no especificación. No copies su contenido y no los enlaces en docs públicas. Tampoco uses credenciales, cuentas ni datos reales de TiviMate.
 
@@ -71,7 +87,7 @@ Una tarea de producto, UX, visual, datos o comportamiento está alineada con Tiv
 - conserva defaults y reglas de negocio, incluidos los casos límite observados, salvo decisión contraria del owner;
 - las diferencias son intencionadas (marca y assets propios, copy propio, fuentes abiertas, exclusiones de alcance, restricciones de Android/Media3, accesibilidad, rendimiento o decisión del owner) y están registradas.
 
-El QA visual se describe en [visual-spec.md](visual-spec.md). Usa capturas de TiviRust con datos sintéticos para la evidencia publicada. Las capturas de TiviMate pueden guardarse en `local/reference/tivimate/` (ignorado por Git) o adjuntarse al PR como referencia, pero no se incorporan al producto ni a `docs/`.
+El QA visual se describe en [visual-spec.md](visual-spec.md). Usa capturas de TiviRust con datos sintéticos para la evidencia publicada. Las capturas de TiviMate pueden guardarse en `local/reference/tivimate/screenshots/` (ignorado por Git) o adjuntarse al PR como referencia, pero no se incorporan al producto ni a `docs/`.
 
 ## 6. Evidencia que se pide
 

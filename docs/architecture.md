@@ -2,9 +2,9 @@
 
 **Estado:** diseño de partida · Fase 0
 
-**Última revisión:** 2026-12-24
+**Última revisión:** 2026-12-25
 
-Hoy solo existen las crates [`tivirust-core`](../crates/tivirust-core) y [`tivirust-m3u`](../crates/tivirust-m3u). El resto de este documento describe los límites que guiarán el trabajo; las piezas marcadas como previstas **no están implementadas**.
+Como código de producto, hoy solo existen las crates [`tivirust-core`](../crates/tivirust-core) y [`tivirust-m3u`](../crates/tivirust-m3u). El resto de este documento describe los límites que guiarán el trabajo; las piezas marcadas como previstas **no están implementadas**. Los spikes y prototipos aislados de Fase 0 están en [`spikes/`](../spikes/README.md) y no son producto.
 
 ## Objetivos y restricciones
 
@@ -12,7 +12,7 @@ Hoy solo existen las crates [`tivirust-core`](../crates/tivirust-core) y [`tivir
 - La mayor parte de la lógica de producto debe poder probarse en escritorio con `cargo test`, sin emulador ni dispositivo.
 - Android exige APIs de sistema y un motor de vídeo probado: no se reimplementan en Rust.
 - Local-first: sin backend propio, sin cuentas y sin telemetría. Los datos sensibles se quedan en el dispositivo.
-- La shell de UI se decide con un spike ([ADR-0002](adr/0002-ui-shell-spike.md)); el núcleo no debe depender de esa elección.
+- La shell de UI está decidida para Fase 1 en [ADR-0002](adr/0002-ui-shell-spike.md) (revisión ola 2, 2026-12-25): Compose for TV (Kotlin), «Aceptada para Fase 1 con validación en TV real pendiente»; NSH (Native Shell) se evaluó con demo y no se seleccionó. El núcleo no depende de la shell.
 - La referencia de producto, UX y visual es TiviMate; su app y material de trabajo se consultan para obtener información ([`tivimate-reference.md`](tivimate-reference.md)). El objetivo visual y los assets propios están en [`visual-spec.md`](visual-spec.md), [ADR-0004](adr/0004-visual-parity-and-open-assets.md) y [ADR-0005](adr/0005-tivimate-as-primary-reference.md); no condicionan el núcleo.
 - Licencia GPL-3.0-or-later y procedencia limpia en todas las dependencias ([clean-room](clean-room.md)).
 
@@ -20,7 +20,7 @@ Hoy solo existen las crates [`tivirust-core`](../crates/tivirust-core) y [`tivir
 
 ```text
 ┌──────────────────────────── App Android TV ────────────────────────────┐
-│  Shell de UI · NSH (Rust) o Compose for TV (Kotlin) — ADR-0002         │
+│  Shell de UI · Compose for TV (Kotlin) — ADR-0002 (TV real pendiente)   │
 │                               │                                        │
 │  Núcleo Rust · casos de uso, guía, biblioteca, búsqueda, DVR           │
 │       │                                                               │
@@ -28,7 +28,7 @@ Hoy solo existen las crates [`tivirust-core`](../crates/tivirust-core) y [`tivir
 │       ├── adaptadores           M3U, Xtream, XMLTV, SQLite, HTTP      │
 │       └── puertos               Storage, Network, Clock, ...           │
 │                               │                                        │
-│                  frontera tipada Rust↔Kotlin (JNI/UniFFI, a decidir)   │
+│   frontera Rust↔Kotlin · ADR-0007 (Propuesto: UniFFI + JNI acotado)    │
 │                               │                                        │
 │  Host Android Kotlin · Media3, lifecycle, FGS, AlarmManager,           │
 │  WorkManager, Keystore, PiP, audio focus, storage, cast, updates       │
@@ -36,6 +36,8 @@ Hoy solo existen las crates [`tivirust-core`](../crates/tivirust-core) y [`tivir
 ```
 
 La decisión de fondo está en [ADR-0001](adr/0001-rust-first-android-host.md): **Rust-first, no Rust-only**. Rust concentra el valor de producto; Kotlin y Media3 resuelven la plataforma y la reproducción.
+
+> **Alcance del MVP.** DVR y PiP/multiview quedan **fuera del MVP** y no son criterio de Fase 0 (decisión del owner del 2026-12-25, [decisiones ola 2](decisions/2026-12-25-wave-2.md) §5): PiP/multiview se pospone a Fase 2 y el DVR programado a Fase 3. Las menciones del diagrama y de los flujos son diseño futuro, no alcance de Fase 1.
 
 ## Reglas de dependencia
 
@@ -45,6 +47,10 @@ La decisión de fondo está en [ADR-0001](adr/0001-rust-first-android-host.md): 
 4. **El host Android no se filtra en las crates Rust.** Las APIs de Android se encapsulan detrás de puertos o de la frontera FFI.
 5. **La UI no habla directamente con parsers, SQLite ni HTTP.** Consume una fachada de aplicación; así NSH y Compose son intercambiables.
 6. **Las dependencias apuntan hacia dentro:** UI/host → aplicación → dominio; los adaptadores implementan puertos del núcleo.
+
+## Frontera Rust↔Kotlin (FFI)
+
+La frontera tipada entre el núcleo Rust y el host Kotlin está en [ADR-0007](adr/0007-ffi-boundary.md), **Propuesto** y pendiente de aceptación del owner: recomienda **UniFFI como mecanismo principal** (bindings Kotlin generados) y **JNI manual solo como escape acotado y justificado**, con una futura crate `tivirust-ffi` como único punto de la frontera. La evidencia es un spike en emulador Android 15 con perfil TV (no TV real): [anexo AG-003](spikes/ffi-boundary.md), [`spikes/ffi/jni/`](../spikes/ffi/jni/README.md) y [`spikes/ffi/uniffi/`](../spikes/ffi/uniffi/README.md). **No se aplica a código de producto** hasta su aceptación; la shell de UI ([ADR-0002](adr/0002-ui-shell-spike.md)) y la persistencia ([ADR-0006](adr/0006-persistence-and-credentials.md)) siguen sus propios cauces.
 
 ## Piezas actuales
 
@@ -63,10 +69,10 @@ Los nombres son orientativos y se crearán cuando exista una necesidad real y pr
 |---|---|
 | `tivirust-epg` | Parser XMLTV en streaming (gzip/xz), normalización a UTC y utilidades de emparejamiento. |
 | `tivirust-xtream` | Cliente y modelos de la API Xtream; adaptador aislado con fixtures sintéticos. |
-| `tivirust-storage` | SQLite, migraciones versionadas y repositorios; cifrado de credenciales. |
-| `tivirust-app` | Casos de uso: fuentes, guía, biblioteca, búsqueda, ajustes y reglas de DVR. |
-| `tivirust-ffi` | Frontera tipada y generación de bindings para el host Android. |
-| `apps/android-tv` | Host Kotlin, Media3, servicios Android y shell de UI elegida en ADR-0002. |
+| `tivirust-storage` | SQLite embebido (`rusqlite` `bundled`), migraciones versionadas, identidad estable de canales, repositorios y cifrado de campo; según [ADR-0006](adr/0006-persistence-and-credentials.md) (aceptado, **no implementado**). |
+| `tivirust-app` | Casos de uso: fuentes, guía, biblioteca, búsqueda y ajustes; reglas de DVR (Fase 3). |
+| `tivirust-ffi` | Frontera tipada y generación de bindings para el host Android; según [ADR-0007](adr/0007-ffi-boundary.md) (**Propuesto**, no implementado): UniFFI principal y JNI manual como escape acotado. |
+| `apps/android-tv` | Host Kotlin, Media3, servicios Android y shell de UI de Fase 1: Compose for TV (ADR-0002, condicionada a validación en TV real). |
 
 ## Flujos principales
 
@@ -77,7 +83,7 @@ Los nombres son orientativos y se crearán cuando exista una necesidad real y pr
 3. La capa de aplicación normaliza, asigna identidad estable y persiste canales, grupos y preferencias.
 4. Un refresco no debe perder favoritos, historial ni ajustes asociados a un canal.
 
-La **identidad estable de canales** entre refrescos es una decisión de diseño abierta: no basta con la posición en la lista. Debe resolverse con `tvg-id`, claves de la fuente y reglas explícitas de renombrado.
+La **identidad estable de canales** entre refrescos se decide en [ADR-0006](adr/0006-persistence-and-credentials.md) (aceptado el 2026-12-25): `channels.id` es un id sustituto estable por fuente y las señales (`stream_key`, `tvg-id`, `name_key`, `group_key`, `url_fingerprint` HMAC y alias) se usan con unicidad mutua y reglas conservadoras. Ante ambigüedad se crea una fila nueva antes que mover un favorito; un canal ausente queda como tombstone. La implementación es de Fase 1.
 
 ### Guía y EPG
 
@@ -93,22 +99,23 @@ La **identidad estable de canales** entre refrescos es una decisión de diseño 
 3. El núcleo guarda preferencias, favoritos e historial y recibe eventos de reproducción; no controla `Surface` ni `MediaCodec`.
 4. Media3 es la base (HLS, MPEG-TS, DASH y progresivo). La extensión FFmpeg solo se considerará para huecos reales de códecs/encapsulados, con revisión de licencia y patentes.
 
-### DVR y segundo plano (más adelante)
+### DVR y segundo plano (fases posteriores; fuera del MVP)
 
-El host es dueño de `AlarmManager`, `WorkManager`, servicios en primer plano, `WakeLock`, notificaciones y escritura en almacenamiento. El núcleo decide reglas, conflictos y programación. Android 12+ limita las alarmas exactas y Android 15 restringe servicios en segundo plano: los límites se documentan y se validan en el PoC antes de prometer DVR fiable.
+El DVR programado (Fase 3) y PiP/multiview (Fase 2) quedan fuera del MVP (ver [decisiones ola 2](decisions/2026-12-25-wave-2.md) §5). Esta sección describe el diseño futuro: el host es dueño de `AlarmManager`, `WorkManager`, servicios en primer plano, `WakeLock`, notificaciones y escritura en almacenamiento. El núcleo decide reglas, conflictos y programación. Android 12+ limita las alarmas exactas y Android 15 restringe servicios en segundo plano: los límites se documentan y se validan en el PoC antes de prometer DVR fiable.
 
 ## Datos y seguridad
 
-Sin decisión cerrada todavía sobre motor o cifrado; estas son las restricciones que deberá cumplir la solución:
+La persistencia y las credenciales están decididas en [ADR-0006](adr/0006-persistence-and-credentials.md), **aceptado el 2026-12-25** en respuesta a la instrucción del owner del 2026-12-25 delegada en el Lead de la ola 2; las respuestas 1–8 y el detalle están en el ADR, en el [anexo de evidencia](spikes/persistence.md) y en las [decisiones de la ola 2](decisions/2026-12-25-wave-2.md). **Nada de esto está implementado en producto**: `tivirust-storage` y su cifrado se crearán en Fase 1; el spike de escritorio de la ola 2 (`spikes/persistence/`) solo valida supuestos y no es código de producto ni prueba Android/TV.
 
-- SQLite con migraciones versionadas y pruebas de actualización; `rusqlite`/`sqlx` se valorarán en un ADR.
-- Credenciales y tokens protegidos en reposo (Keystore del host y/o cifrado a nivel de campo/SQLCipher), nunca en logs ni fixtures.
-- URLs de proveedores tratadas como secretas: la UI y los informes de error deben mostrar una versión saneada.
-- Red en Rust con clientes HTTPS verificados (`reqwest` + `rustls` como candidato), timeouts, límites de tamaño y control de redirecciones; sin desactivar la validación de certificados.
-- Datos de usuario exportables/borrables en local. No se envía telemetría.
-- Los fixtures son sintéticos y las pruebas no acceden a Internet.
-
-Estas reglas se convertirán en ADR y tests cuando se elija la persistencia y el cliente de red.
+- **Motor:** SQLite embebido con `rusqlite` síncrono (`bundled`, versión fijada), sin SQLCipher en el MVP, en la futura crate `tivirust-storage`; migraciones versionadas e inmutables con `schema_migrations` + `PRAGMA user_version`, una transacción por migración y copia previa verificada.
+- **Cifrado de campo:** AES-256-GCM por campo con nonce de 96 bits y AAD que liga versión, propósito y propietario para URL de fuente/EPG/stream/logo, usuario y contraseña Xtream. Claves aleatorias envueltas por una KEK no exportable de Android Keystore (el host es dueño de Keystore; `tivirust-core` no lo conoce).
+- **En claro por decisión (Q2):** catálogo, EPG, favoritos, historial y ajustes no secretos; el fichero no debe contener URLs ni credenciales en claro. La KEK no se ata a autenticación de usuario por uso (Q3), para no romper refrescos ni reproducción desatendidos.
+- **Identidad de canal:** id sustituto estable por fuente, señales jerárquicas y alias, unicidad mutua y reglas conservadoras; se acepta el nivel 5 (`name_key` + `group_key` únicos) con su riesgo documentado (Q7). Ante renombrado completo o duplicado ambiguo se crea fila nueva; nunca se fusionan filas ni se mueve un favorito a otro canal.
+- **Tombstones y borrado (Q4):** los canales ausentes se conservan; se mantienen vivos los que tienen favorito o historial y solo se purgan tombstones sin favorito ni historial pasados 90 días. Favoritos e historial solo se borran al eliminar la fuente con confirmación. Un snapshot <50 % se aborta como `suspicious_snapshot` salvo confirmación (Q6).
+- **Backups y logs (D1–D5):** el MVP excluye Auto Backup; el auto backup/transferencia excluye credenciales y datos sensibles o se deshabilita; el backup manual de Fase 2 va sin credenciales por defecto (si se admite, cifrado con passphrase, aviso y fuera de almacenamiento compartido). Sin logs persistentes ni diagnóstico en release por defecto; prohibición de telemetría y crash reporting de terceros sin excepciones; backups de terceros (`.tmb`) fuera de alcance. Ver [registro de privacidad](compliance/privacy-risk-register.md).
+- **Red:** clientes HTTPS verificados (`reqwest` + `rustls` como candidato, sin decisión cerrada), timeouts, límites de tamaño y control de redirecciones; sin desactivar la validación de certificados. URLs de proveedores tratadas como secretas: la UI y los errores muestran una versión saneada.
+- **Datos de usuario:** exportables/borrables en local; sin nube del proyecto. Los fixtures son sintéticos y las pruebas no acceden a Internet.
+- **Estado:** diseño aceptado, no funcionalidad implementada ni verificada. Keystore real, Auto Backup, rendimiento y corrección en Android/TV quedan pendientes de Fase 1 (ver [anexo de evidencia](spikes/persistence.md)).
 
 ## Calidad
 
@@ -123,12 +130,13 @@ Estas reglas se convertirán en ADR y tests cuando se elija la persistencia y el
 
 | Tema | Estado | Dónde se decide |
 |---|---|---|
-| Shell de UI | Pendiente de spike | [ADR-0002](adr/0002-ui-shell-spike.md) |
-| Frontera Rust↔Kotlin | Candidatos JNI/UniFFI | PoC de Fase 0 |
-| Persistencia y cifrado | Requisitos definidos; motor sin elegir | ADR futuro |
-| Identidad de canales | Sin diseñar | Antes y durante el MVP |
+| Shell de UI | Compose for TV (Kotlin) para Fase 1; «Aceptada para Fase 1 con validación en TV real pendiente»; NSH evaluado y no seleccionado (revisión 2026-12-25) | [ADR-0002](adr/0002-ui-shell-spike.md) · [spike](spikes/ui-shell.md) |
+| Frontera Rust↔Kotlin | **Propuesto** (pendiente de aceptación del owner): UniFFI como mecanismo principal y JNI manual como escape acotado; no aplicado a producto | [ADR-0007](adr/0007-ffi-boundary.md) · [evidencia](spikes/ffi-boundary.md) |
+| Persistencia y cifrado | **Aceptado** (2026-12-25); implementación pendiente de Fase 1 | [ADR-0006](adr/0006-persistence-and-credentials.md) |
+| Identidad de canales | **Aceptada** (2026-12-25); implementación pendiente de Fase 1 | [ADR-0006](adr/0006-persistence-and-credentials.md) |
+| Backups, logs y privacidad de datos | **Aceptado** (2026-12-25); controles pendientes de implementar y verificar | [Decisiones de la ola 2](decisions/2026-12-25-wave-2.md) · [registro de privacidad](compliance/privacy-risk-register.md) |
 | Extensión FFmpeg | Solo si el PoC encuentra huecos | PoC / ADR futuro |
-| Empaquetado y release | Pendiente | PoC de Fase 0 |
+| Empaquetado y release | Pendiente | PoC de Fase 0 · [spike de empaquetado](spikes/packaging.md) |
 
 ## Documentos relacionados
 
@@ -136,6 +144,12 @@ Estas reglas se convertirán en ADR y tests cuando se elija la persistencia y el
 - [ADR-0002: spike de shell de UI](adr/0002-ui-shell-spike.md)
 - [ADR-0004: alta fidelidad visual y assets abiertos](adr/0004-visual-parity-and-open-assets.md)
 - [ADR-0005: TiviMate como referencia principal](adr/0005-tivimate-as-primary-reference.md)
+- [ADR-0006: persistencia local, identidad de canales y credenciales](adr/0006-persistence-and-credentials.md)
+- [ADR-0007: frontera Rust↔Kotlin (propuesto)](adr/0007-ffi-boundary.md)
+- [Anexo de evidencia: persistencia y credenciales](spikes/persistence.md)
+- [Anexo de evidencia: frontera FFI JNI/UniFFI](spikes/ffi-boundary.md)
+- [Índice de spikes y prototipos de Fase 0](../spikes/README.md)
+- [Decisiones del owner — ola 2 (2026-12-25)](decisions/2026-12-25-wave-2.md)
 - [Hoja de ruta](roadmap.md)
 - [Guía de desarrollo](development.md)
 - [Clean-room](clean-room.md)

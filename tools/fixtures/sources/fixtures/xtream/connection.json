@@ -1,0 +1,8 @@
+{
+  "note": "Synthetic, non-secret connection markers for TiviRust fixtures only. The username and password are invented markers: they are not a secret, are not real credentials and grant no access. All hosts use reserved .invalid names and nothing here is reachable.",
+  "base_url": "http://api.xtream.invalid:8080",
+  "username": "synthetic_user_ag009",
+  "password": "synthetic-pass-not-a-secret",
+  "player_api_path": "/player_api.php",
+  "output_format": "m3u8"
+}

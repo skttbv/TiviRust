@@ -1,0 +1,6 @@
+#EXTM3U
+#EXTINF:-1 group-title="Pruebas",Canal válido
+https://stream.invalid/ok.m3u8
+#EXTINF:-1 group-title="Pruebas",Canal sin URL
+#EXTINF:-1 group-title="Pruebas",Otro canal
+https://stream.invalid/otro.m3u8

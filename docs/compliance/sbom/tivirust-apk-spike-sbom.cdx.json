@@ -1,0 +1,963 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.5",
+  "serialNumber": "urn:uuid:f6b7e212-f208-51bd-b1c3-e836926ecfc2",
+  "version": 1,
+  "metadata": {
+    "tools": {
+      "components": [
+        {
+          "type": "application",
+          "name": "Gradle",
+          "version": "8.9",
+          "description": "Build orchestration.",
+          "licenses": [
+            {
+              "expression": "Apache-2.0"
+            }
+          ],
+          "purl": "pkg:generic/gradle@8.9",
+          "properties": [
+            {
+              "name": "tivirust:sbom:scope",
+              "value": "build-only"
+            },
+            {
+              "name": "tivirust:sbom:tool:role",
+              "value": "gradle"
+            },
+            {
+              "name": "tivirust:sbom:tool:version-source",
+              "value": "local Gradle 8.9 distribution (GRADLE_DIST); gradle --version"
+            }
+          ]
+        },
+        {
+          "type": "library",
+          "name": "Android Gradle Plugin (AGP)",
+          "version": "8.7.3",
+          "description": "Android application packaging plugin; emits unsigned split APKs.",
+          "licenses": [
+            {
+              "expression": "Apache-2.0"
+            }
+          ],
+          "purl": "pkg:maven/com.android.tools.build/gradle@8.7.3",
+          "properties": [
+            {
+              "name": "tivirust:sbom:scope",
+              "value": "build-only"
+            },
+            {
+              "name": "tivirust:sbom:tool:role",
+              "value": "android-gradle-plugin"
+            },
+            {
+              "name": "tivirust:sbom:tool:version-source",
+              "value": "root build.gradle.kts pin; META-INF/com/android/build/gradle/app-metadata.properties inside the APK"
+            }
+          ]
+        },
+        {
+          "type": "library",
+          "name": "Kotlin Gradle Plugin",
+          "version": "2.1.20",
+          "description": "Kotlin Android compilation and stdlib version alignment.",
+          "licenses": [
+            {
+              "expression": "Apache-2.0"
+            }
+          ],
+          "purl": "pkg:maven/org.jetbrains.kotlin/kotlin-gradle-plugin@2.1.20",
+          "properties": [
+            {
+              "name": "tivirust:sbom:scope",
+              "value": "build-only"
+            },
+            {
+              "name": "tivirust:sbom:tool:role",
+              "value": "kotlin-gradle-plugin"
+            },
+            {
+              "name": "tivirust:sbom:tool:version-source",
+              "value": "root build.gradle.kts pin; kotlin-tooling-metadata.json inside the APK"
+            }
+          ]
+        },
+        {
+          "type": "application",
+          "name": "Oracle JDK",
+          "version": "21.0.9",
+          "description": "JDK running Gradle and the Kotlin compiler; build-only, not redistributed in the APK.",
+          "licenses": [
+            {
+              "expression": "LicenseRef-Oracle-JDK-NFTC"
+            }
+          ],
+          "properties": [
+            {
+              "name": "tivirust:sbom:scope",
+              "value": "build-only"
+            },
+            {
+              "name": "tivirust:sbom:tool:role",
+              "value": "jdk"
+            },
+            {
+              "name": "tivirust:sbom:tool:version-source",
+              "value": "JAVA_HOME=/Library/Java/JavaVirtualMachines/jdk-21.jdk/Contents/Home; java -version reports 21.0.9 (build 21.0.9+7-LTS-338), Oracle Corporation"
+            }
+          ]
+        },
+        {
+          "type": "application",
+          "name": "Android NDK",
+          "version": "27.1.12297006",
+          "description": "NDK r27b: LLVM linker/sysroot used to link the Rust Android libraries; build-only, not redistributed in the APK.",
+          "licenses": [
+            {
+              "expression": "Apache-2.0"
+            }
+          ],
+          "properties": [
+            {
+              "name": "tivirust:sbom:scope",
+              "value": "build-only"
+            },
+            {
+              "name": "tivirust:sbom:tool:role",
+              "value": "android-ndk"
+            },
+            {
+              "name": "tivirust:sbom:tool:version-source",
+              "value": "ANDROID_NDK_HOME/source.properties: Pkg.Revision 27.1.12297006 (r27b); NOTICE present in the SDK"
+            }
+          ]
+        },
+        {
+          "type": "application",
+          "name": "rustc",
+          "version": "1.98.1",
+          "description": "Rust compiler (pinned toolchain in local/rustup).",
+          "licenses": [
+            {
+              "expression": "MIT OR Apache-2.0"
+            }
+          ],
+          "properties": [
+            {
+              "name": "tivirust:sbom:scope",
+              "value": "build-only"
+            },
+            {
+              "name": "tivirust:sbom:tool:role",
+              "value": "rustc"
+            },
+            {
+              "name": "tivirust:sbom:tool:version-source",
+              "value": "rustc --version -> 1.98.1"
+            }
+          ]
+        },
+        {
+          "type": "application",
+          "name": "cargo",
+          "version": "1.98.1",
+          "description": "Rust build tool; builds the spike cdylib offline with a committed path-only Cargo.lock.",
+          "licenses": [
+            {
+              "expression": "MIT OR Apache-2.0"
+            }
+          ],
+          "properties": [
+            {
+              "name": "tivirust:sbom:scope",
+              "value": "build-only"
+            },
+            {
+              "name": "tivirust:sbom:tool:role",
+              "value": "cargo"
+            },
+            {
+              "name": "tivirust:sbom:tool:version-source",
+              "value": "cargo --version -> 1.98.1"
+            }
+          ]
+        },
+        {
+          "type": "library",
+          "name": "Rust standard library target (aarch64-linux-android)",
+          "version": "1.98.1",
+          "description": "Rust target used for the arm64-v8a native library.",
+          "licenses": [
+            {
+              "expression": "MIT OR Apache-2.0"
+            }
+          ],
+          "properties": [
+            {
+              "name": "tivirust:sbom:scope",
+              "value": "build-only"
+            },
+            {
+              "name": "tivirust:sbom:tool:role",
+              "value": "rust-target-aarch64-linux-android"
+            },
+            {
+              "name": "tivirust:sbom:tool:version-source",
+              "value": "rustup target list --installed (local/rustup) includes aarch64-linux-android for toolchain 1.98.1"
+            }
+          ]
+        },
+        {
+          "type": "library",
+          "name": "Rust standard library target (armv7-linux-androideabi)",
+          "version": "1.98.1",
+          "description": "Rust target used for the armeabi-v7a native library.",
+          "licenses": [
+            {
+              "expression": "MIT OR Apache-2.0"
+            }
+          ],
+          "properties": [
+            {
+              "name": "tivirust:sbom:scope",
+              "value": "build-only"
+            },
+            {
+              "name": "tivirust:sbom:tool:role",
+              "value": "rust-target-armv7-linux-androideabi"
+            },
+            {
+              "name": "tivirust:sbom:tool:version-source",
+              "value": "rustup target list --installed (local/rustup) includes armv7-linux-androideabi for toolchain 1.98.1"
+            }
+          ]
+        },
+        {
+          "type": "library",
+          "name": "Android SDK Platform 35",
+          "version": "35",
+          "description": "compileSdk 35 platform used for bytecode and manifest compilation; build-only.",
+          "licenses": [
+            {
+              "expression": "LicenseRef-Android-SDK"
+            }
+          ],
+          "properties": [
+            {
+              "name": "tivirust:sbom:scope",
+              "value": "build-only"
+            },
+            {
+              "name": "tivirust:sbom:tool:role",
+              "value": "android-platform"
+            },
+            {
+              "name": "tivirust:sbom:tool:version-source",
+              "value": "ANDROID_HOME/platforms/android-35; app/build.gradle.kts compileSdk = 35"
+            }
+          ]
+        },
+        {
+          "type": "application",
+          "name": "Android SDK Build-Tools",
+          "version": "35.0.0",
+          "description": "aapt2, d8, zipalign and apksigner family used by AGP and by external signing; build-only.",
+          "licenses": [
+            {
+              "expression": "LicenseRef-Android-SDK"
+            }
+          ],
+          "properties": [
+            {
+              "name": "tivirust:sbom:scope",
+              "value": "build-only"
+            },
+            {
+              "name": "tivirust:sbom:tool:role",
+              "value": "android-build-tools"
+            },
+            {
+              "name": "tivirust:sbom:tool:version-source",
+              "value": "ANDROID_HOME/build-tools/35.0.0/source.properties: Pkg.Revision=35.0.0; set as buildToolsVersion in app/build.gradle.kts"
+            }
+          ]
+        },
+        {
+          "type": "application",
+          "name": "apksigner",
+          "version": "0.9",
+          "description": "External APK signer used for deterministic RSA v2-only signing (AGP integrated signing was not reproducible); build-only, not redistributed in the APK.",
+          "licenses": [
+            {
+              "expression": "LicenseRef-Android-SDK"
+            }
+          ],
+          "properties": [
+            {
+              "name": "tivirust:sbom:scope",
+              "value": "build-only"
+            },
+            {
+              "name": "tivirust:sbom:tool:role",
+              "value": "apksigner"
+            },
+            {
+              "name": "tivirust:sbom:tool:version-source",
+              "value": "apksigner --version -> 0.9; binary from ANDROID_HOME/build-tools/35.0.0"
+            }
+          ]
+        },
+        {
+          "type": "application",
+          "name": "zipalign",
+          "version": "35.0.0",
+          "description": "APK alignment check/repair tool (zipalign -c -P 16 4); build-only.",
+          "licenses": [
+            {
+              "expression": "LicenseRef-Android-SDK"
+            }
+          ],
+          "properties": [
+            {
+              "name": "tivirust:sbom:scope",
+              "value": "build-only"
+            },
+            {
+              "name": "tivirust:sbom:tool:role",
+              "value": "zipalign"
+            },
+            {
+              "name": "tivirust:sbom:tool:version-source",
+              "value": "ANDROID_HOME/build-tools/35.0.0/zipalign"
+            }
+          ]
+        }
+      ]
+    },
+    "component": {
+      "type": "application",
+      "bom-ref": "spike:tivirust-packaging-app",
+      "name": "tivirust-packaging-spike",
+      "version": "0.1.0-spike",
+      "description": "Minimal Android packaging spike (framework Activity + TextView, no AndroidX) that calls the real tivirust-m3u parser through a JNI cdylib; synthetic .invalid fixtures only.",
+      "licenses": [
+        {
+          "expression": "GPL-3.0-or-later"
+        }
+      ],
+      "properties": [
+        {
+          "name": "tivirust:sbom:scope",
+          "value": "spike"
+        },
+        {
+          "name": "tivirust:sbom:spike",
+          "value": "true"
+        },
+        {
+          "name": "tivirust:sbom:not-for-release",
+          "value": "true"
+        },
+        {
+          "name": "tivirust:apk:application-id",
+          "value": "dev.tivirust.spike.packaging"
+        },
+        {
+          "name": "tivirust:apk:version-code",
+          "value": "1"
+        }
+      ]
+    },
+    "properties": [
+      {
+        "name": "tivirust:sbom:profile",
+        "value": "tivirust-apk-cdx-1.5-subset-v1"
+      },
+      {
+        "name": "tivirust:sbom:scope",
+        "value": "spike-apk"
+      },
+      {
+        "name": "tivirust:sbom:input:apk-artifacts:sha256",
+        "value": "db93af265302391bfe8d0fbd1c5bbbdce1f48019a7aecbb46450649adb690591"
+      },
+      {
+        "name": "tivirust:sbom:input:apk-inventory:sha256",
+        "value": "c264f10e7d5f97171b1f59a377e259e211c31495e4126dbb6c407a8af1960107"
+      },
+      {
+        "name": "tivirust:sbom:reproducibility:byte-identical",
+        "value": "true"
+      },
+      {
+        "name": "tivirust:sbom:reproducibility:builds",
+        "value": "run1,run2"
+      },
+      {
+        "name": "tivirust:sbom:artifacts-versioned",
+        "value": "false"
+      },
+      {
+        "name": "tivirust:sbom:not-for-release",
+        "value": "true"
+      }
+    ]
+  },
+  "components": [
+    {
+      "type": "file",
+      "bom-ref": "artifact:tivirust-apk:arm64-v8a",
+      "name": "tivirust-packaging-spike-arm64-v8a.apk",
+      "version": "0.1.0-spike",
+      "description": "Signed arm64-v8a packaging-spike APK (development key, APK Signature Scheme v2 only); synthetic data only; not versioned in Git and not a release.",
+      "licenses": [
+        {
+          "expression": "GPL-3.0-or-later"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "2d10abdb5d367c98e9c94921f0d5e6c9ee53333925e051993445d685dd73de27"
+        }
+      ],
+      "properties": [
+        {
+          "name": "tivirust:sbom:scope",
+          "value": "artifact"
+        },
+        {
+          "name": "tivirust:apk:abi",
+          "value": "arm64-v8a"
+        },
+        {
+          "name": "tivirust:apk:bytes",
+          "value": "1160475"
+        },
+        {
+          "name": "tivirust:apk:selected-build",
+          "value": "run2"
+        },
+        {
+          "name": "tivirust:apk:signing-scheme",
+          "value": "APK Signature Scheme v2 only"
+        },
+        {
+          "name": "tivirust:apk:signing-certificate-sha256",
+          "value": "c74b554d946060653fc6aa2e28d126ad608e3467599c01587737e3d7a4168b5a"
+        },
+        {
+          "name": "tivirust:apk:evidence",
+          "value": "local/wave2-ffi/evidence/packaging/inspect/arm64-v8a/"
+        },
+        {
+          "name": "tivirust:sbom:not-for-release",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "artifact:tivirust-apk:armeabi-v7a",
+      "name": "tivirust-packaging-spike-armeabi-v7a.apk",
+      "version": "0.1.0-spike",
+      "description": "Signed armeabi-v7a packaging-spike APK (development key, APK Signature Scheme v2 only); synthetic data only; not versioned in Git and not a release.",
+      "licenses": [
+        {
+          "expression": "GPL-3.0-or-later"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "b33f731fde15e27fb48b4e58cb651d942489e3426fbc513376bb4aabdf9a6c45"
+        }
+      ],
+      "properties": [
+        {
+          "name": "tivirust:sbom:scope",
+          "value": "artifact"
+        },
+        {
+          "name": "tivirust:apk:abi",
+          "value": "armeabi-v7a"
+        },
+        {
+          "name": "tivirust:apk:bytes",
+          "value": "1017117"
+        },
+        {
+          "name": "tivirust:apk:selected-build",
+          "value": "run2"
+        },
+        {
+          "name": "tivirust:apk:signing-scheme",
+          "value": "APK Signature Scheme v2 only"
+        },
+        {
+          "name": "tivirust:apk:signing-certificate-sha256",
+          "value": "c74b554d946060653fc6aa2e28d126ad608e3467599c01587737e3d7a4168b5a"
+        },
+        {
+          "name": "tivirust:apk:evidence",
+          "value": "local/wave2-ffi/evidence/packaging/inspect/armeabi-v7a/"
+        },
+        {
+          "name": "tivirust:sbom:not-for-release",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:cargo/tivirust-core@0.1.0",
+      "name": "tivirust-core",
+      "version": "0.1.0",
+      "description": "I/O-free domain types shared by the TiviRust IPTV player (workspace path dependency of tivirust-m3u).",
+      "licenses": [
+        {
+          "expression": "GPL-3.0-or-later"
+        }
+      ],
+      "purl": "pkg:cargo/tivirust-core@0.1.0",
+      "properties": [
+        {
+          "name": "tivirust:sbom:scope",
+          "value": "runtime"
+        },
+        {
+          "name": "tivirust:sbom:runtime:role",
+          "value": "rust-core"
+        },
+        {
+          "name": "tivirust:sbom:runtime:bundling",
+          "value": "native-static"
+        },
+        {
+          "name": "tivirust:sbom:runtime:evidence",
+          "value": "crates/tivirust-core (workspace path dependency); statically linked into both native libraries"
+        },
+        {
+          "name": "tivirust:sbom:source-path",
+          "value": "crates/tivirust-core"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:cargo/tivirust-m3u@0.1.0",
+      "name": "tivirust-m3u",
+      "version": "0.1.0",
+      "description": "Zero-dependency parser for extended M3U/M3U8 IPTV playlists (workspace path dependency).",
+      "licenses": [
+        {
+          "expression": "GPL-3.0-or-later"
+        }
+      ],
+      "purl": "pkg:cargo/tivirust-m3u@0.1.0",
+      "properties": [
+        {
+          "name": "tivirust:sbom:scope",
+          "value": "runtime"
+        },
+        {
+          "name": "tivirust:sbom:runtime:role",
+          "value": "rust-parser"
+        },
+        {
+          "name": "tivirust:sbom:runtime:bundling",
+          "value": "native-static"
+        },
+        {
+          "name": "tivirust:sbom:runtime:evidence",
+          "value": "crates/tivirust-m3u (workspace path dependency); statically linked into both native libraries"
+        },
+        {
+          "name": "tivirust:sbom:source-path",
+          "value": "crates/tivirust-m3u"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/org.jetbrains.kotlin/kotlin-stdlib@2.1.20",
+      "name": "kotlin-stdlib",
+      "version": "2.1.20",
+      "description": "Kotlin standard library runtime; the only Kotlin runtime artifact resolved on releaseRuntimeClasspath.",
+      "licenses": [
+        {
+          "expression": "Apache-2.0"
+        }
+      ],
+      "purl": "pkg:maven/org.jetbrains.kotlin/kotlin-stdlib@2.1.20",
+      "properties": [
+        {
+          "name": "tivirust:sbom:scope",
+          "value": "runtime"
+        },
+        {
+          "name": "tivirust:sbom:runtime:role",
+          "value": "kotlin-stdlib"
+        },
+        {
+          "name": "tivirust:sbom:runtime:bundling",
+          "value": "dex"
+        },
+        {
+          "name": "tivirust:sbom:runtime:evidence",
+          "value": "classes.dex: kotlin (10307 declared classes) plus kotlin/*.kotlin_builtins resources"
+        },
+        {
+          "name": "tivirust:sbom:source",
+          "value": "Maven Central: org.jetbrains.kotlin:kotlin-stdlib:2.1.20"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/org.jetbrains/annotations@13.0",
+      "name": "annotations",
+      "version": "13.0",
+      "description": "JetBrains annotations: compile dependency of kotlin-stdlib whose annotation classes are packaged in classes.dex.",
+      "licenses": [
+        {
+          "expression": "Apache-2.0"
+        }
+      ],
+      "purl": "pkg:maven/org.jetbrains/annotations@13.0",
+      "properties": [
+        {
+          "name": "tivirust:sbom:scope",
+          "value": "runtime"
+        },
+        {
+          "name": "tivirust:sbom:runtime:role",
+          "value": "annotations"
+        },
+        {
+          "name": "tivirust:sbom:runtime:bundling",
+          "value": "dex"
+        },
+        {
+          "name": "tivirust:sbom:runtime:evidence",
+          "value": "classes.dex: org.jetbrains.annotations (5 declared classes) + org.intellij.lang.annotations (18 declared classes)"
+        },
+        {
+          "name": "tivirust:sbom:source",
+          "value": "Maven Central: org.jetbrains:annotations:13.0"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "spike:rust-std-aarch64-linux-android",
+      "name": "rust-std",
+      "version": "1.98.1",
+      "description": "Rust standard library for aarch64-linux-android, statically linked into the arm64-v8a native library.",
+      "licenses": [
+        {
+          "expression": "MIT OR Apache-2.0"
+        }
+      ],
+      "properties": [
+        {
+          "name": "tivirust:sbom:scope",
+          "value": "runtime"
+        },
+        {
+          "name": "tivirust:sbom:runtime:role",
+          "value": "rust-std"
+        },
+        {
+          "name": "tivirust:sbom:runtime:bundling",
+          "value": "native-static"
+        },
+        {
+          "name": "tivirust:sbom:runtime:evidence",
+          "value": "Statically linked into lib/arm64-v8a/libtivirust_packaging_spike.so (rustc 1.98.1 target aarch64-linux-android)"
+        },
+        {
+          "name": "tivirust:apk:abi",
+          "value": "arm64-v8a"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "spike:rust-std-armv7-linux-androideabi",
+      "name": "rust-std",
+      "version": "1.98.1",
+      "description": "Rust standard library for armv7-linux-androideabi, statically linked into the armeabi-v7a native library.",
+      "licenses": [
+        {
+          "expression": "MIT OR Apache-2.0"
+        }
+      ],
+      "properties": [
+        {
+          "name": "tivirust:sbom:scope",
+          "value": "runtime"
+        },
+        {
+          "name": "tivirust:sbom:runtime:role",
+          "value": "rust-std"
+        },
+        {
+          "name": "tivirust:sbom:runtime:bundling",
+          "value": "native-static"
+        },
+        {
+          "name": "tivirust:sbom:runtime:evidence",
+          "value": "Statically linked into lib/armeabi-v7a/libtivirust_packaging_spike.so (rustc 1.98.1 target armv7-linux-androideabi)"
+        },
+        {
+          "name": "tivirust:apk:abi",
+          "value": "armeabi-v7a"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "spike:tivirust-packaging-android-host",
+      "name": "tivirust-packaging-spike-android-host",
+      "version": "0.1.0-spike",
+      "description": "Kotlin host (MainActivity, NativeBridge) built on the Android framework Activity and TextView; no AndroidX.",
+      "licenses": [
+        {
+          "expression": "GPL-3.0-or-later"
+        }
+      ],
+      "properties": [
+        {
+          "name": "tivirust:sbom:scope",
+          "value": "runtime"
+        },
+        {
+          "name": "tivirust:sbom:runtime:role",
+          "value": "kotlin-host"
+        },
+        {
+          "name": "tivirust:sbom:runtime:bundling",
+          "value": "dex"
+        },
+        {
+          "name": "tivirust:sbom:runtime:evidence",
+          "value": "classes.dex: dev.tivirust.spike.packaging (21 declared classes)"
+        },
+        {
+          "name": "tivirust:sbom:source-path",
+          "value": "spikes/packaging/android"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "spike:tivirust-packaging-native-arm64-v8a",
+      "name": "libtivirust_packaging_spike.so",
+      "version": "0.1.0",
+      "description": "Native JNI cdylib for arm64-v8a bundled only in the arm64-v8a APK; statically links tivirust-m3u, tivirust-core and Rust std.",
+      "licenses": [
+        {
+          "expression": "GPL-3.0-or-later"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "16c3fb07fafb59adf28460488a341968eae49c51653073d2c680ebb87646d5f3"
+        }
+      ],
+      "properties": [
+        {
+          "name": "tivirust:sbom:scope",
+          "value": "runtime"
+        },
+        {
+          "name": "tivirust:sbom:runtime:role",
+          "value": "native-library"
+        },
+        {
+          "name": "tivirust:sbom:runtime:bundling",
+          "value": "native"
+        },
+        {
+          "name": "tivirust:sbom:runtime:evidence",
+          "value": "lib/arm64-v8a/libtivirust_packaging_spike.so (ELF64 AArch64; NEEDED libdl.so, libc.so)"
+        },
+        {
+          "name": "tivirust:apk:abi",
+          "value": "arm64-v8a"
+        },
+        {
+          "name": "tivirust:apk:embedded-in",
+          "value": "artifact:tivirust-apk:arm64-v8a"
+        },
+        {
+          "name": "tivirust:apk:native-library-bytes",
+          "value": "516608"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "spike:tivirust-packaging-native-armeabi-v7a",
+      "name": "libtivirust_packaging_spike.so",
+      "version": "0.1.0",
+      "description": "Native JNI cdylib for armeabi-v7a bundled only in the armeabi-v7a APK; statically links tivirust-m3u, tivirust-core and Rust std.",
+      "licenses": [
+        {
+          "expression": "GPL-3.0-or-later"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "a0aef76c46338bf6ddfbb1e8ad6f7890b9b649bfca0c4b2a3a415ae95bb7d3a0"
+        }
+      ],
+      "properties": [
+        {
+          "name": "tivirust:sbom:scope",
+          "value": "runtime"
+        },
+        {
+          "name": "tivirust:sbom:runtime:role",
+          "value": "native-library"
+        },
+        {
+          "name": "tivirust:sbom:runtime:bundling",
+          "value": "native"
+        },
+        {
+          "name": "tivirust:sbom:runtime:evidence",
+          "value": "lib/armeabi-v7a/libtivirust_packaging_spike.so (ELF32 ARM; compiled and inspected, not executed on the arm64-only emulator)"
+        },
+        {
+          "name": "tivirust:apk:abi",
+          "value": "armeabi-v7a"
+        },
+        {
+          "name": "tivirust:apk:embedded-in",
+          "value": "artifact:tivirust-apk:armeabi-v7a"
+        },
+        {
+          "name": "tivirust:apk:native-library-bytes",
+          "value": "372992"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "spike:tivirust-packaging-rust-crate",
+      "name": "tivirust-packaging-spike",
+      "version": "0.1.0",
+      "description": "Packaging-spike Rust cdylib: minimal JNI UTF-16 bridge over the real tivirust-m3u parser; the JNI boundary is the only unsafe code.",
+      "licenses": [
+        {
+          "expression": "GPL-3.0-or-later"
+        }
+      ],
+      "properties": [
+        {
+          "name": "tivirust:sbom:scope",
+          "value": "runtime"
+        },
+        {
+          "name": "tivirust:sbom:runtime:role",
+          "value": "rust-crate"
+        },
+        {
+          "name": "tivirust:sbom:runtime:bundling",
+          "value": "native-static"
+        },
+        {
+          "name": "tivirust:sbom:runtime:evidence",
+          "value": "spikes/packaging/rust/Cargo.lock; statically linked into libtivirust_packaging_spike.so for both ABIs"
+        },
+        {
+          "name": "tivirust:sbom:source-path",
+          "value": "spikes/packaging/rust"
+        }
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "ref": "artifact:tivirust-apk:arm64-v8a",
+      "dependsOn": [
+        "spike:tivirust-packaging-android-host",
+        "spike:tivirust-packaging-native-arm64-v8a"
+      ]
+    },
+    {
+      "ref": "artifact:tivirust-apk:armeabi-v7a",
+      "dependsOn": [
+        "spike:tivirust-packaging-android-host",
+        "spike:tivirust-packaging-native-armeabi-v7a"
+      ]
+    },
+    {
+      "ref": "pkg:cargo/tivirust-core@0.1.0",
+      "dependsOn": []
+    },
+    {
+      "ref": "pkg:cargo/tivirust-m3u@0.1.0",
+      "dependsOn": [
+        "pkg:cargo/tivirust-core@0.1.0"
+      ]
+    },
+    {
+      "ref": "pkg:maven/org.jetbrains.kotlin/kotlin-stdlib@2.1.20",
+      "dependsOn": [
+        "pkg:maven/org.jetbrains/annotations@13.0"
+      ]
+    },
+    {
+      "ref": "pkg:maven/org.jetbrains/annotations@13.0",
+      "dependsOn": []
+    },
+    {
+      "ref": "spike:rust-std-aarch64-linux-android",
+      "dependsOn": []
+    },
+    {
+      "ref": "spike:rust-std-armv7-linux-androideabi",
+      "dependsOn": []
+    },
+    {
+      "ref": "spike:tivirust-packaging-android-host",
+      "dependsOn": [
+        "pkg:maven/org.jetbrains.kotlin/kotlin-stdlib@2.1.20"
+      ]
+    },
+    {
+      "ref": "spike:tivirust-packaging-app",
+      "dependsOn": [
+        "artifact:tivirust-apk:arm64-v8a",
+        "artifact:tivirust-apk:armeabi-v7a"
+      ]
+    },
+    {
+      "ref": "spike:tivirust-packaging-native-arm64-v8a",
+      "dependsOn": [
+        "spike:rust-std-aarch64-linux-android",
+        "spike:tivirust-packaging-rust-crate"
+      ]
+    },
+    {
+      "ref": "spike:tivirust-packaging-native-armeabi-v7a",
+      "dependsOn": [
+        "spike:rust-std-armv7-linux-androideabi",
+        "spike:tivirust-packaging-rust-crate"
+      ]
+    },
+    {
+      "ref": "spike:tivirust-packaging-rust-crate",
+      "dependsOn": [
+        "pkg:cargo/tivirust-m3u@0.1.0"
+      ]
+    }
+  ]
+}

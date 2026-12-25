@@ -1,0 +1,7 @@
+[
+  {"category_id": "1", "category_name": "News & Info", "parent_id": 0},
+  {"category_id": "2", "category_name": "Sports, Live", "parent_id": 0},
+  {"category_id": "3", "category_name": "Documentaries", "parent_id": 0},
+  {"category_id": "4", "category_name": "Radio", "parent_id": 0},
+  {"category_id": "5", "category_name": "Empty Category", "parent_id": 0}
+]

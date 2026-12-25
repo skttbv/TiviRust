@@ -1,0 +1,12 @@
+# Salidas generadas: nunca se versionan; se regeneran con tools/fixtures/generate.py.
+out/
+__pycache__/
+*.pyc
+.pytest_cache/
+.DS_Store
+
+# El .gitignore raíz bloquea *.m3u/*.m3u8 (listas reales de usuario). Se
+# re-incluyen solo los fixtures sintéticos pequeños y revisados de
+# sources/fixtures/m3u/ (no cualquier lista que se deje en sources/).
+!sources/fixtures/m3u/**/*.m3u
+!sources/fixtures/m3u/**/*.m3u8

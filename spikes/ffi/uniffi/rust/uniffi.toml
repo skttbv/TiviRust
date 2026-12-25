@@ -1,0 +1,9 @@
+# UniFFI 0.33 configuration for the Kotlin bindings of the AG-003 spike.
+[bindings.kotlin]
+package_name = "dev.tivirust.spike.uniffi.bindings"
+# Records are read-only data classes (`val` fields) on the Kotlin side.
+generate_immutable_records = true
+# minSdk is 24 (< 28): avoid java.lang.ref.Cleaner / other Java 9 APIs.
+# The generated code then uses JNA's cleaner.
+java_8_compatible = true
+android = true

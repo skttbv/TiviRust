@@ -1,50 +1,69 @@
 # Estado para agentes
 
-**Última actualización:** 2026-12-24 · **Fase:** 0 — Fundaciones y PoC · **Estado:** en curso
+**Última actualización:** 2026-12-25 · **Fase:** 0 — Fundaciones y PoC · **Estado:** en curso, **gate NO cerrado**
 
-> Este es el estado operativo de una página. Cualquier agente que termine o pause una tarea debe actualizarlo con la fecha, el estado real y el siguiente paso. No es un histórico: el detalle vive en issues/PRs y en `CHANGELOG.md`.
+> Este es el estado operativo de una página. Cualquier agente que termine o pause una tarea debe actualizarlo con la fecha, el estado real y el siguiente paso. No es un histórico: el detalle vive en issues/PRs, en [`docs/roadmap.md`](../roadmap.md) y en `CHANGELOG.md`.
 
 ## Resumen
 
-- **Repo:** TiviRust, workspace Rust con `tivirust-core` y `tivirust-m3u`, documentación, CI y gobernanza. **No hay app Android/APK propio ni UI todavía.**
-- **Último hito:** manual de agentes, `docs/visual-spec.md` y ADR-0004 + **TiviMate como referencia**: APK mod y decompilados consultables, clean-room de expresión, guía `docs/tivimate-reference.md` y ADR-0005.
-- **Agentes activos:** ninguno. La cola de arranque está en [`backlog.md`](backlog.md).
-- **Siguiente ola recomendada:** AG-008 ([#10](https://github.com/skttbv/TiviRust/issues/10)), AG-007 ([#18](https://github.com/skttbv/TiviRust/issues/18)), AG-001 ([#1](https://github.com/skttbv/TiviRust/issues/1)), AG-002 ([#2](https://github.com/skttbv/TiviRust/issues/2)), AG-003 ([#17](https://github.com/skttbv/TiviRust/issues/17)). Las tareas que requieren TV real deben coordinarse con el owner.
+- **Repo:** TiviRust, workspace Rust con `tivirust-core` y `tivirust-m3u`, documentación, CI y gobernanza. **No hay app Android ni APK de producto, ni UI de producto.**
+- **Olas 1 y 2 integradas (8 sesiones) en `integration/wave-1`:** ola 1 — AG-008 (spec visual), AG-007 (ADR-0006), AG-009 (fixtures) y #8 (compliance); ola 2 — S5 (datos y gobernanza), S6 (shell de UI y guía a escala), S7 (playback Media3), S8 (FFI, packaging y SBOM del APK); más la normalización documental de la integración. **Revisión independiente emitida (2026-12-25): sin bloqueantes**; el PR de integración a `main` es [#28](https://github.com/skttbv/TiviRust/pull/28), listo para revisión/merge del owner; el merge a `main` sigue pendiente.
+- **Decisiones del owner (2026-12-25):** [docs/decisions/2026-12-25-wave-2.md](../decisions/2026-12-25-wave-2.md) (DAT, PRIV, GOV, VIS y QA). En corto: [ADR-0006](../adr/0006-persistence-and-credentials.md) **aceptado** (implementación en Fase 1), [ADR-0002](../adr/0002-ui-shell-spike.md) **aceptada para Fase 1 con validación en TV real pendiente**, [ADR-0007](../adr/0007-ffi-boundary.md) **propuesto** y pendiente del owner, [spec visual](../visual-spec.md) **aprobada para Fase 1**, DVR/PiP **fuera del MVP**.
+- **Siguiente paso:** **AG-010** — cierre de Fase 0 y alcance del MVP ([#7](https://github.com/skttbv/TiviRust/issues/7)): revisar la evidencia, cerrar ADR-0007 y las decisiones abiertas, comprobar el gate y acordar el plan de Fase 1. La cola está en [`backlog.md`](backlog.md).
+- **Agentes activos:** ninguno en tareas de producto; cierre documental de la integración en curso (Lead + apoyo documental). No hay tareas de Fase 1 «Ready».
 
 ## Hecho en Fase 0
 
-- [x] Licencia GPL-3.0-or-later, DCO, código de conducta, política de seguridad, CODEOWNERS.
+- [x] Licencia GPL-3.0-or-later, DCO, código de conducta, política de seguridad y CODEOWNERS.
 - [x] `tivirust-core` (dominio sin I/O) y `tivirust-m3u` (parser M3U/M3U8) con tests y fixtures sintéticos.
-- [x] CI de formato, Clippy, tests, doctests, rustdoc, `check-docs.py` y dependencias fijadas (`Cargo.lock`).
-- [x] Documentación: producto, arquitectura, roadmap, clean-room, desarrollo y ADRs 0001–0005.
+- [x] CI de formato, Clippy, tests, doctests, rustdoc, `check-docs.py` y dependencias fijadas (`Cargo.lock`). En la ola 2 se añaden los jobs **DCO**, **Secret scanning** y **SBOM** (`scripts/check-dco.py`, `scripts/check-secrets.py`, 43 tests offline en `scripts/tests/` y `tools/sbom/validate_sbom.py --check`), en verde (4/4 jobs) en la primera ejecución real del PR #24; los PRs #25–#27, cuyas ramas aún no incluían el workflow nuevo, pasaron el job `Calidad y documentación`. En la integración, el PR #28 ejecutó el workflow con el job `SBOM` ampliado a los 70 tests de `tools/sbom`, al SBOM raíz y al SBOM del APK del spike: **4/4 jobs en verde** (run `51840478446`). El ruleset y los checks requeridos en GitHub **siguen pendientes del owner** ([scripts/README.md](../../scripts/README.md)).
+- [x] Documentación: producto, arquitectura, roadmap, clean-room, desarrollo, pruebas, spec visual y ADR-0001…0007; `docs/design/` con contraste, auditoría de referencia, wireframes y checklist de QA.
 - [x] Operación con agentes: `AGENTS.md`, workflow, roles, backlog, plantillas y este estado.
-- [x] TiviMate como referencia: app, APK mod y decompilados permitidos para obtener información; clean-room de expresión y evidencia de paridad en el flujo de agentes.
-- [x] Mapeo de la cola AG-001…AG-010 a Issues y Milestones de GitHub; decisiones de owner aplicadas y flecos de la revisión cerrados.
-- [ ] Cerrar el resto de la cola de Fase 0 (ver [`roadmap.md`](../roadmap.md)).
+- [x] TiviMate como referencia: app, APK mod y decompilados permitidos para obtener información; ruta local autorizada en `local/reference/tivimate/`; clean-room de expresión y evidencia de paridad en el flujo de agentes.
+- [x] Decisiones del owner de la ola 2 (2026-12-25) registradas y aplicadas: `DAT-01`…`DAT-08`, `PRIV-01`…`PRIV-05`, `GOV-01`…`GOV-07`, `VIS-01`…`VIS-13` y `QA-01`…`QA-03` ([decisions](../decisions/2026-12-25-wave-2.md)).
+- [x] Revisión de cumplimiento, licencias y cadena de suministro (#8), actualizada con las decisiones de la ola 2 y con límites explícitos (revisión de ingeniería, **no dictamen legal**; revisión legal profesional pendiente, `GOV-04`): inventario, gobernanza, riesgos de privacidad, avisos, registro de assets, SBOM inicial reproducible y SBOM del APK del spike en perfil propio ([docs/compliance/README.md](../compliance/README.md), [APK-SBOM.md](../compliance/sbom/APK-SBOM.md)).
+- [x] Persistencia decidida (AG-007): **ADR-0006 aceptado** (2026-12-25) — SQLite embebido con `rusqlite` `bundled`, AES-256-GCM de campo con claves envueltas por Android Keystore, identidad estable de canales y tombstones. La implementación de producto (`tivirust-storage`) y la verificación en Android/Keystore/Auto Backup quedan para Fase 1. Spike de escritorio (macOS, **no Android ni Keystore**) con 47 tests y benchmark 3.000/50.000 ([persistence.md](../spikes/persistence.md) §9).
+- [x] **Spec visual aprobada para Fase 1** (AG-008; revisión del owner 2026-12-25; D-01…D-13): tokens, geometría, foco D-pad, accesibilidad, movimiento, inventario de pantallas y QA ([visual-spec.md](../visual-spec.md), [docs/design/](../design/)). No demuestra paridad visual ni verificación en TV real.
+- [x] Fixtures sintéticos y matriz de dispositivos (AG-009): **26 escenarios de stream = 20 jugables** (S01–S14 + S21–S26) **+ 4 de error** (S15–S17, S20) **+ 2 de recuperación** (S18, S19); guía de **3.000 canales y 50.000 programas**; M3U/Xtream; generación determinista y validadores verificados. Matriz de dispositivos con D05 (playback), D06 (shell/guía) y D07 (FFI/packaging), emuladores Android 15 con perfil TV (**no TV real**), y D01–D03 sin confirmar; `QA-02`/`QA-03` aplicadas ([testing.md](../testing.md), [tools/fixtures/README.md](../../tools/fixtures/README.md)).
+- [x] Spike de shell de UI y guía a escala (AG-001/AG-004; no producto): demo NSH v0.11.0 y prototipo propio Compose for TV (guía 10-foot, 3.000/50.000) en emulador Android 15; **ADR-0002** queda «Aceptada para Fase 1 con validación en TV real pendiente» (Compose for TV; NSH evaluado y no seleccionado); mediciones de foco, frames y memoria en [ui-shell.md](../spikes/ui-shell.md) y [guide-scale.md](../spikes/guide-scale.md). Sin TV real, sin paridad visual, sin 60 fps ni gama media.
+- [x] Reproducción Media3 (AG-002; no producto): harness propio en `spikes/playback/` y evidencia en [playback.md](../spikes/playback.md), solo emulador D05 (no TV real). Smoke de los 26 escenarios: **16/20 jugables con reproducción completa vídeo+audio** (14 `ENDED` + 2 ventana live finita), **19/20 renderizan vídeo**, 3/20 solo vídeo (AC-3/MP2 ausentes en el emulador), 1/20 sin vídeo (HEVC Main 10); **6/6 de error/recuperación** como se esperaba; **0 fallos de Media3/harness**. Soak S21: **1/20 1 h** (3.600,107 s reales, 1 drop, 0 `load_error`). **El criterio 18/20 a 1 h NO está demostrado:** 16/20 en smoke y 1/20 a 1 h.
+- [x] Frontera FFI (AG-003; no producto): spike AG-003 con apps mínimas JNI manual y UniFFI 0.33.0 sobre el parser real, ejecutadas en emulador (no TV real); comparación en [ffi-boundary.md](../spikes/ffi-boundary.md). **ADR-0007 Propuesto** (UniFFI principal, JNI manual como escape acotado), pendiente de aceptación del owner; no se aplica en producto.
+- [x] Empaquetado y SBOM del spike AG-006 (no producto): dos builds limpios reproducibles byte a byte por ABI (`arm64-v8a` 1.160.475 B; `armeabi-v7a` 1.017.117 B) con firma de desarrollo v2-only, ejecución `arm64-v8a` en emulador y SBOM del APK en perfil propio ([packaging.md](../spikes/packaging.md), [APK-SBOM.md](../compliance/sbom/APK-SBOM.md)). No es app ni release de producto; `armeabi-v7a` no se ejecutó; sin firma de release ni validación oficial CycloneDX.
+- [ ] Cerrar el gate de Fase 0 y el alcance del MVP (**AG-010**); ver «Estado del gate (2026-12-25)» en [roadmap.md](../roadmap.md) y [`backlog.md`](backlog.md).
 
 ## En curso
 
-Nada asignado todavía. Si reclamas una tarea, escribe aquí una línea:
-
-```text
-- <ID> · <título> · <agente> · <rama> · <estado> · <siguiente paso>
-```
+- **Integración y normalización de las 8 sesiones de las olas 1 y 2 en `integration/wave-1`.** Se normalizan `status.md`, `backlog.md`, `roadmap.md`, `CHANGELOG.md`, `README.md`, `docs/compliance/**`, `docs/architecture.md`, `docs/development.md`, `docs/testing.md`, `docs/design/**`, los anexos de spikes y el job `SBOM` del CI (que pasa a validar también el SBOM del APK del spike y los tests de `tools/sbom`). El **PR de integración a `main` es [#28](https://github.com/skttbv/TiviRust/pull/28)**, listo para revisión/merge del owner; revisión independiente emitida sin bloqueantes y CI en verde (4/4 jobs); el merge a `main` está pendiente.
+- **PRs de sesión:** los PRs #24–#27 de la ola 2 quedaron fusionados en `integration/wave-1` al actualizarla; #20–#23 de la ola 1 siguen abiertos hasta el merge a `main`. Las revisiones adversariales internas de cada sesión no sustituyen la revisión independiente.
 
 ## Bloqueos y decisiones abiertas
 
-| Tema | Estado | Dónde se decide |
+| Tema | Estado (2026-12-25) | Dónde se decide |
 |---|---|---|
-| Shell de UI: NSH vs Compose for TV | Pendiente de spike (AG-001) | [ADR-0002](../adr/0002-ui-shell-spike.md) |
-| Frontera Rust↔Kotlin: JNI/UniFFI | Pendiente de spike (AG-003) | ADR nuevo |
-| Persistencia y cifrado de credenciales | Pendiente de ADR (AG-007) | ADR nuevo |
-| Identidad visual y tokens concretos | Base en [`visual-spec.md`](../visual-spec.md); completar (AG-008) | `docs/visual-spec.md` + revisión del owner |
-| Marca y nombre de paquete | Abierta | Antes de la primera release pública |
-| Acceso a TV real y emuladores | Depende del owner | Coordinación con el owner |
-| Empaquetado, firma y SBOM | Bloqueado por AG-002/AG-003 | AG-006 / ADR futuro |
+| Shell de UI (NSH vs Compose for TV) | [ADR-0002](../adr/0002-ui-shell-spike.md) «**Aceptada para Fase 1 con validación en TV real pendiente**»: Compose for TV adoptada para Fase 1; NSH evaluado y no seleccionado. Faltan TV real (D01–D03), TalkBack y gama media; no es aceptación plena. | [ADR-0002](../adr/0002-ui-shell-spike.md) · [ui-shell.md](../spikes/ui-shell.md) |
+| Frontera Rust↔Kotlin (JNI/UniFFI) | [ADR-0007](../adr/0007-ffi-boundary.md) **Propuesto** y pendiente de aceptación del owner: UniFFI como mecanismo principal y JNI manual como escape acotado. No se aplica en producto hasta su aceptación. | [ADR-0007](../adr/0007-ffi-boundary.md) · [ffi-boundary.md](../spikes/ffi-boundary.md) |
+| Persistencia y cifrado de credenciales | [ADR-0006](../adr/0006-persistence-and-credentials.md) **Aceptado** (2026-12-25): `rusqlite` bundled + AES-256-GCM de campo con KEK de Keystore. Implementación (`tivirust-storage`, Keystore real, Auto Backup) pendiente de Fase 1; el spike de escritorio no prueba Android ni TV. | [ADR-0006](../adr/0006-persistence-and-credentials.md) · [persistence.md](../spikes/persistence.md) |
+| Identidad de marca | `VIS-05`/D-05: TiviRust sigue siendo nombre de trabajo; logo, icono, splash e ilustraciones se diseñan antes de la primera release. No se incorporaron assets de marca en la ola 2. | [decisions](../decisions/2026-12-25-wave-2.md) · [visual-spec.md](../visual-spec.md) |
+| Acceso a TV real (D01–D03) | Pendiente del owner: no hay TV real ni emulador Android TV; D01–D03 por confirmar/no disponible. Solo hay emuladores de teléfono (D05–D07 con perfil TV, usados en la ola 2), que **no son TV real**. Bloquea validar shell, guía, playback, TalkBack, overscan y gama media. | [testing.md](../testing.md) §5 · owner |
+| Criterio 18/20 a 1 h | **NO demostrado.** En emulador D05 (no TV real): 16/20 smoke con A/V completo (14 `ENDED` + 2 ventana live finita), 19/20 renderizan vídeo, **1/20 1 h** (S21), 6/6 error/recuperación y 0 fallos de Media3/harness. Faltan ejecuciones de 1 h identificadas por escenario en TV real (D01/D02) o una decisión del owner sobre la matriz/criterio. | [playback.md](../spikes/playback.md) · [roadmap.md](../roadmap.md) |
+| Guía 3.000/50.000 y D-03 | Solo prototipo Compose for TV en emulador (no TV real, build debug, GPU virtual): arranque 1.755–2.205 ms, foco p50 14 ms, jank 42–52 %; no se declara 60 fps ni gama media y D-03 no se congela. | [guide-scale.md](../spikes/guide-scale.md) |
+| Empaquetado, firma y SBOM | Existe como **spike** reproducible por ABI + SBOM del APK en perfil propio; **no hay app/APK de producto ni release**. Pendientes: build de producto, firma de release, reproducibilidad en CI/cross-host, SBOM de producto. | [packaging.md](../spikes/packaging.md) · [APK-SBOM.md](../compliance/sbom/APK-SBOM.md) |
+| Ruleset / checks requeridos en GitHub | Existe el ruleset activo `Proteger main` (deletion, non_fast_forward, required_linear_history), pero **no exige checks de CI, PR ni revisión**: configurarlo es acción del owner y no se afirma configurado. El workflow publica los checks; pasó 4/4 en los PRs #24 y #28 (run `51840712086` en `76df1c8`). | [scripts/README.md](../../scripts/README.md) · owner |
+| Revisión legal profesional | Pendiente (`GOV-04`/DEC-04): antes de la primera release pública y antes de FFmpeg o redistribuir SDK. La revisión #8 es de ingeniería, no un dictamen legal. Aceptar una decisión no implementa el control. | [docs/compliance/README.md](../compliance/README.md) · owner |
+| DVR y PiP (AG-005) | **Fuera del MVP** según [product-brief.md](../product-brief.md) y decisión del owner (2026-12-25): su validación **no es criterio de salida del MVP** y se pospone a las fases en que entren en alcance (PiP/multiview, Fase 2; DVR, Fase 3). AG-005 pospuesto. | [decisions](../decisions/2026-12-25-wave-2.md) §5 · [roadmap.md](../roadmap.md) |
+| Cierre de Fase 0 (AG-010) | **Abierto; siguiente paso.** No se ha iniciado el cierre formal del gate: revisar evidencia, aceptar ADR-0007, comprobar criterios, cerrar alcance y plan de Fase 1. El gate **NO está cerrado**. | [#7](https://github.com/skttbv/TiviRust/issues/7) · [roadmap.md](../roadmap.md) |
+| Revisión independiente y merges | PR de integración a `main` [#28](https://github.com/skttbv/TiviRust/pull/28) listo para revisión/merge del owner: revisión independiente emitida (sin bloqueantes), CI 4/4 en verde; **merge pendiente**. Los PRs #24–#27 de la ola 2 quedaron fusionados en `integration/wave-1`; #20–#23 de la ola 1 siguen abiertos hasta el merge a `main`. Los merges a `main` son del owner/Lead designado con CI verde y revisión independiente. | [#28](https://github.com/skttbv/TiviRust/pull/28) · PRs #20–#23 · [workflow.md](workflow.md) |
+
+## Evidencia verificada y límites
+
+- **Verificado en las sesiones (escritorio/host; no re-ejecutado en la integración):** generación y determinismo de fixtures; tests Rust de los spikes; SQLite, AES-256-GCM de campo e identidad del spike de persistencia en macOS; builds reproducibles del spike de empaquetado en el mismo host; SBOM raíz y SBOM del APK (perfil propio). En la integración se re-ejecutaron los gates del workspace (check.sh con los tests Rust del workspace, check-docs, tests de scripts/SBOM y validadores SBOM) y el PR #28 ejecutó el workflow en GitHub (runs `51840478446` sobre `d7b8373` y `51840712086` sobre `76df1c8`, 4/4 jobs en verde en ambos, incluido el job `SBOM` ampliado).
+- **Verificado en las sesiones en emulador Android 15 (no TV real; no re-ejecutado en la integración):** shell y guía (D06, `emulator-5554`, perfil TV sobre imagen de teléfono), playback (D05, `emulator-5556`), FFI y packaging (D07, `emulator-5558`, `arm64-v8a`). Todo resultado de emulador se etiqueta como tal.
+- **No verificado:** TV real ni emulador Android TV (D01–D03); overscan, mando físico, TalkBack, RTL, escala de texto, 4K y gama media; 18/20 a 1 h; Android Keystore, Auto Backup y D2D; ejecución `armeabi-v7a`; release/AAB/firma de release; validación oficial CycloneDX; revisión legal; app/APK de producto.
+- Un emulador **no equivale** a una TV real. Todo lo listado es Fase 0: ningún resultado de spike es una funcionalidad de producto.
 
 ## Cómo actualizar este archivo
 
-1. Al **empezar** una tarea: añádela a «En curso» con tu nombre/ID/rama y el siguiente paso.
-2. Al **terminar** o pausar: muévela al final de «Hecho» (sin borrar el histórico de la fase) o a «Bloqueos» con el motivo concreto. Actualiza la tabla de bloqueos si cambia una decisión.
+1. Al **empezar** una tarea: añádela a «En curso» con tu nombre/ID/rama y el siguiente paso, con el formato `- <ID> · <título> · <agente> · <rama> · <estado> · <siguiente paso>`.
+2. Al **terminar** o pausar: muévela al final de «Hecho» (sin borrar el histórico de la fase) o a «Bloqueos» con el motivo concreto. Actualiza la tabla de bloqueos si cambia una decisión y, si cambia el estado del gate, la sección «Estado del gate (2026-12-25)» de [`roadmap.md`](../roadmap.md).
 3. No pegues secretos, URLs de proveedores, tokens ni datos personales.
 4. Cambios de este archivo van en el mismo PR que la tarea o en un PR de documentación; no lo edites por fuera del flujo.

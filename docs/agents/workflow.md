@@ -64,8 +64,8 @@ Para tareas de más de un día de trabajo, el plan debe estar aprobado por el Le
 - Cada commit debe ir firmado con DCO: `git commit -s`.
   - El `Signed-off-by` debe usar la identidad autorizada por el owner. **No inventes nombres humanos ni firmes como modelo.**
   - Si el agente no dispone de una identidad configurada por el owner, deja los cambios sin commit y pide que se configure; no fabriques una firma.
-  - Añade `Assisted-by: <agente/modelo>` en el commit o en el PR cuando el trabajo lo haya hecho un agente, para trazabilidad.
-- Un PR puede tener varios commits, pero una sola intención. Rebase/squash según lo indique el Lead; no reescribas commits ya revisados sin avisar.
+  - Añade `Assisted-by: <Agente/Modelo>` en el commit o en el PR cuando el trabajo lo haya hecho un agente, para trazabilidad. Es opcional y no sustituye al `Signed-off-by`.
+- Un PR puede tener varios commits, pero una sola intención. Rebase/squash según lo indique el Lead; no reescribas commits ya revisados sin avisar. Antes del merge, el revisor o el Lead comprueba que todos los commits del PR llevan `Signed-off-by`; si el merge es squash o rebase, el commit resultante debe conservar el trailer y, si se crea un commit nuevo, quien lo hace añade también su firma. El job `DCO` del CI comprueba los trailers del rango (incluidos los merge commits); exigir el check como obligatorio depende del ruleset de GitHub, que configura el owner.
 
 ## 5. Verificación y evidencia
 
@@ -80,13 +80,15 @@ python3 scripts/check-docs.py
 
 `./scripts/check.sh` ejecuta formato, Clippy, tests, doctests y rustdoc; `check-docs.py` valida ficheros obligatorios, enlaces relativos, rutas locales, índice de ADR, la política de referencia TiviMate y los campos de paridad de las plantillas. Ambos deben pasar. CI los ejecuta.
 
+El CI añade los jobs `DCO` (`python3 scripts/check-dco.py … --include-merges`), `Secret scanning` (tests de `scripts/tests` y `python3 scripts/check-secrets.py`) y `SBOM` (tests de `tools/sbom`, `python3 tools/sbom/validate_sbom.py --check` y comprobación del SBOM del APK del spike con `generate_apk_sbom.py --check` y `validate_apk_sbom.py --check`); su alcance y límites están en [`scripts/README.md`](../../scripts/README.md). Que esos checks sean obligatorios antes del merge depende del ruleset/branch protection de GitHub, que configura el owner; este repositorio no lo afirma configurado.
+
 ### Reglas de evidencia
 
 - Pega en el PR los comandos exactos y un resumen de su salida (no hace falta el log completo si es largo).
 - En tareas de producto, UX, visual, datos o comportamiento, registra la referencia TiviMate consultada (pantalla, flujo, fuente), la paridad prometida y las desviaciones intencionadas. Sin comparación registrada no se declara paridad; si no aplica, dilo.
 - Indica si una prueba es **emulador** o **TV real**, con modelo, versión de Android, ABI y build. Un emulador no demuestra el comportamiento de una TV real.
 - Si no pudiste probar algo, escríbelo en «No verificado» y explica por qué. No lo maquilles como éxito.
-- Capturas: solo con datos sintéticos; sin rutas, tokens, nombres de usuario ni datos de proveedores. Las capturas de TiviRust van enlazadas en el PR/issue; las de TiviMate pueden guardarse en `local/reference/tivimate/` o adjuntarse al PR como comparación, pero no se versionan en `docs/` ni se usan como assets. No subas capturas con datos personales.
+- Capturas: solo con datos sintéticos; sin rutas, tokens, nombres de usuario ni datos de proveedores. Las capturas de TiviRust van enlazadas en el PR/issue; las de TiviMate pueden guardarse en `local/reference/tivimate/screenshots/` o adjuntarse al PR como comparación, pero no se versionan en `docs/` ni se usan como assets. No subas capturas con datos personales.
 - Tests nuevos: deben fallar antes del cambio (cuando sea razonable) y pasar después; cubre camino feliz, errores y límites.
 - No añadas tests que llamen a servicios reales, usen la red o dependan del reloj/zona horaria local sin inyección.
 - Si un test es flaky, no lo marques como passing: repórtalo con evidencia y abre una tarea.

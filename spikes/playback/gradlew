@@ -1,0 +1,100 @@
+#!/usr/bin/env bash
+# TiviRust · lanzador de texto para la spike de reproducción Media3.
+#
+# No usa gradle-wrapper.jar (no se versionan binarios): usa o descarga Gradle 8.9 en
+# local/wave2-playback/ y mantiene GRADLE_USER_HOME, la caché de proyecto y las salidas
+# de build dentro de local/wave2-playback/ (ignorado por Git).
+#
+# Uso:  ./gradlew :app:assembleDebug
+# Entorno por defecto: JDK 21 en /Library/Java/JavaVirtualMachines/jdk-21.jdk/Contents/Home
+# y ANDROID_HOME="$HOME/Library/Android/sdk" si no se exportan; si no existen, error claro.
+set -euo pipefail
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+REPO_ROOT="$(cd "$SCRIPT_DIR/../.." && pwd)"
+LOCAL_DIR="${TIVIRUST_W2_LOCAL:-$REPO_ROOT/local/wave2-playback}"
+GRADLE_VERSION="8.9"
+GRADLE_DIST="$LOCAL_DIR/gradle-$GRADLE_VERSION"
+
+# JDK 21 para el build (si JAVA_HOME no apunta ya a un JDK utilizable).
+if [ -z "${JAVA_HOME:-}" ] || [ ! -x "${JAVA_HOME}/bin/java" ]; then
+  for candidate in \
+    "/Library/Java/JavaVirtualMachines/jdk-21.jdk/Contents/Home" \
+    "$HOME/Library/Java/JavaVirtualMachines/jdk-21.jdk/Contents/Home" \
+    "/usr/lib/jvm/java-21-openjdk-arm64"; do
+    if [ -x "$candidate/bin/java" ]; then
+      export JAVA_HOME="$candidate"
+      break
+    fi
+  done
+fi
+if [ -z "${JAVA_HOME:-}" ]; then
+  echo "gradlew: JAVA_HOME no está definido y no se encontró un JDK 21; exporta JAVA_HOME=/ruta/al/jdk-21." >&2
+  exit 1
+fi
+export PATH="$JAVA_HOME/bin:$PATH"
+
+# SDK de Android: se usa ANDROID_HOME si ya está exportado; si no, "$HOME/Library/Android/sdk".
+if [ -z "${ANDROID_HOME:-}" ]; then
+  if [ -d "$HOME/Library/Android/sdk" ]; then
+    export ANDROID_HOME="$HOME/Library/Android/sdk"
+  else
+    echo "gradlew: ANDROID_HOME no está definido y no existe \$HOME/Library/Android/sdk; exporta ANDROID_HOME=/ruta/al/Android/sdk." >&2
+    exit 1
+  fi
+fi
+export ANDROID_SDK_ROOT="${ANDROID_SDK_ROOT:-$ANDROID_HOME}"
+
+# Estado de usuario de las herramientas Android (debug.keystore, preferencias) dentro de local/.
+# Solo ANDROID_USER_HOME: si también se define ANDROID_PREFS_ROOT, AGP falla por rutas duplicadas.
+export ANDROID_USER_HOME="${ANDROID_USER_HOME:-$LOCAL_DIR/android-user-home}"
+mkdir -p "$ANDROID_USER_HOME"
+
+export TIVIRUST_W2_LOCAL="${TIVIRUST_W2_LOCAL:-$LOCAL_DIR}"
+export GRADLE_USER_HOME="${GRADLE_USER_HOME:-$LOCAL_DIR/gradle-home}"
+GRADLE_PROJECT_CACHE="${TIVIRUST_W2_GRADLE_PROJECT_CACHE:-$LOCAL_DIR/gradle-project-cache}"
+mkdir -p "$LOCAL_DIR" "$GRADLE_USER_HOME" "$GRADLE_PROJECT_CACHE"
+
+if [ ! -x "$GRADLE_DIST/bin/gradle" ]; then
+  # 1) Reutiliza una distribución 8.9 ya extraída en la caché de wrappers del usuario, si existe.
+  cached="$(ls -d "$HOME"/.gradle/wrapper/dists/gradle-8.9-bin/*/gradle-8.9 2>/dev/null | head -n 1 || true)"
+  if [ -n "$cached" ] && [ -x "$cached/bin/gradle" ]; then
+    echo "gradlew: reutilizando Gradle $GRADLE_VERSION desde $cached" >&2
+    mkdir -p "$GRADLE_DIST"
+    cp -R "$cached/." "$GRADLE_DIST/"
+  else
+    # 2) Descarga la distribución oficial (services.gradle.org) dentro de local/wave2-playback/.
+    echo "gradlew: descargando Gradle $GRADLE_VERSION en $LOCAL_DIR ..." >&2
+    mkdir -p "$LOCAL_DIR/downloads" "$LOCAL_DIR/.unpack-gradle-$GRADLE_VERSION"
+    zipfile="$LOCAL_DIR/downloads/gradle-$GRADLE_VERSION-bin.zip"
+    curl -fL --retry 3 --connect-timeout 20 -o "$zipfile" \
+      "https://services.gradle.org/distributions/gradle-$GRADLE_VERSION-bin.zip"
+    # SHA-256 oficial de gradle-8.9-bin.zip (services.gradle.org/distributions/gradle-8.9-bin.zip.sha256).
+    GRADLE_SHA256="d725d707bfabd4dfdc958c624003b3c80accc03f7037b5122c4b1d0ef15cecab"
+    if command -v shasum >/dev/null 2>&1; then
+      actual_sha="$(shasum -a 256 "$zipfile" | awk '{print $1}')"
+    elif command -v sha256sum >/dev/null 2>&1; then
+      actual_sha="$(sha256sum "$zipfile" | awk '{print $1}')"
+    else
+      echo "gradlew: se necesita shasum o sha256sum para verificar Gradle; abortando." >&2
+      rm -f "$zipfile"
+      exit 1
+    fi
+    if [ "$actual_sha" != "$GRADLE_SHA256" ]; then
+      echo "gradlew: SHA-256 de gradle-$GRADLE_VERSION-bin.zip no coincide (esperado $GRADLE_SHA256, obtenido $actual_sha); abortando." >&2
+      rm -f "$zipfile"
+      exit 1
+    fi
+    unzip -q -o "$zipfile" -d "$LOCAL_DIR/.unpack-gradle-$GRADLE_VERSION"
+    rm -rf "$GRADLE_DIST"
+    mv "$LOCAL_DIR/.unpack-gradle-$GRADLE_VERSION/gradle-$GRADLE_VERSION" "$GRADLE_DIST"
+  fi
+fi
+
+# El estado persistente de Kotlin (.kotlin/) también vive fuera del árbol versionado.
+KOTLIN_PROJECT_CACHE="${TIVIRUST_W2_KOTLIN_PROJECT_CACHE:-$LOCAL_DIR/kotlin-project-cache}"
+
+exec "$GRADLE_DIST/bin/gradle" \
+  --project-cache-dir "$GRADLE_PROJECT_CACHE" \
+  -Pkotlin.project.persistent.dir="$KOTLIN_PROJECT_CACHE" \
+  --console=plain "$@"

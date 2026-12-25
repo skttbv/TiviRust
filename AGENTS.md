@@ -10,7 +10,7 @@
 
 - **Estado:** Fase 0 — fundaciones y PoC. Ya existen `tivirust-core`, `tivirust-m3u`, CI, documentación y gobernanza. **Todavía no hay app Android/APK propio ni UI.**
 - **Objetivo final:** una reescritura de TiviMate en Rust: paridad funcional y **alta fidelidad visual** respecto a su experiencia, con código, assets, textos e identidad propios. Gratis, open source, local-first, sin cuenta, activación, billing, nube ni telemetría.
-- **Referencia:** TiviMate es la referencia de producto, UX y visual. La app y su material de trabajo —APK mod y decompilados— están disponibles para consulta; el método está en [`docs/tivimate-reference.md`](docs/tivimate-reference.md).
+- **Referencia:** TiviMate es la referencia de producto, UX y visual. La ruta local autorizada es `local/reference/tivimate/` (ignorada por Git), con el APK mod, los decompilados y las capturas; la app en marcha se observa en el dispositivo o emulador del owner. El método está en [`docs/tivimate-reference.md`](docs/tivimate-reference.md).
 - **Fuera de alcance para siempre:** cuenta/activación/billing, Google Drive o sincronización en nube, publicidad, telemetría, anti-tamper, bypass de licencias/Premium, DRM circumvention, listas/contenido/credenciales en el repositorio.
 - **Licencia:** GPL-3.0-or-later. Los commits se firman con DCO (`git commit -s`); no hay CLA.
 - **Idioma:** documentación y discusión en español; código, identificadores, rustdoc y mensajes de error de librería en inglés.

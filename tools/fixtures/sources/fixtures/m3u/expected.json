@@ -1,0 +1,436 @@
+{
+  "schema": 1,
+  "description": "Synthetic expected results for the current tivirust-m3u parser. Every fixture is invented; hosts use .invalid/.test and credential-like strings are explicit non-secret markers. Channel order is preserved.",
+  "valid": [
+    {
+      "file": "valid/01_canonical.m3u",
+      "description": "Canonical LF playlist with known attributes and tvg-name equal to the title.",
+      "channels": [
+        {
+          "name": "News One",
+          "stream_url": "https://stream.xtream.invalid/live/101.m3u8",
+          "epg_id": "news.one",
+          "group": "News",
+          "logo_url": "https://cdn.xtream.invalid/logos/news-one.png"
+        },
+        {
+          "name": "Sports Two",
+          "stream_url": "https://stream.xtream.invalid/live/102.m3u8",
+          "epg_id": "sports.two",
+          "group": "Sports",
+          "logo_url": "https://cdn.xtream.invalid/logos/sports-two.png"
+        },
+        {
+          "name": "Docs Channel",
+          "stream_url": "https://stream.xtream.invalid/live/104.m3u8",
+          "epg_id": "docs.one",
+          "group": "Documentaries",
+          "logo_url": "https://cdn.xtream.invalid/logos/docs-one.png"
+        }
+      ]
+    },
+    {
+      "file": "valid/02_bom_crlf.m3u",
+      "description": "UTF-8 BOM + CRLF, header attributes ignored, blank lines and comments, EXTINF durations -1 and 12.5, comma in title.",
+      "channels": [
+        {
+          "name": "News One",
+          "stream_url": "https://stream.xtream.invalid/live/101.m3u8",
+          "epg_id": "news.one",
+          "group": "News, Live",
+          "logo_url": "https://cdn.xtream.invalid/logos/news-one.png"
+        },
+        {
+          "name": "Sports, Live — 1080p",
+          "stream_url": "https://stream.xtream.invalid/live/102.m3u8",
+          "epg_id": "sports.two",
+          "group": "Sports",
+          "logo_url": null
+        }
+      ]
+    },
+    {
+      "file": "valid/03_quoted_commas_equals.m3u",
+      "description": "Quoted values containing commas and equals signs; commas in title; duplicate attributes where the last one wins.",
+      "channels": [
+        {
+          "name": "The Daily, Live & Loud",
+          "stream_url": "https://stream.xtream.invalid/live/quoted.m3u8?quality=hd,1080&token=synthetic-token-ag009",
+          "epg_id": "mix=one, two",
+          "group": "News, Sports = Live",
+          "logo_url": "https://cdn.xtream.invalid/logos/quoted.png?size=1,2"
+        },
+        {
+          "name": "Final, Name",
+          "stream_url": "https://stream.xtream.invalid/live/final.m3u8",
+          "epg_id": "c=d,e",
+          "group": "Three = Four, Five",
+          "logo_url": null
+        }
+      ]
+    },
+    {
+      "file": "valid/04_commas_unicode_titles.m3u",
+      "description": "Commas and Unicode (Spanish, Japanese, Russian, emoji) in titles, groups and one URL query.",
+      "channels": [
+        {
+          "name": "Canal Ñandú — Noticias, 24h",
+          "stream_url": "https://stream.xtream.invalid/live/107.m3u8?canal=ñandú",
+          "epg_id": "canal.ñ",
+          "group": "Noticias España",
+          "logo_url": null
+        },
+        {
+          "name": "Tokyo, 東京 & 世界",
+          "stream_url": "https://stream.xtream.invalid/live/tokyo.m3u8",
+          "epg_id": "tokyo.uno",
+          "group": "国際, 東京",
+          "logo_url": null
+        },
+        {
+          "name": "Кино, ночь — 4K",
+          "stream_url": "https://stream.xtream.invalid/live/cyr.m3u8",
+          "epg_id": "cyrillic.one",
+          "group": "Кино, ночь",
+          "logo_url": null
+        },
+        {
+          "name": "Cine en casa 🍿, 24/7",
+          "stream_url": "https://stream.xtream.invalid/live/emoji.m3u8",
+          "epg_id": "emoji.one",
+          "group": "Familia 🎬",
+          "logo_url": null
+        }
+      ]
+    },
+    {
+      "file": "valid/05_extgrp_before_after.m3u",
+      "description": "#EXTGRP before and after #EXTINF, single-entry scope, group-title precedence and fallback when group-title is empty.",
+      "channels": [
+        {
+          "name": "Group From Before",
+          "stream_url": "https://stream.xtream.invalid/live/extgrp-before.m3u8",
+          "epg_id": null,
+          "group": "Before Group",
+          "logo_url": null
+        },
+        {
+          "name": "Group From After",
+          "stream_url": "https://stream.xtream.invalid/live/extgrp-after.m3u8",
+          "epg_id": null,
+          "group": "After Group",
+          "logo_url": null
+        },
+        {
+          "name": "No Group Here",
+          "stream_url": "https://stream.xtream.invalid/live/extgrp-none.m3u8",
+          "epg_id": null,
+          "group": null,
+          "logo_url": null
+        },
+        {
+          "name": "Empty Explicit Group",
+          "stream_url": "https://stream.xtream.invalid/live/extgrp-empty.m3u8",
+          "epg_id": null,
+          "group": "Fallback Group",
+          "logo_url": null
+        },
+        {
+          "name": "Explicit Wins",
+          "stream_url": "https://stream.xtream.invalid/live/extgrp-explicit.m3u8",
+          "epg_id": null,
+          "group": "Explicit, Group",
+          "logo_url": null
+        },
+        {
+          "name": "No Group After Consumed",
+          "stream_url": "https://stream.xtream.invalid/live/extgrp-consumed.m3u8",
+          "epg_id": null,
+          "group": null,
+          "logo_url": null
+        }
+      ]
+    },
+    {
+      "file": "valid/06_duplicate_unknown_attrs.m3u",
+      "description": "Duplicate tvg-id, tvg-logo and group-title (last wins); unknown catch-up, timeshift, tvg-chno and custom attributes; ignored directives.",
+      "channels": [
+        {
+          "name": "Duplicate Attributes, Final Wins",
+          "stream_url": "https://stream.xtream.invalid/live/101.m3u8",
+          "epg_id": "last",
+          "group": "Final, Group",
+          "logo_url": "https://cdn.xtream.invalid/logos/last.png"
+        }
+      ]
+    },
+    {
+      "file": "valid/07_tvg_name_fallback.m3u",
+      "description": "Empty or blank title falls back to tvg-name; a non-empty title overrides tvg-name; metadata values are trimmed and blank values count as absent.",
+      "channels": [
+        {
+          "name": "Fallback News",
+          "stream_url": "https://stream.xtream.invalid/live/fallback-news.m3u8",
+          "epg_id": "news.one",
+          "group": null,
+          "logo_url": null
+        },
+        {
+          "name": "Displayed Sports",
+          "stream_url": "https://stream.xtream.invalid/live/displayed-sports.m3u8",
+          "epg_id": "sports.two",
+          "group": "Sports",
+          "logo_url": "https://cdn.xtream.invalid/logos/sports-two.png"
+        },
+        {
+          "name": "Docs Channel",
+          "stream_url": "https://stream.xtream.invalid/live/docs-fallback.m3u8",
+          "epg_id": null,
+          "group": null,
+          "logo_url": null
+        }
+      ]
+    },
+    {
+      "file": "valid/08_labels_1080p_4k.m3u",
+      "description": "1080p/4K/HDR labels in names and groups are stored verbatim as text; the parser does not infer quality.",
+      "channels": [
+        {
+          "name": "Sports, Live — 1080p",
+          "stream_url": "https://stream.xtream.invalid/live/102.m3u8",
+          "epg_id": "sports.two",
+          "group": "Sports | 1080p",
+          "logo_url": null
+        },
+        {
+          "name": "Sports Ultra 4K",
+          "stream_url": "https://stream.xtream.invalid/live/103.m3u8",
+          "epg_id": "sports.ultra",
+          "group": "Sports | 4K/UHD",
+          "logo_url": null
+        },
+        {
+          "name": "Docs Channel 1080p (Fallback)",
+          "stream_url": "https://stream.xtream.invalid/live/104.m3u8",
+          "epg_id": "docs.one",
+          "group": "Documentaries | 4K HDR",
+          "logo_url": null
+        },
+        {
+          "name": "News, Weather & More — 24h",
+          "stream_url": "https://stream.xtream.invalid/live/108.m3u8",
+          "epg_id": "news.weather",
+          "group": "News | 1080p",
+          "logo_url": null
+        }
+      ]
+    },
+    {
+      "file": "valid/09_urls_query_fragment.m3u",
+      "description": "Stream URLs keep query strings and fragments verbatim after trimming surrounding whitespace; .invalid host, port and .test host are accepted by the parser (domain policy is enforced by this fixture validator, not by the parser).",
+      "channels": [
+        {
+          "name": "Query & Fragment",
+          "stream_url": "https://stream.xtream.invalid/live/101.m3u8?token=synthetic-token-ag009&quality=1080p#t=10",
+          "epg_id": "news.one",
+          "group": "News",
+          "logo_url": null
+        },
+        {
+          "name": "Radio With Port",
+          "stream_url": "https://radio.invalid:8443/live/local-radio?user=synthetic_user_ag009&pass=synthetic-pass-not-a-secret#now",
+          "epg_id": "radio.one",
+          "group": "Radio",
+          "logo_url": null
+        },
+        {
+          "name": "Test TLD Stream",
+          "stream_url": "https://edge.test/stream/42.ts?session=synthetic-session-ag009",
+          "epg_id": "edge.one",
+          "group": "Test TLD",
+          "logo_url": null
+        }
+      ]
+    },
+    {
+      "file": "valid/10_catchup_metadata.m3u",
+      "description": "Catch-up attributes and #KODIPROP/#EXTVLCOPT directives are accepted and ignored; only known M3U metadata is retained.",
+      "channels": [
+        {
+          "name": "Archive News",
+          "stream_url": "https://stream.xtream.invalid/live/105.m3u8",
+          "epg_id": "news.archive",
+          "group": "News",
+          "logo_url": "https://cdn.xtream.invalid/logos/news-archive.png"
+        },
+        {
+          "name": "Archive News — Shift Window",
+          "stream_url": "https://stream.xtream.invalid/live/105.m3u8?shift=3",
+          "epg_id": "news.archive",
+          "group": "News",
+          "logo_url": null
+        }
+      ]
+    },
+    {
+      "file": "valid/11_empty_metadata.m3u",
+      "description": "Blank metadata counts as absent, title and values are trimmed, and tabs are accepted as whitespace.",
+      "channels": [
+        {
+          "name": "Padded Title",
+          "stream_url": "https://stream.xtream.invalid/live/padded.m3u8",
+          "epg_id": null,
+          "group": null,
+          "logo_url": null
+        },
+        {
+          "name": "Tabbed Attributes",
+          "stream_url": "https://stream.xtream.invalid/live/tabs.m3u8",
+          "epg_id": "news.one",
+          "group": "News",
+          "logo_url": "https://cdn.xtream.invalid/logos/news-one.png"
+        }
+      ]
+    },
+    {
+      "file": "valid/12_synthetic_credentials.m3u",
+      "description": "Explicit non-secret synthetic credential markers in a path and in query parameters are preserved verbatim; no real credential is present.",
+      "channels": [
+        {
+          "name": "Synthetic Credentials — Not A Secret",
+          "stream_url": "https://stream.xtream.invalid/live/synthetic_user_ag009/synthetic-pass-not-a-secret/101.m3u8",
+          "epg_id": "news.one",
+          "group": "News",
+          "logo_url": null
+        },
+        {
+          "name": "Synthetic Token In Query",
+          "stream_url": "https://stream.xtream.invalid/live/101.m3u8?user=synthetic_user_ag009&token=synthetic-token-ag009",
+          "epg_id": "news.one",
+          "group": "News",
+          "logo_url": null
+        }
+      ]
+    },
+    {
+      "file": "valid/13_playlist_extension.m3u8",
+      "description": ".m3u8 is plain-text input for the same parser; the extension does not change the grammar.",
+      "channels": [
+        {
+          "name": "M3U8 Extension Is Just Text",
+          "stream_url": "https://stream.xtream.invalid/live/104.m3u8",
+          "epg_id": "docs.one",
+          "group": "Documentaries",
+          "logo_url": null
+        }
+      ]
+    }
+  ],
+  "invalid": [
+    {
+      "file": "invalid/01_missing_header.m3u",
+      "description": "First non-blank line is #EXTINF without a preceding #EXTM3U header.",
+      "error": {"kind": "MissingHeader", "line": 1}
+    },
+    {
+      "file": "invalid/02_missing_header_after_blanks.m3u",
+      "description": "Leading blank lines are skipped; the missing header is reported at the first content line.",
+      "error": {"kind": "MissingHeader", "line": 3}
+    },
+    {
+      "file": "invalid/03_missing_header_comment_first.m3u",
+      "description": "A comment before the header is not skipped: the header must be the first non-blank line.",
+      "error": {"kind": "MissingHeader", "line": 1}
+    },
+    {
+      "file": "invalid/04_empty_input.m3u",
+      "description": "Empty input has no header and is reported as MissingHeader at line 1.",
+      "error": {"kind": "MissingHeader", "line": 1}
+    },
+    {
+      "file": "invalid/05_empty_playlist_header_only.m3u",
+      "description": "A header without channels is EmptyPlaylist, reported at the header line.",
+      "error": {"kind": "EmptyPlaylist", "line": 1}
+    },
+    {
+      "file": "invalid/06_empty_playlist_header_attrs_comments.m3u",
+      "description": "Header attributes, blank lines, comments and unknown directives without any channel entry are EmptyPlaylist at the header line.",
+      "error": {"kind": "EmptyPlaylist", "line": 1}
+    },
+    {
+      "file": "invalid/07_extinf_without_url_eof.m3u",
+      "description": "A pending #EXTINF at end of input is reported at the #EXTINF line, not at EOF.",
+      "error": {"kind": "ExtInfWithoutUrl", "line": 3}
+    },
+    {
+      "file": "invalid/08_extinf_without_url_next_extinf.m3u",
+      "description": "A second #EXTINF before the first entry's URL reports the first #EXTINF line.",
+      "error": {"kind": "ExtInfWithoutUrl", "line": 2}
+    },
+    {
+      "file": "invalid/09_url_without_extinf.m3u",
+      "description": "A URL line with no pending #EXTINF is reported at the URL line.",
+      "error": {"kind": "UrlWithoutExtInf", "line": 2}
+    },
+    {
+      "file": "invalid/10_second_url_without_extinf.m3u",
+      "description": "After a complete entry, an extra URL is reported at its own line.",
+      "error": {"kind": "UrlWithoutExtInf", "line": 4}
+    },
+    {
+      "file": "invalid/11_malformed_extinf_missing_comma.m3u",
+      "description": "#EXTINF with attributes but no comma separating the title is MalformedExtInf.",
+      "error": {"kind": "MalformedExtInf", "line": 2}
+    },
+    {
+      "file": "invalid/12_malformed_extinf_bare_extinf_space.m3u",
+      "description": "#EXTINF without the colon (followed by a space) is MalformedExtInf, not an unknown directive.",
+      "error": {"kind": "MalformedExtInf", "line": 2}
+    },
+    {
+      "file": "invalid/13_malformed_extinf_bare_comma.m3u",
+      "description": "#EXTINF followed directly by a comma lacks the colon and is MalformedExtInf.",
+      "error": {"kind": "MalformedExtInf", "line": 2}
+    },
+    {
+      "file": "invalid/14_malformed_extinf_bad_duration.m3u",
+      "description": "A non-numeric duration token is MalformedExtInf.",
+      "error": {"kind": "MalformedExtInf", "line": 2}
+    },
+    {
+      "file": "invalid/15_malformed_extinf_nan_duration.m3u",
+      "description": "NaN parses as a float but is not finite, so the duration is rejected as MalformedExtInf.",
+      "error": {"kind": "MalformedExtInf", "line": 2}
+    },
+    {
+      "file": "invalid/16_malformed_extinf_unclosed_quote.m3u",
+      "description": "An unclosed quoted attribute swallows the comma, so no title separator is found: MalformedExtInf.",
+      "error": {"kind": "MalformedExtInf", "line": 2}
+    },
+    {
+      "file": "invalid/17_malformed_extinf_unquoted_value.m3u",
+      "description": "Attribute values must be double-quoted; an unquoted value is MalformedExtInf.",
+      "error": {"kind": "MalformedExtInf", "line": 2}
+    },
+    {
+      "file": "invalid/18_malformed_extinf_junk_after_quote.m3u",
+      "description": "Text immediately after a closing quote (without whitespace) is MalformedExtInf.",
+      "error": {"kind": "MalformedExtInf", "line": 2}
+    },
+    {
+      "file": "invalid/19_malformed_extinf_bad_attr_key.m3u",
+      "description": "An attribute key containing a space is invalid: MalformedExtInf.",
+      "error": {"kind": "MalformedExtInf", "line": 2}
+    },
+    {
+      "file": "invalid/20_empty_name_blank_title.m3u",
+      "description": "A whitespace-only title without tvg-name is EmptyName, reported at the #EXTINF line.",
+      "error": {"kind": "EmptyName", "line": 2}
+    },
+    {
+      "file": "invalid/21_empty_name_blank_tvg_name.m3u",
+      "description": "An empty title whose tvg-name is only whitespace is EmptyName.",
+      "error": {"kind": "EmptyName", "line": 2}
+    }
+  ]
+}

@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  TiviRust Playback Spike — harness de evidencia para AG-002/AG-009.
+  No es la app de producto. Solo INTERNET (fixtures loopback/.invalid recibidos por intent);
+  sin analytics, ads, telemetría ni servicios externos. Tema oscuro propio.
+-->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <uses-permission android:name="android.permission.INTERNET" />
+
+    <!-- media3-exoplayer declara ACCESS_NETWORK_STATE para su scheduler (no usado aquí).
+         La spike solo pide INTERNET; Media3 tolera su ausencia (NetworkTypeObserver captura
+         SecurityException y devuelve NETWORK_TYPE_UNKNOWN). -->
+    <uses-permission
+        android:name="android.permission.ACCESS_NETWORK_STATE"
+        tools:node="remove" />
+
+    <application
+        android:allowBackup="false"
+        android:enableOnBackInvokedCallback="false"
+        android:label="@string/app_name"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.TiviRustPlaybackSpike"
+        android:usesCleartextTraffic="true">
+
+        <activity
+            android:name=".PlaybackActivity"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden|uiMode"
+            android:exported="true"
+            android:launchMode="singleTask"
+            android:screenOrientation="landscape"
+            android:showWhenLocked="true"
+            android:theme="@style/Theme.TiviRustPlaybackSpike"
+            android:turnScreenOn="true" />
+    </application>
+
+</manifest>
