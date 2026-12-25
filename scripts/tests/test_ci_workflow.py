@@ -106,6 +106,8 @@ class CiWorkflowTests(unittest.TestCase):
         blocks = _job_blocks(_workflow_text())
         self.assertIn("fetch-depth: 0", blocks["dco"])
         self.assertIn("scripts/check-dco.py", blocks["dco"])
+        # El gate de CI exige también Signed-off-by a los merge commits.
+        self.assertIn("--include-merges", blocks["dco"])
         self.assertIn("fetch-depth: 0", blocks["secrets"])
         self.assertIn("python3 scripts/check-secrets.py", blocks["secrets"])
         self.assertIn(

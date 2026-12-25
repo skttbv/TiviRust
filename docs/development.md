@@ -172,11 +172,13 @@ El workflow [`.github/workflows/ci.yml`](../.github/workflows/ci.yml) se ejecuta
 
 El resto de jobs añade:
 
-7. `python3 scripts/check-dco.py` en el job `dco` (`DCO`): rango `base.sha..head.sha` en PR; `before..after` en push (si `before` es todo ceros, revisa todo el historial alcanzable); `base`/`head` opcionales o merge-base con la rama por defecto en `workflow_dispatch`. Los merge commits se excluyen por defecto (`--include-merges` los exige);
+7. `python3 scripts/check-dco.py --include-merges` en el job `dco` (`DCO`): rango `base.sha..head.sha` en PR; `before..after` en push (si `before` es todo ceros, revisa todo el historial alcanzable); `base`/`head` opcionales o merge-base con la rama por defecto en `workflow_dispatch`. En CI se exige también `Signed-off-by` a los merge commits (el script sin la bandera los excluye por defecto);
 8. tests de scripts y `python3 scripts/check-secrets.py` en el job `secrets` (`Secret scanning`);
 9. `python3 tools/sbom/validate_sbom.py --check` en el job `sbom` (`SBOM`), que valida esquema, valores derivados y frescura byte a byte del artefacto.
 
 Los checks `DCO`, `Secret scanning`, `SBOM` y `Calidad y documentación` solo bloquean el merge si el owner los exige en el ruleset o la branch protection de GitHub; **el repositorio no configura esa protección y no se afirma configurada**. Los límites de cada script y de los rangos DCO están en [`scripts/README.md`](../scripts/README.md).
+
+La primera ejecución real del workflow (PR #24, run `51762577936`, 2026-12-25) pasó los cuatro jobs; el ruleset/branch protection sigue pendiente de configurar por el owner.
 
 Dependabot abre PRs semanales para Cargo y GitHub Actions. Se revisan como cualquier otro cambio.
 

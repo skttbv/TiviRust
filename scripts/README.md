@@ -38,12 +38,12 @@ python3 scripts/check-dco.py --base origin/main --head HEAD --include-merges --v
 python3 scripts/check-dco.py --base <base> --head <head> --root <ruta-al-repo>
 ```
 
-**Qué comprueba.** Recorre los commits de `base..head` (la base es exclusiva; la cabeza, inclusiva) y exige a cada commit no-merge al menos un trailer `Signed-off-by: Nombre <correo>` en el **bloque de trailers final**: el último párrafo del mensaje, separado del cuerpo por una línea en blanco y formado solo por líneas `Token: valor` (y continuaciones indentadas). El formato es el que añade `git commit -s`. El token se reconoce sin distinguir mayúsculas/minúsculas, como en Git; el valor debe tener nombre no vacío y correo con `@`, sin espacios ni `<>`.
+**Qué comprueba.** Recorre los commits de `base..head` (la base es exclusiva; la cabeza, inclusiva) y exige a cada commit al menos un trailer `Signed-off-by: Nombre <correo>` en el **bloque de trailers final**: el último párrafo del mensaje, separado del cuerpo por una línea en blanco y formado solo por líneas `Token: valor` (y continuaciones indentadas). El formato es el que añade `git commit -s`. El token se reconoce sin distinguir mayúsculas/minúsculas, como en Git; el valor debe tener nombre no vacío y correo con `@`, sin espacios ni `<>`. **En CI se llama con `--include-merges`**, de modo que los merge commits del rango también deben llevar `Signed-off-by` (los merge commits del historial están firmados); sin esa bandera, el script excluye los merge commits.
 
 - Un `Signed-off-by` solo en prosa, mezclado con prosa en el último párrafo o en un párrafo anterior no cuenta.
 - Un trailer `Signed-off-by` mal formado (sin correo, sin nombre, sin espacio tras los dos puntos, vacío, etc.) hace fallar el commit aunque exista otro válido; el diagnóstico indica cuál falla.
 - Varios trailers (`Assisted-by`, `Co-authored-by`, `Refs`, etc.) están permitidos; `Signed-off-by` puede ir en cualquier posición del bloque.
-- Un **merge commit** no es una aportación nueva: se excluye por defecto. `--include-merges` los exige también. Los merge commits del propio repositorio llevan firma, pero la política por defecto es excluirlos.
+- Un **merge commit** se excluye por defecto si se invoca el script a mano sin banderas; `--include-merges` lo exige también. **El job `dco` pasa `--include-merges`**, así que en CI un merge commit sin `Signed-off-by` hace fallar el check (alineado con «todos los commits» de `CONTRIBUTING.md`). Los merge commits del historial están firmados (`--head HEAD --include-merges` → 31/31 OK a 2026-12-25).
 - Un rango vacío (`base == head`, o sin commits nuevos) es válido y sale con 0.
 - Si `--base` se omite o es todo ceros, se revisa **todo el historial alcanzable desde `--head`** (comportamiento fail-closed para ramas nuevas o `before` todo ceros en un push).
 - `--verbose` lista también los commits que pasan. `--root` permite apuntar a otro repositorio Git (tests y simulación); por defecto usa la raíz del repositorio inferida de la ruta del script.
@@ -81,7 +81,7 @@ python3 scripts/check-secrets.py --root <ruta-al-arbol>
 
 **Allowlist razonada.** Para ejemplos sintéticos o documentación revisada, añade `secret-scan: allow -- <motivo>` en la misma línea del hallazgo, o en un comentario de la línea inmediatamente anterior que empiece por `#`, `//`, `<!--` o `--`. El motivo es obligatorio: `secret-scan: allow` a secas no omite nada. La marca solo afecta al análisis de contenido (no a `sensitive-filename`) y no debe usarse para ocultar secretos reales. Los tests construyen sus tokens sintéticos en runtime y no necesitan allowlist.
 
-**Límites.** Es un escáner de patrones básico, no un servicio de detección de secretos: no revisa el historial de Git ni ficheros binarios o mayores de 2 MiB, no detecta secretos sin prefijo o forma reconocible, puede tener falsos positivos en asignaciones genéricas y falsos negativos (por ejemplo, un secreto real que contenga una subcadena de placeholder). No sustituye la revisión humana, la revisión independiente del PR ni un escaneo dedicado con entropía. Si un secreto real llega a publicarse, hay que eliminarlo y **rotar la credencial**; borrar el fichero no basta.
+**Límites.** Es un escáner de patrones básico, no un servicio de detección de secretos: no revisa el historial de Git ni ficheros binarios o mayores de 2 MiB, no detecta secretos sin prefijo o forma reconocible, puede tener falsos positivos en asignaciones genéricas y falsos negativos (por ejemplo, un secreto real que contenga una pista fuerte de placeholder como `example`, `synthetic`, `changeme` o `xxxx`). Los nombres de campo (`password`, `token`, …) y subcadenas como `user`, `pass`, `secret`, `token`, `test` o `demo` dentro del valor **no** ocultan un hallazgo (salvo marcadores sintéticos explícitos como `DEMO_*`); hay un test de regresión para una URL con usuario `admin` y contraseña `SecretPass`, y para una asignación cuyo valor es `SuperSecret123!`. No sustituye la revisión humana, la revisión independiente del PR ni un escaneo dedicado con entropía. Si un secreto real llega a publicarse, hay que eliminarlo y **rotar la credencial**; borrar el fichero no basta.
 
 ## Tests
 
@@ -116,6 +116,7 @@ Este repositorio **no** configura rulesets ni branch protection de GitHub, y est
 - Nada de lo que imprimen los scripts contiene secretos completos; los hallazgos se redactan.
 - Los scripts no usan red, no instalan dependencias y no escriben en el repositorio (salvo que tú ejecutes `tools/sbom/generate_sbom.py` para regenerar el SBOM, que no forma parte de estos checks).
 - El escaneo de secretos y el DCO son controles automáticos de apoyo; no sustituyen la revisión independiente, la revisión legal ni las decisiones del owner.
+- **El gate es auto-referencial:** los jobs `dco` y `secrets`, igual que `rust`, ejecutan los scripts y tests del propio checkout del PR; un PR podría modificarlos para obtener verde. Por eso, cualquier cambio en `scripts/check-*.py`, `scripts/tests/**` o `.github/workflows/**` requiere revisión específica e independiente (además de la revisión normal del PR); una mejora futura sería ejecutar el gate desde una copia fijada en la rama por defecto.
 
 ## Referencias
 

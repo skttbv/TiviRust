@@ -47,9 +47,10 @@ jobs:
       - name: Calidad y documentación
         run: ./scripts/check.sh
 
-  # DCO 1.1: cada commit no-merge del rango debe llevar un trailer
-  # `Signed-off-by: Nombre <correo>`. Solo lectura; no usa secretos ni permisos
-  # de escritura. El ruleset/branch protection de GitHub no se configura aquí.
+  # DCO 1.1: cada commit del rango (incluidos los merge commits, con
+  # --include-merges) debe llevar un trailer `Signed-off-by: Nombre <correo>`.
+  # Solo lectura; no usa secretos ni permisos de escritura. El ruleset/branch
+  # protection de GitHub no se configura aquí.
   dco:
     name: DCO
     runs-on: ubuntu-latest
@@ -122,9 +123,9 @@ jobs:
           HEAD: ${{ steps.range.outputs.head }}
         run: |
           if [ -n "$BASE" ]; then
-            python3 scripts/check-dco.py --base "$BASE" --head "$HEAD"
+            python3 scripts/check-dco.py --base "$BASE" --head "$HEAD" --include-merges
           else
-            python3 scripts/check-dco.py --head "$HEAD"
+            python3 scripts/check-dco.py --head "$HEAD" --include-merges
           fi
 
   # Escaneo básico de secretos sobre ficheros versionados/no ignorados.

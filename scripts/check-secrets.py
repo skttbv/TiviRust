@@ -104,19 +104,14 @@ TOKEN_PLACEHOLDER_HINTS = (
     "{{",
     "}}",
 )
-ASSIGNMENT_PLACEHOLDER_HINTS = TOKEN_PLACEHOLDER_HINTS + (
-    "password",
-    "passwd",
-    "secret",
-    "token",
-    "apikey",
-    "api_key",
-    "api-key",
-    "credential",
-    "credencial",
-    "contraseña",
-    "contrasena",
-    "clave",
+# Para asignaciones genéricas no se usan nombres de campo (password, token…)
+# ni palabras habituales en secretos reales (test, demo) como pistas de
+# placeholder: `SuperSecret123!` o `MyTestPass99` deben detectarse. Los
+# ejemplos documentales siguen cubiertos por example/synthetic/changeme/…
+ASSIGNMENT_PLACEHOLDER_HINTS = tuple(
+    hint for hint in TOKEN_PLACEHOLDER_HINTS if hint not in {"demo", "test", "prueba"}
+) + (
+    "demo_",
     "your",
     "tu_",
     "tus_",
@@ -240,23 +235,53 @@ CONTEXT_RULES: tuple[tuple[str, re.Pattern[str], str, int], ...] = (
     ),
 )
 
-URL_CREDENTIAL_USER_HINTS = (
-    "user",
-    "usuario",
-    "login",
-    "pass",
-    "password",
-    "passwd",
-    "clave",
-    "secret",
-    "token",
+# Pistas de placeholder solo para credenciales embebidas en URL. No incluyen
+# subcadenas como `user`, `pass`, `secret`, `token`, `test` o `demo`: una
+# credencial real como `admin:SecretPass@…` no debe ocultarse.
+URL_CREDENTIAL_PLACEHOLDER_HINTS = (
     "example",
-    "demo",
-    "test",
+    "ejemplo",
+    "synthetic",
+    "sintetic",
+    "sintético",
     "fake",
     "dummy",
-    "synthetic",
+    "placeholder",
+    "changeme",
+    "change-me",
+    "change_me",
+    "redacted",
+    "redactado",
+    "sample",
+    "muestra",
+    "notreal",
+    "not-real",
     "xxxx",
+    "****",
+    "....",
+    "…",
+    "<",
+    ">",
+    "${",
+    "{{",
+    "}}",
+)
+URL_CREDENTIAL_EXACT_PLACEHOLDERS = frozenset(
+    {
+        "x",
+        "xx",
+        "xxx",
+        "user",
+        "username",
+        "usuario",
+        "login",
+        "pass",
+        "password",
+        "passwd",
+        "clave",
+        "secret",
+        "token",
+    }
 )
 URL_RESERVED_HOST_SUFFIXES = (".invalid", ".test", ".example", ".localhost")
 URL_RESERVED_HOSTS = frozenset({"example.com", "example.org", "example.net", "localhost", "127.0.0.1", "::1"})
@@ -499,9 +524,9 @@ def _url_credentials_are_placeholders(match: re.Match[str]) -> bool:
         low = part.casefold()
         if len(set(low)) <= 1:
             return True
-        if _has_placeholder_hint(low, URL_CREDENTIAL_USER_HINTS):
+        if low in URL_CREDENTIAL_EXACT_PLACEHOLDERS:
             return True
-        if low in {"x", "xx", "xxx", "user", "username", "pass", "password", "usuario", "clave"}:
+        if _has_placeholder_hint(low, URL_CREDENTIAL_PLACEHOLDER_HINTS):
             return True
     if host in URL_RESERVED_HOSTS or host.endswith(URL_RESERVED_HOST_SUFFIXES):
         return True

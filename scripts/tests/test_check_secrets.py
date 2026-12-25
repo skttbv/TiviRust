@@ -330,6 +330,30 @@ class CheckSecretsTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, msg=_combined(result))
         self.assertIn("OK:", result.stdout)
 
+    def test_credenciales_con_subcadenas_de_placeholder_se_detectan(self) -> None:
+        """Regresión: `user`, `pass`, `secret`, `token` o `test` dentro del valor no lo ocultan."""
+        url_user = "https://user" + "123:abc123xyz@" + "iptv-provider.com/live\n"
+        url_pass = "https://admin:" + "SecretPass@" + "iptv-provider.com/playlist.m3u\n"
+        url_test = "https://admin:" + "MyTestPass99@" + "iptv-provider.com/live\n"
+        content = (
+            "url = "
+            + url_user
+            + "url = "
+            + url_pass
+            + "url = "
+            + url_test
+            + _assignment("pass" + "word", "Super" + "Secret" + "123!")
+            + _assignment("pass" + "word", "My" + "Token" + "Value99")
+        )
+        root = self._tree({"config/iptv.txt": content})
+        result = _run(root)
+        self.assertEqual(result.returncode, 1, msg=_combined(result))
+        output = _combined(result)
+        self.assertEqual(output.count("[url-credentials]"), 3)
+        self.assertEqual(output.count("[generic-secret-assignment]"), 2)
+        for value in ("abc123xyz", "SecretPass", "MyTestPass99", "SuperSecret123!", "MyTokenValue99"):
+            self.assertNotIn(value, output)
+
     # -- allowlist -----------------------------------------------------------
 
     def test_allowlist_en_la_misma_linea_omite_el_hallazgo(self) -> None:
