@@ -2,7 +2,7 @@
 
 **Estado:** vigente · **Fecha:** 2026-12-25 · **Origen:** respuesta directa del owner del 2026-12-25 a la lista de decisiones pendientes de la integración: «Haz lo que creas que sea mejor para el proyecto según tu criterio para continuar con el proyecto según nuestro objetivo. Si necesitas probar en una TV real nos dices y si para continuar necesitas una nueva sesión para poder invocar nuevos subagentes pásame el prompt para la nueva sesión.»
 
-Este registro completa las [decisiones de la ola 2](2026-12-25-wave-2.md) y fija lo decidido por el Lead dentro de la delegación expresa del owner. No cambia el alcance del MVP, la licencia, la marca, `AGENTS.md` ni ninguna decisión anterior; las decisiones que el owner reservó expresamente en `AGENTS.md` se aplican aquí **en virtud de esta instrucción directa**. Cambiar este registro exige una nueva decisión del owner.
+Este registro completa las [decisiones de la ola 2](2026-12-25-wave-2.md) y fija lo decidido por el Lead dentro de la delegación expresa del owner. No cambia el alcance del MVP, la licencia, la marca, las reglas de `AGENTS.md` ni ninguna decisión anterior; las actualizaciones documentales de `AGENTS.md` se limitan a las menciones de estado autorizadas en CONT-05 y las decisiones que el owner reservó expresamente en `AGENTS.md` se aplican aquí **en virtud de esta instrucción directa**. Cambiar este registro exige una nueva decisión del owner.
 
 ## 1. Frontera Rust↔Kotlin (ADR-0007)
 

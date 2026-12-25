@@ -62,13 +62,7 @@ Si alguna de estas condiciones falla, esta ADR se reabre y se reevalúa la shell
 
 > **Nota de vigencia (2026-12-25).** Esta lista quedó atendida en la integración de la ola 2 y la [continuación de Fase 0](../decisions/2026-12-25-continuacion-fase-0.md): `AGENTS.md`, `README.md`, `docs/product-brief.md`, `docs/roadmap.md`, `docs/agents/status.md`, `docs/agents/backlog.md`, `CHANGELOG.md` y `docs/compliance/**` se actualizaron; ADR-0004, ADR-0005 y ADR-0006 llevan su nota de vigencia (2026-12-25). No quedan pendientes de esta lista. La decisión sigue condicionada a la validación en TV real.
 
-La revisión de la ola 2 actualizó los documentos vivos de arquitectura y referencia afectados (`docs/architecture.md`, `docs/tivimate-reference.md` y `apps/android-tv/README.md`). Quedan otros que siguen describiendo la shell como pendiente y que la integración de la ola 2 debe actualizar; no se tocan en este PR por write scope o por ser ADR aceptadas/fotos fechadas:
-
-- **Fuera de write scope de S6:** `AGENTS.md` (§1.4), `README.md`, `docs/product-brief.md`, `docs/roadmap.md`, `docs/agents/status.md`, `docs/agents/backlog.md` y `CHANGELOG.md`. Aplicar los textos sugeridos en el PR de la ola 2 antes del merge.
-- **ADR aceptadas (no se editan sin owner):** `docs/adr/0004-visual-parity-and-open-assets.md` y `docs/adr/0005-tivimate-as-primary-reference.md` mencionan «ADR-0002 pendiente» como contexto de su fecha; se dejan como histórico y esta ADR los supera en ese punto.
-- **Fotos fechadas:** `docs/compliance/dependency-inventory.md` (2026-12-24, commit `1c04776`) refleja la foto anterior; se actualizará al incorporar las dependencias de producto.
-
-Si la integración no aplica estas actualizaciones, el repositorio quedaría con afirmaciones contradictorias sobre la shell; el PR de la ola 2 deja la lista y los textos sugeridos.
+**Texto original de la revisión de la ola 2 (histórico, ya atendido).** La revisión de la ola 2 dejó constancia de los documentos que aún describían la shell como pendiente: `AGENTS.md` (§1.4), `README.md`, `docs/product-brief.md`, `docs/roadmap.md`, `docs/agents/status.md`, `docs/agents/backlog.md` y `CHANGELOG.md` (fuera del write scope de S6), las ADR aceptadas 0004/0005 (nota histórica) y las fotos fechadas de compliance (actualizadas en la integración). Todos ellos quedaron actualizados en la integración y la continuación del 2026-12-25; **no queda ninguna acción pendiente de esta lista**.
 
 ## Alternativas consideradas
 

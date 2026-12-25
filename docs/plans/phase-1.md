@@ -39,7 +39,7 @@ Derivado literalmente del [product-brief](../product-brief.md) («Debe incluir»
 | **Plataforma** | Android TV 9–15; APK por ABI para `arm64-v8a` y `armeabi-v7a`. | [#30](https://github.com/skttbv/TiviRust/issues/30), [#36](https://github.com/skttbv/TiviRust/issues/36) | Build de producto en CI para las dos ABI, instalación y ejecución en TV real/emulador; límites de versión documentados. |
 | **Privacidad** | Datos y credenciales en el dispositivo; sin cuentas, telemetría ni publicidad. | [#11](https://github.com/skttbv/TiviRust/issues/11), [#35](https://github.com/skttbv/TiviRust/issues/35), [#37](https://github.com/skttbv/TiviRust/issues/37) | Pruebas de credenciales protegidas y borrado; revisión de logs y de tráfico; sin SDKs de terceros no aprobados. |
 
-Además son Must, por venir así en la Fase 1 de la hoja de ruta: persistencia local con credenciales protegidas, build reproducible con SBOM y licencias, y un canal de distribución inicial (al menos uno; ver Should).
+Además son Must, por venir así en la Fase 1 de la hoja de ruta: persistencia local con credenciales protegidas, build reproducible con SBOM y licencias, y un canal de distribución inicial (al menos uno; la elección concreta y F-Droid se detallan en Should).
 
 ### 2.2 Should — previsto, condicionado a medición o decisión posterior
 
@@ -47,7 +47,7 @@ No son criterios de salida autónomos: si no se cumplen en la forma prevista, se
 
 - **Preview en vivo en la guía (VIS-02):** solo si en TV real y gama media no daña el scroll ni el rendimiento; el fallback estático/placeholder es Must y es el comportamiento por defecto ([ADR-0002](../adr/0002-ui-shell-spike.md), condición 4; [#33](https://github.com/skttbv/TiviRust/issues/33)).
 - **Códecs según hardware:** 4K, HEVC Main 10, AC-3/E-AC-3, MP2 y audio 5.1 se reproducen si la TV/Media3 los decodifica; no se promete software propio ni se adopta FFmpeg sin evidencia en TV real, ADR y revisión legal (`GOV-04`). Si el dispositivo no puede, debe haber mensaje accionable y ningún cierre anómalo.
-- **Canal de distribución:** al menos uno entre GitHub Releases y F-Droid; F-Droid es opcional y no bloquea por sí solo. La publicación pública y la firma de release no se hacen sin revisión legal (`GOV-04`), identidad de marca (`VIS-05`) y decisión del owner.
+- **Elección del canal de distribución:** GitHub Releases es la base suficiente para el MVP; F-Droid es una alternativa opcional y no bloquea por sí solo. La publicación pública y la firma de release no se hacen sin revisión legal (`GOV-04`), identidad de marca (`VIS-05`) y decisión del owner.
 - **Presupuesto de rendimiento:** los objetivos de `guide-scale` §7 (p. ej. foco p95 &lt; 50 ms, janky &lt; 5 % en scroll stress, PSS estable tras 1 h, arranque en frío &lt; 1,5 s en gama media) son **propuestas a validar y acordar con el owner al arrancar**, no mediciones ni compromisos.
 - **Preparación de RTL, pseudo-localización y escala de texto:** se prueban y se documentan límites en Fase 1; el soporte completo de 32 idiomas y RTL es Fase 4 (Won't aquí).
 
