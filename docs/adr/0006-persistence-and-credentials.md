@@ -1,9 +1,12 @@
 # ADR-0006: Persistencia local con SQLite, identidad estable de canales y credenciales protegidas
 
-- **Estado:** Propuesto — pendiente de aceptación del owner
-- **Fecha:** 2026-12-24
+- **Estado:** **Aceptado** — 2026-12-25
+- **Fecha:** 2026-12-24 (propuesta); aceptado 2026-12-25
 - **Ámbito:** datos, seguridad, arquitectura
-- **Relacionados:** issue [#18](https://github.com/skttbv/TiviRust/issues/18), [ADR-0001](0001-rust-first-android-host.md), [ADR-0002](0002-ui-shell-spike.md), [ADR-0003](0003-license.md), [Arquitectura](../architecture.md), [Anexo de evidencia](../spikes/persistence.md), AG-001, AG-003, AG-009
+- **Origen de la aceptación:** instrucción del owner del 2026-12-25, delegada en el Lead de la ola 2; las respuestas cerradas están en las [decisiones de la ola 2](../decisions/2026-12-25-wave-2.md) (§1, DAT-01…DAT-08)
+- **Relacionados:** issue [#18](https://github.com/skttbv/TiviRust/issues/18), [ADR-0001](0001-rust-first-android-host.md), [ADR-0002](0002-ui-shell-spike.md), [ADR-0003](0003-license.md), [Arquitectura](../architecture.md), [Anexo de evidencia](../spikes/persistence.md), [Decisiones de la ola 2](../decisions/2026-12-25-wave-2.md), AG-001, AG-003, AG-009
+
+> **Alcance de la aceptación.** La aceptación fija la decisión y las respuestas 1–8; **no implementa la persistencia de producto**. `tivirust-storage`, las migraciones, el cifrado y las pruebas de integración siguen siendo trabajo de Fase 1. La ola 2 solo aporta un spike aislado en `spikes/persistence/` que valida supuestos en escritorio (SQLite embebido, cifrado de campo y reglas de identidad); Android, Keystore, Auto Backup y TV real quedan fuera de esa validación y constan como no verificados en el [anexo de evidencia](../spikes/persistence.md).
 
 ## Contexto
 
@@ -36,7 +39,7 @@ La comparación con fuentes, versiones y fechas, el DDL completo, las reglas de 
 
 ## Decisión
 
-Se propone, pendiente de aceptación del owner:
+Se acepta la siguiente decisión (respuestas 1–8 incluidas):
 
 1. **SQLite embebido con `rusqlite` síncrono** (feature `bundled`, versión fijada), sin SQLCipher en el MVP, en una futura crate `tivirust-storage`.
 2. **Cifrado a nivel de campo con AES-256-GCM** para todo lo que sea secreto, con claves aleatorias envueltas por una **clave no exportable de Android Keystore**; la base no se cifra entera.
@@ -60,19 +63,19 @@ Se propone, pendiente de aceptación del owner:
 - **Rotación:** el sobre lleva `key_id`. Rotar la clave de campos es crear la nueva, recifrar los sobres y retirar la vieja; rotar la de huella recalcula `url_fingerprint` desde las URLs actuales descifradas y descarta los alias `url_fp` históricos (no se guardan las URLs viejas; se conservan los alias `tvg_id` y `name_group`). Rotar la KEK es reenvolver las claves con un alias nuevo. Los costes son proporcionales a los campos secretos, no a los 50.000 programas.
 - **Pérdida o invalidación de clave:** se conserva la base y se devuelve un error tipado; los datos no secretos siguen legibles y la UI pide reintroducir credenciales. No hay fallback a texto claro ni borrado automático. Un backup restaurado en otra TV cae previsiblemente en este flujo porque la Keystore no viaja (inferido de la documentación; pendiente de probar en dispositivo).
 - **Backups y logs:** se excluye la base y cualquier fichero con secretos de Android Auto Backup y de la transferencia entre dispositivos con `android:allowBackup="false"` **más** `dataExtractionRules` y `fullBackupContent` (en Android 12+ algunos OEM permiten D2D aunque `allowBackup=false`). El MVP no ofrece backup. El cifrado no sanea logs: nunca se registra una URL completa, un token o una contraseña; se usan tipos con `Debug`/`Display` redactados, un origen saneado para UI/logs, errores con código propio y ninguna telemetría ni crash reporting de terceros.
-- **SQLCipher se descarta en el MVP.** Protege toda la base (incluido historial), pero exige compilar SQLCipher y OpenSSL para Android en el camino Rust —rusqlite 0.44 embebe SQLCipher 4.21.0, un minor por detrás de la última estable— o mover la persistencia a Kotlin con `sqlcipher-android`, lo que choca con Rust-first. Además `PRAGMA rekey` reescribe toda la base, la pérdida de la clave dejaría inservible todo el catálogo y tampoco protege logs, memoria ni red. Se reconsiderará en un ADR nuevo si el owner exige confidencialidad de metadatos/historial o backup local cifrado; el anexo detalla la comparación.
+- **SQLCipher se descarta en el MVP.** Protege toda la base (incluido historial), pero exige compilar SQLCipher y OpenSSL para Android en el camino Rust —rusqlite 0.44 embebe SQLCipher 4.21.0, un minor por detrás de la última estable— o mover la persistencia a Kotlin con `sqlcipher-android`, lo que choca con Rust-first. Además `PRAGMA rekey` reescribe toda la base, la pérdida de la clave dejaría inservible todo el catálogo y tampoco protege logs, memoria ni red. Se reconsiderará en un ADR nuevo si cambia el modelo de amenaza (por ejemplo, si se exige confidencialidad de metadatos/historial o backup local cifrado); el anexo detalla la comparación.
 
 ### 3. Modelo de datos e identidad de canales
 
 - **Esquema inicial** (DDL completo en el [anexo](../spikes/persistence.md)): `sources` y `epg_sources` (con sus `*_secret_id`), `secret_envelopes`, `groups`, `channels`, `channel_aliases`, `source_epg_sources`, `epg_channels`, `epg_programs`, `channel_epg_links`, `favorites`, `watch_history`, `settings`, `refresh_runs`, `crypto_keys`, `secret_purposes`, `schema_migrations` y `meta`. Tablas `STRICT`, PK enteras sustitutas, FKs activas con `ON DELETE` explícito, fechas epoch UTC en segundos y CHECK de invariantes.
 - **Identidad por fuente.** El mismo canal en dos fuentes son dos filas; no hay fusión entre fuentes en el MVP. `channels.id` es opaco y estable; favoritos, historial y EPG lo referencian con FK. Un refresco no reutiliza ni renombra ids, y `sources`/`channels` toman sus ids de un contador monótono en `meta` para no reciclarlos tras borrar o purgar.
-- **Señales y normalización:** `stream_key` (Xtream `stream_id`), `tvg-id` (trim exacto), `name_key`/`group_key` (NFKC, minúsculas y colapso de espacios; depende de aprobar `unicode-normalization`) y `url_fingerprint` (HMAC-SHA-256 de la URL exacta). El `ordinal` solo desempata duplicados indistinguibles; nunca es identidad.
+- **Señales y normalización:** `stream_key` (Xtream `stream_id`), `tvg-id` (trim exacto), `name_key`/`group_key` (NFKC, minúsculas y colapso de espacios; `unicode-normalization` es dependencia candidata de Fase 1, sujeta a Q8) y `url_fingerprint` (HMAC-SHA-256 de la URL exacta). El `ordinal` solo desempata duplicados indistinguibles; nunca es identidad.
 - **URL de stream:** se guarda cifrada para todos los canales, también los de Xtream; el adaptador la compone al refrescar a partir de la URL base y las credenciales. Así `url_fingerprint` existe siempre y la reproducción no recompone credenciales; la URL nunca se guarda en claro.
-- **Emparejamiento por capas con unicidad mutua:** `stream_key` → `tvg_id` → `(tvg_id, name_key)` → `(tvg_id, url_fp)` → `(name_key, group_key)` → `(name_key, url_fp)` → `url_fp` → alias históricos → ocurrencia solo para tuplas idénticas. Un ancla solo se usa si es única en ambos lados; una colisión no se resuelve por puntuación difusa. Los canales desaparecidos pasan a tombstone y solo se reviven con señales fuertes.
-- **Renombrados y colisiones:** si cambia el nombre o el `tvg-id` pero la URL es la misma, la huella conserva la identidad; si la URL rota y el nombre no cambia, la conserva nombre+grupo; si cambia todo a la vez se crea una fila nueva y la antigua queda como tombstone. Un `tvg-id` duplicado no se usa como ancla; se prueban las combinaciones con nombre y URL. Nunca se fusionan dos filas existentes ni se mueve un favorito a otro canal; lo que no se puede asociar con seguridad se queda en el canal antiguo (no disponible) y la entrada nueva nace con otro id.
-- **Desaparición y conservación:** un canal ausente no se borra; conserva favoritos e historial. La propuesta es purgar tombstones **sin favorito ni historial** pasados 90 días, y mantener vivos los que tengan favorito o historial (la UI decide cómo mostrarlos como no disponibles). Es una pregunta abierta de producto.
-- **Protección de refresco:** todo el refresco es una transacción; un fallo de red o de parseo no toca canales. Un snapshot anómalamente pequeño (<50 % de activos) se aborta como `suspicious_snapshot` salvo confirmación explícita.
-- **EPG:** los programas se reemplazan por fuente EPG y se enlazan por `tvg_id` exacto con prioridad entre fuentes; el enlace `manual` no se pisa. El horizonte de retención y el auto-mapeo por nombre quedan abiertos.
+- **Emparejamiento por capas con unicidad mutua:** `stream_key` → `tvg_id` → `(tvg_id, name_key)` → `(tvg_id, url_fp)` → `(name_key, group_key)` → `(name_key, url_fp)` → `url_fp` → alias históricos → ocurrencia solo para tuplas idénticas. Un ancla solo se usa si es única en ambos lados; una colisión no se resuelve por puntuación difusa. Se acepta el **nivel 5** (`name_key` + `group_key` únicos en ambos lados) con el riesgo documentado (Q7, DAT-07): puede emparejar dos canales distintos con el mismo nombre y grupo si cambian a la vez URL y `tvg-id`. Los canales desaparecidos pasan a tombstone y solo se reviven con señales fuertes.
+- **Renombrados y colisiones:** si cambia el nombre o el `tvg-id` pero la URL es la misma, la huella conserva la identidad; si la URL rota y el nombre no cambia, la conserva nombre+grupo; si cambia todo a la vez se crea una fila nueva y la antigua queda como tombstone (Q6, DAT-06). Un `tvg-id` duplicado no se usa como ancla; se prueban las combinaciones con nombre y URL. Nunca se fusionan dos filas existentes ni se mueve un favorito a otro canal; lo que no se puede asociar con seguridad se queda en el canal antiguo (no disponible) y la entrada nueva nace con otro id.
+- **Desaparición y conservación (aceptado, Q4, DAT-04):** un canal ausente no se borra; conserva favoritos e historial. Se mantienen vivos los canales con favorito o historial y solo se purgan los tombstones **sin favorito ni historial** pasados 90 días. Favoritos e historial solo se borran al eliminar la fuente, con confirmación; la UI decide cómo mostrar los canales no disponibles.
+- **Protección de refresco (aceptado, Q6, DAT-06):** todo el refresco es una transacción; un fallo de red o de parseo no toca canales. Un snapshot anómalamente pequeño (<50 % de activos) se aborta como `suspicious_snapshot` salvo confirmación explícita.
+- **EPG:** los programas se reemplazan por fuente EPG y se enlazan por `tvg_id` exacto con prioridad entre fuentes; el enlace `manual` no se pisa. El horizonte de retención y el auto-mapeo por nombre quedan como parámetros de implementación a validar en Fase 1 (Q8, DAT-08).
 
 ### 4. Migraciones
 
@@ -85,7 +88,7 @@ Se propone, pendiente de aceptación del owner:
 
 - **Datos 100 % sintéticos** (`.invalid`/`.test`), generador determinista con semilla fija: 3.000 canales, ~60 grupos, ~120 pares con `tvg-id` compartido, 3.000 canales EPG y 50.000 programas, más un corpus pequeño de colisiones y renombrados. Sin red ni credenciales reales.
 - **Pruebas de unidad y propiedad** para normalización, huella, reglas de identidad e invariantes (punto fijo, inyectividad, conservación de favoritos, nunca fusionar en ambigüedad); **integración** para esquema, CHECK/FK, sobres, refrescos atómicos, EPG, migraciones, claves ausentes, escaneo de secretos en BD/WAL/backup y `EXPLAIN QUERY PLAN`; **cripto** con un puerto de claves falso en escritorio (nonce único, AAD, manipulación, rotación, redacción de `Debug`/logs). Keystore real, Auto Backup y rendimiento en TV requieren instrumentación Android y dispositivo: **pendientes**.
-- **Rendimiento:** operaciones de arranque, lista, ventana de guía (50 y 3.000 canales), búsqueda, favoritos/historial, toggle, descifrado de stream, refresco de 3.000 canales y de 50.000 programas, migración y purga; medir p50/p95 en caliente y frío, `EXPLAIN QUERY PLAN`, tamaño de BD/WAL y memoria. Los presupuestos del anexo (**p. ej. ventana de guía 4 h × 50 canales ≤ 30 ms p95; lista de 3.000 canales ≤ 50 ms; refresco EPG ≤ 2,5 s; BD ≤ 40 MiB**) son **objetivos a validar, no mediciones**: esta tarea no ejecuta código de producto ni tiene dispositivo. Se validarán en Fase 1 con el host y AG-009.
+- **Rendimiento:** operaciones de arranque, lista, ventana de guía (50 y 3.000 canales), búsqueda, favoritos/historial, toggle, descifrado de stream, refresco de 3.000 canales y de 50.000 programas, migración y purga; medir p50/p95 en caliente y frío, `EXPLAIN QUERY PLAN`, tamaño de BD/WAL y memoria. Los presupuestos del anexo (**p. ej. ventana de guía 4 h × 50 canales ≤ 30 ms p95; lista de 3.000 canales ≤ 50 ms; refresco EPG ≤ 2,5 s; BD ≤ 40 MiB**) son **objetivos a validar, no mediciones**. El spike de escritorio de la ola 2 medirá parte de estas operaciones con datos sintéticos en un host macOS; no es una medición Android/TV ni sustituye a la validación de Fase 1 con el host y AG-009 (ver [anexo de evidencia](../spikes/persistence.md)).
 
 ### 6. Límites de capas
 
@@ -121,30 +124,33 @@ Se propone, pendiente de aceptación del owner:
 
 ### Costes y riesgos
 
-- **Historial y metadatos en claro:** el fichero revela catálogo, favoritos y hábitos (no credenciales). Propuesto para el MVP, pendiente de aceptación del owner (pregunta 2); si no lo acepta, la alternativa es SQLCipher con su coste.
+- **Historial y metadatos en claro (aceptado, Q2, DAT-02):** el fichero revela catálogo, favoritos y hábitos (no credenciales). Si cambia el modelo de amenaza, la alternativa es SQLCipher con su coste.
 - **Keystore no siempre hardware-backed y no protege ante root/OS comprometido:** el cifrado en reposo protege extracción offline, no el uso de la clave a través de la app ni memoria/UI/logs.
 - **Los logs son el eslabón más probable:** el cifrado no arregla una URL en `tracing`, `Exception.message` o Media3; exige disciplina y pruebas.
-- **Identidad heurística:** un renombrado completo (todo cambia a la vez) o un duplicado ambiguo crea fila nueva; un nombre+grupo reutilizado puede fusionar dos canales distintos. Se prioriza no asociar mal.
+- **Identidad heurística (riesgo aceptado en Q7, DAT-07):** un renombrado completo (todo cambia a la vez) o un duplicado ambiguo crea fila nueva; un nombre+grupo reutilizado puede fusionar dos canales distintos con el nivel 5. Se prioriza no asociar mal.
 - **Pérdida de Keystore/DEK:** obliga a reintroducir credenciales y, previsiblemente, no se recupera un backup en otra TV (inferido de la documentación; pendiente de probar en dispositivo); la app debe manejar ese estado sin borrar ni bloquear.
 - **Superficie propia sensible:** migraciones, cifrado y emparejamiento son código crítico; exigen revisión independiente y pruebas propias. `tivirust-storage` concentra ese coste.
 - **`unicode-normalization` y crates de criptografía** añaden dependencias que se justifican por corrección; quedan sujetas a licencia compatible, lockfile y auditoría.
 
 ### Seguimiento
 
-- Aceptación del owner en este ADR; si se acepta, actualizar `docs/architecture.md` y `docs/agents/status.md` en el mismo PR o en uno inmediato (propuesta de texto en el handoff).
+- **Aceptación:** cerrada el 2026-12-25 (ver [decisiones de la ola 2](../decisions/2026-12-25-wave-2.md) y respuestas 1–8). `docs/architecture.md` y el índice de ADR se actualizan en esta misma rama; la propuesta de texto para `docs/agents/status.md` y `CHANGELOG.md` se deja en el PR de la ola 2 porque esos ficheros los integra el Lead de integración.
+- **Validación de escritorio (ola 2):** spike aislado en `spikes/persistence/` con datos sintéticos 3.000/50.000; resultados, comandos y límites en el [anexo de evidencia](../spikes/persistence.md). No sustituye a la implementación ni a las pruebas Android/TV.
 - Implementación en Fase 1: crate `tivirust-storage`, migración 1, repositorios, cifrado y pruebas de este ADR.
 - AG-003 define la FFI del puerto de claves (envolver/desenvolver en el host); AG-001/ADR-0002 no condicionan el esquema.
 - AG-009 aporta generador y fixtures sintéticos 3.000/50.000 y el corpus de identidad; medir en TV real y revisar presupuestos.
 - Revisar SQLCipher y el cifrado de historial/metadatos si cambia el modelo de amenaza (backup local, sincronización), o si el coste de Keystore/cripto resulta inaceptable.
 - `cargo audit`/`cargo deny`, SBOM y revisión de avisos antes de release (AG-006/Fase 1).
 
-## Preguntas abiertas para el owner
+## Respuestas a las preguntas 1–8 (aceptadas el 2026-12-25)
 
-1. **¿Acepta la recomendación** (`rusqlite` `bundled` + cifrado de campo AES-256-GCM con claves envueltas por Android Keystore, sin SQLCipher en el MVP)?
-2. **¿Acepta que canales, EPG, favoritos, historial y ajustes no secretos queden en claro** en la base (el fichero revela catálogo y hábitos, no credenciales)? Si no, la alternativa es SQLCipher y cambia el coste de build, rotación y recuperación.
-3. **¿Confirma que los refrescos y la reproducción no deben exigir autenticación de usuario** por uso (la KEK no se ata a biometría/PIN ni a `setUnlockedDeviceRequired`), aceptando que en una TV sin bloqueo seguro la protección es la de extracción offline?
-4. **¿Acepta la política de canales ausentes:** conservarlos como tombstone sin borrarlos; mantener vivos los que tengan favorito o historial; purgar solo tombstones sin favorito ni historial pasados 90 días (¿o prefiere no purgar nunca)?; borrar favoritos/historial solo al eliminar la fuente con confirmación.
-5. **¿Acepta que el MVP excluya Auto Backup** y que un backup local de Fase 2 no pueda llevarse credenciales a otra TV sin passphrase o reintroducción?
-6. **¿Acepta que un renombrado completo o un duplicado ambiguo puedan crear una fila nueva** (perdiendo la asociación de favorito) antes que mover el favorito a un canal equivocado? ¿Y el umbral de snapshot sospechoso (<50 %)?
-7. **¿Acepta el nivel 5 (`name_key` + `group_key` únicos) tal cual?** Puede emparejar dos canales distintos con el mismo nombre y grupo si cambian a la vez URL y `tvg-id`; la alternativa es endurecerlo exigiendo además URL o `tvg-id`, a costa de perder algún renombrado legítimo.
-8. **Parámetros de implementación a validar en Fase 1** (valores por defecto propuestos, sin cambiar el fondo del ADR): `tvg-id` exacto vs casefold, `synchronous`, `quick_check`, auto-mapeo EPG por nombre, retención de alias y `refresh_runs`, y presupuestos concretos.
+Las respuestas quedaron fijadas por la instrucción del owner del 2026-12-25, delegada en el Lead de la ola 2, y están registradas en [docs/decisions/2026-12-25-wave-2.md](../decisions/2026-12-25-wave-2.md) (§1, DAT-01…DAT-08). Este ADR las reproduce; si hubiera discrepancia, manda el registro del owner.
+
+1. **¿Acepta la recomendación?** **Sí (Q1, DAT-01).** Se acepta `rusqlite` con `bundled` y el cifrado de campo AES-256-GCM con claves envueltas por Android Keystore; sin SQLCipher en el MVP. La implementación de producto corresponde a Fase 1; el spike de la ola 2 solo valida supuestos en escritorio.
+2. **¿Acepta que canales, EPG, favoritos, historial y ajustes no secretos queden en claro?** **Sí (Q2, DAT-02).** La base puede contener en claro catálogo, EPG, favoritos, historial y ajustes no secretos; el fichero no debe contener URLs ni credenciales en claro. Si cambia el modelo de amenaza, SQLCipher es la alternativa con su coste.
+3. **¿Confirma que los refrescos y la reproducción no exigen autenticación de usuario?** **Sí (Q3, DAT-03).** La KEK no se ata a biometría/PIN ni a `setUnlockedDeviceRequired`; en una TV sin bloqueo seguro la protección es la de extracción offline.
+4. **¿Acepta la política de canales ausentes?** **Sí (Q4, DAT-04).** Los canales ausentes se conservan como tombstones; se mantienen vivos los que tengan favorito o historial; solo se purgan tombstones sin favorito ni historial pasados 90 días. Favoritos e historial solo se borran al eliminar la fuente, con confirmación.
+5. **¿Acepta que el MVP excluya Auto Backup?** **Sí (Q5, DAT-05).** El MVP excluye Auto Backup; un backup local de Fase 2 no puede llevarse credenciales a otra TV sin passphrase o reintroducción.
+6. **¿Acepta que un renombrado completo o un duplicado ambiguo creen una fila nueva? ¿Y el umbral <50 %?** **Sí (Q6, DAT-06).** Ante renombrado completo o duplicado ambiguo se crea una fila nueva antes que mover un favorito a un canal equivocado; el snapshot sospechoso (<50 %) se aborta con confirmación explícita.
+7. **¿Acepta el nivel 5 (`name_key` + `group_key` únicos) tal cual?** **Sí (Q7, DAT-07).** Se acepta el nivel 5 tal como está propuesto, con el riesgo documentado: puede emparejar dos canales distintos con el mismo nombre y grupo si cambian a la vez URL y `tvg-id`.
+8. **¿Acepta los parámetros de implementación por defecto a validar en Fase 1?** **Sí (Q8, DAT-08).** Se aceptan los valores por defecto (`tvg-id` exacto vs casefold, `synchronous`, `quick_check`, auto-mapeo EPG por nombre, retención de alias y `refresh_runs`, y presupuestos concretos) para validarlos y ajustarlos con mediciones en Fase 1; no cambian el fondo del ADR.

@@ -8,7 +8,7 @@ Esta guía explica cómo preparar el entorno, ejecutar la calidad y contribuir s
 
 - Git.
 - [rustup](https://rustup.rs) con la toolchain fijada en [`rust-toolchain.toml`](../rust-toolchain.toml): **Rust 1.98.1**, `rustfmt` y `clippy`.
-- Python 3 (solo para `scripts/check-docs.py`; no se instalan paquetes).
+- Python 3.10 o posterior (para `scripts/check-docs.py`, `scripts/check-dco.py`, `scripts/check-secrets.py` y sus tests; solo biblioteca estándar, no se instalan paquetes).
 - Opcional: `cargo doc --open` para navegar la API.
 
 No hace falta Android SDK ni emulador para trabajar en `tivirust-core` o `tivirust-m3u`.
@@ -26,9 +26,16 @@ cd TiviRust
 rustup show
 ./scripts/check.sh
 python3 scripts/check-docs.py
+
+# Gobernanza (también en CI; ver scripts/README.md)
+python3 -m unittest discover -s scripts/tests -p 'test_*.py' -v
+python3 scripts/check-secrets.py
+python3 scripts/check-dco.py --base origin/main --head HEAD
 ```
 
 `rustup show` instala y activa la toolchain declarada por el repositorio. `./scripts/check.sh` ejecuta formato, Clippy, tests, doctests, rustdoc y la comprobación de documentación. `python3 scripts/check-docs.py` se puede ejecutar por separado: valida ficheros obligatorios, enlaces relativos, índice de ADR, ausencia de rutas locales absolutas y que la guía y las plantillas conserven la política de referencia TiviMate.
+
+`scripts/check-dco.py` verifica el trailer `Signed-off-by` (DCO 1.1) de un rango de commits y `scripts/check-secrets.py` hace un escaneo básico de secretos; su alcance, allowlist y límites están en [`scripts/README.md`](../scripts/README.md). Son controles de apoyo: no validan identidad legal ni sustituyen la revisión humana. Que los checks de CI sean obligatorios antes del merge depende de que el owner los exija en el ruleset o la branch protection de GitHub; el repositorio no configura esa protección.
 
 Si `cargo` no está en tu `PATH` pero `rustup` sí, el script localiza la toolchain y añade sus binarios al `PATH` automáticamente. Para ejecutar los comandos a mano en ese caso, haz lo mismo o añade el directorio de la toolchain a tu `PATH`:
 
@@ -69,6 +76,11 @@ docs/
 AGENTS.md            Manual operativo de agentes (entrada obligatoria)
 scripts/check.sh     La misma calidad que CI en local
 scripts/check-docs.py Comprobación de documentación
+scripts/check-dco.py Verificación DCO (Signed-off-by) de un rango de commits
+scripts/check-secrets.py Escaneo básico de secretos sobre el árbol
+scripts/tests/       Tests offline de los scripts de gobernanza
+scripts/README.md    Uso, CLI, límites y allowlist de los scripts
+spikes/persistence/  Spike aislado de persistencia en escritorio (no es producto; workspace propio)
 ```
 
 ## Flujo de trabajo
@@ -149,7 +161,7 @@ cargo test -p tivirust-m3u --test m3u
 
 ## Integración continua
 
-El workflow [`.github/workflows/ci.yml`](../.github/workflows/ci.yml) se ejecuta en cada push a `main` y en cada PR:
+El workflow [`.github/workflows/ci.yml`](../.github/workflows/ci.yml) se ejecuta en cada push a `main`, en cada PR y bajo demanda (`workflow_dispatch` con inputs opcionales `base`/`head` para DCO). Tiene cuatro jobs con permisos `contents: read` y checkout fijado por SHA; el job `rust` (`Calidad y documentación`) ejecuta:
 
 1. instalación de la toolchain declarada en el repositorio;
 2. `python3 scripts/check-docs.py` (documentación, enlaces y ficheros obligatorios);
@@ -158,7 +170,29 @@ El workflow [`.github/workflows/ci.yml`](../.github/workflows/ci.yml) se ejecuta
 5. tests (incluidos doctests);
 6. `cargo doc` con `RUSTDOCFLAGS="-D warnings"`.
 
+El resto de jobs añade:
+
+7. `python3 scripts/check-dco.py --include-merges` en el job `dco` (`DCO`): rango `base.sha..head.sha` en PR; `before..after` en push (si `before` es todo ceros, revisa todo el historial alcanzable); `base`/`head` opcionales o merge-base con la rama por defecto en `workflow_dispatch`. En CI se exige también `Signed-off-by` a los merge commits (el script sin la bandera los excluye por defecto);
+8. tests de scripts y `python3 scripts/check-secrets.py` en el job `secrets` (`Secret scanning`);
+9. `python3 tools/sbom/validate_sbom.py --check` en el job `sbom` (`SBOM`), que valida esquema, valores derivados y frescura byte a byte del artefacto.
+
+Los checks `DCO`, `Secret scanning`, `SBOM` y `Calidad y documentación` solo bloquean el merge si el owner los exige en el ruleset o la branch protection de GitHub; **el repositorio no configura esa protección y no se afirma configurada**. Los límites de cada script y de los rangos DCO están en [`scripts/README.md`](../scripts/README.md).
+
+La primera ejecución real del workflow (PR #24, run `51762577936`, 2026-12-25) pasó los cuatro jobs; el ruleset/branch protection sigue pendiente de configurar por el owner.
+
 Dependabot abre PRs semanales para Cargo y GitHub Actions. Se revisan como cualquier otro cambio.
+
+## Spike de persistencia (aislado)
+
+[`spikes/persistence/`](../spikes/persistence/README.md) es un crate Rust aislado para validar en escritorio los supuestos de [ADR-0006](adr/0006-persistence-and-credentials.md) con datos sintéticos: SQLite con `rusqlite` (`bundled`), migración, consultas representativas, AES-256-GCM de campo con AAD, reglas de identidad y benchmark 3.000/50.000. Tiene su propio `[workspace]` y `Cargo.lock`; **no es miembro del workspace raíz, no es código de producto y no entra en el SBOM del workspace**. Sus comandos y resultados están en el README del spike y en el [anexo de evidencia](spikes/persistence.md) §9; no cubre Android, Keystore real, Auto Backup ni TV.
+
+```bash
+cd spikes/persistence
+cargo test
+cargo run --release --bin bench
+```
+
+No requiere red en ejecución (los datos son sintéticos y se generan con semilla fija). La primera compilación descarga las dependencias fijadas en su `Cargo.lock`.
 
 ## Releases
 
