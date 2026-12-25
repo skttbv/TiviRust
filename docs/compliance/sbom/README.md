@@ -11,6 +11,8 @@ Este directorio contiene el SBOM inicial del workspace Rust actual de TiviRust y
 - [`test_sbom.py`](../../../tools/sbom/test_sbom.py): pruebas del tooling con la biblioteca estándar de Python.
 
 > **Límite de confianza.** Es un **subconjunto documentado de CycloneDX 1.5 JSON con perfil propio**, **no** validado contra el esquema JSON oficial de CycloneDX ni con `cyclonedx-cli` u otra herramienta de referencia. No se declara conformidad plena con CycloneDX ni certificación de ningún tipo. Cubre **solo los dos componentes actuales del workspace** (`tivirust-core` y `tivirust-m3u`); no es el SBOM del APK ni incluye Android, Media3, Gradle, NDK, FFmpeg, assets, herramientas de build ni dependencias externas (hoy no hay). No sustituye la revisión legal ni el registro de avisos de [`third-party-notices.md`](../third-party-notices.md). Véase [Limitaciones](#limitaciones-y-afirmaciones-que-no-se-hacen).
+>
+> **SBOM del APK del spike (perfil distinto; este SBOM raíz no cambia).** El spike de empaquetado AG-006 tiene su propio SBOM en [`APK-SBOM.md`](APK-SBOM.md) y [`tivirust-apk-spike-sbom.cdx.json`](tivirust-apk-spike-sbom.cdx.json), con perfil `tivirust-apk-cdx-1.5-subset-v1`, evidencia versionada en [`apk-artifacts.json`](apk-artifacts.json) y [`apk-spike-inventory.json`](apk-spike-inventory.json), y tooling separado (`tools/sbom/generate_apk_sbom.py`, `validate_apk_sbom.py`, `apk_sbom_lib.py`, `test_apk_sbom.py`). Este README, `tivirust-sbom.cdx.json`, `generate_sbom.py` y `validate_sbom.py` siguen describiendo solo el workspace Cargo y no se modificaron (hash del artefacto raíz: `c680c11a34ad277fbe946ac5b003435657bf1fdd4856a6eafa946c8f84bd0ae6`).
 
 ## Formato y perfil
 
@@ -208,3 +210,4 @@ No se ha ejecutado: validación con el esquema JSON oficial de CycloneDX, `cyclo
 - Entradas del SBOM: [`../../../Cargo.toml`](../../../Cargo.toml), [`../../../Cargo.lock`](../../../Cargo.lock)
 - Herramientas: [`generate_sbom.py`](../../../tools/sbom/generate_sbom.py), [`validate_sbom.py`](../../../tools/sbom/validate_sbom.py), [`sbom_lib.py`](../../../tools/sbom/sbom_lib.py), [`mini_toml.py`](../../../tools/sbom/mini_toml.py), [`test_sbom.py`](../../../tools/sbom/test_sbom.py)
 - Artefacto: [`tivirust-sbom.cdx.json`](tivirust-sbom.cdx.json)
+- SBOM del APK del spike (perfil propio, separado): [`APK-SBOM.md`](APK-SBOM.md), [`tivirust-apk-spike-sbom.cdx.json`](tivirust-apk-spike-sbom.cdx.json), [`apk-artifacts.json`](apk-artifacts.json), [`apk-spike-inventory.json`](apk-spike-inventory.json)

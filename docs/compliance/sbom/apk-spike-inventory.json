@@ -1,0 +1,339 @@
+{
+  "schema": "tivirust-apk-spike-inventory-v1",
+  "profile": "tivirust-apk-cdx-1.5-subset-v1",
+  "root_component": {
+    "bom_ref": "spike:tivirust-packaging-app",
+    "type": "application",
+    "name": "tivirust-packaging-spike",
+    "version": "0.1.0-spike",
+    "description": "Minimal Android packaging spike (framework Activity + TextView, no AndroidX) that calls the real tivirust-m3u parser through a JNI cdylib; synthetic .invalid fixtures only.",
+    "license": "GPL-3.0-or-later"
+  },
+  "runtime_components": [
+    {
+      "bom_ref": "spike:tivirust-packaging-android-host",
+      "role": "kotlin-host",
+      "type": "library",
+      "name": "tivirust-packaging-spike-android-host",
+      "version": "0.1.0-spike",
+      "description": "Kotlin host (MainActivity, NativeBridge) built on the Android framework Activity and TextView; no AndroidX.",
+      "license": "GPL-3.0-or-later",
+      "bundling": "dex",
+      "source_path": "spikes/packaging/android",
+      "evidence": "classes.dex: dev.tivirust.spike.packaging (21 declared classes)"
+    },
+    {
+      "bom_ref": "spike:tivirust-packaging-rust-crate",
+      "role": "rust-crate",
+      "type": "library",
+      "name": "tivirust-packaging-spike",
+      "version": "0.1.0",
+      "description": "Packaging-spike Rust cdylib: minimal JNI UTF-16 bridge over the real tivirust-m3u parser; the JNI boundary is the only unsafe code.",
+      "license": "GPL-3.0-or-later",
+      "bundling": "native-static",
+      "source_path": "spikes/packaging/rust",
+      "evidence": "spikes/packaging/rust/Cargo.lock; statically linked into libtivirust_packaging_spike.so for both ABIs"
+    },
+    {
+      "bom_ref": "spike:tivirust-packaging-native-arm64-v8a",
+      "role": "native-library",
+      "type": "library",
+      "name": "libtivirust_packaging_spike.so",
+      "version": "0.1.0",
+      "abi": "arm64-v8a",
+      "description": "Native JNI cdylib for arm64-v8a bundled only in the arm64-v8a APK; statically links tivirust-m3u, tivirust-core and Rust std.",
+      "license": "GPL-3.0-or-later",
+      "bundling": "native",
+      "artifact_ref": "artifact:tivirust-apk:arm64-v8a",
+      "evidence": "lib/arm64-v8a/libtivirust_packaging_spike.so (ELF64 AArch64; NEEDED libdl.so, libc.so)"
+    },
+    {
+      "bom_ref": "spike:tivirust-packaging-native-armeabi-v7a",
+      "role": "native-library",
+      "type": "library",
+      "name": "libtivirust_packaging_spike.so",
+      "version": "0.1.0",
+      "abi": "armeabi-v7a",
+      "description": "Native JNI cdylib for armeabi-v7a bundled only in the armeabi-v7a APK; statically links tivirust-m3u, tivirust-core and Rust std.",
+      "license": "GPL-3.0-or-later",
+      "bundling": "native",
+      "artifact_ref": "artifact:tivirust-apk:armeabi-v7a",
+      "evidence": "lib/armeabi-v7a/libtivirust_packaging_spike.so (ELF32 ARM; compiled and inspected, not executed on the arm64-only emulator)"
+    },
+    {
+      "bom_ref": "pkg:cargo/tivirust-m3u@0.1.0",
+      "role": "rust-parser",
+      "type": "library",
+      "name": "tivirust-m3u",
+      "version": "0.1.0",
+      "description": "Zero-dependency parser for extended M3U/M3U8 IPTV playlists (workspace path dependency).",
+      "license": "GPL-3.0-or-later",
+      "purl": "pkg:cargo/tivirust-m3u@0.1.0",
+      "bundling": "native-static",
+      "source_path": "crates/tivirust-m3u",
+      "evidence": "crates/tivirust-m3u (workspace path dependency); statically linked into both native libraries"
+    },
+    {
+      "bom_ref": "pkg:cargo/tivirust-core@0.1.0",
+      "role": "rust-core",
+      "type": "library",
+      "name": "tivirust-core",
+      "version": "0.1.0",
+      "description": "I/O-free domain types shared by the TiviRust IPTV player (workspace path dependency of tivirust-m3u).",
+      "license": "GPL-3.0-or-later",
+      "purl": "pkg:cargo/tivirust-core@0.1.0",
+      "bundling": "native-static",
+      "source_path": "crates/tivirust-core",
+      "evidence": "crates/tivirust-core (workspace path dependency); statically linked into both native libraries"
+    },
+    {
+      "bom_ref": "pkg:maven/org.jetbrains.kotlin/kotlin-stdlib@2.1.20",
+      "role": "kotlin-stdlib",
+      "type": "library",
+      "name": "kotlin-stdlib",
+      "version": "2.1.20",
+      "description": "Kotlin standard library runtime; the only Kotlin runtime artifact resolved on releaseRuntimeClasspath.",
+      "license": "Apache-2.0",
+      "purl": "pkg:maven/org.jetbrains.kotlin/kotlin-stdlib@2.1.20",
+      "bundling": "dex",
+      "source": "Maven Central: org.jetbrains.kotlin:kotlin-stdlib:2.1.20",
+      "evidence": "classes.dex: kotlin (10307 declared classes) plus kotlin/*.kotlin_builtins resources"
+    },
+    {
+      "bom_ref": "pkg:maven/org.jetbrains/annotations@13.0",
+      "role": "annotations",
+      "type": "library",
+      "name": "annotations",
+      "version": "13.0",
+      "description": "JetBrains annotations: compile dependency of kotlin-stdlib whose annotation classes are packaged in classes.dex.",
+      "license": "Apache-2.0",
+      "purl": "pkg:maven/org.jetbrains/annotations@13.0",
+      "bundling": "dex",
+      "source": "Maven Central: org.jetbrains:annotations:13.0",
+      "evidence": "classes.dex: org.jetbrains.annotations (5 declared classes) + org.intellij.lang.annotations (18 declared classes)"
+    },
+    {
+      "bom_ref": "spike:rust-std-aarch64-linux-android",
+      "role": "rust-std",
+      "type": "library",
+      "name": "rust-std",
+      "version": "1.98.1",
+      "abi": "arm64-v8a",
+      "description": "Rust standard library for aarch64-linux-android, statically linked into the arm64-v8a native library.",
+      "license": "MIT OR Apache-2.0",
+      "bundling": "native-static",
+      "evidence": "Statically linked into lib/arm64-v8a/libtivirust_packaging_spike.so (rustc 1.98.1 target aarch64-linux-android)"
+    },
+    {
+      "bom_ref": "spike:rust-std-armv7-linux-androideabi",
+      "role": "rust-std",
+      "type": "library",
+      "name": "rust-std",
+      "version": "1.98.1",
+      "abi": "armeabi-v7a",
+      "description": "Rust standard library for armv7-linux-androideabi, statically linked into the armeabi-v7a native library.",
+      "license": "MIT OR Apache-2.0",
+      "bundling": "native-static",
+      "evidence": "Statically linked into lib/armeabi-v7a/libtivirust_packaging_spike.so (rustc 1.98.1 target armv7-linux-androideabi)"
+    }
+  ],
+  "build_tools": [
+    {
+      "role": "gradle",
+      "type": "application",
+      "name": "Gradle",
+      "version": "8.9",
+      "description": "Build orchestration.",
+      "license": "Apache-2.0",
+      "version_source": "local Gradle 8.9 distribution (GRADLE_DIST); gradle --version",
+      "purl": "pkg:generic/gradle@8.9"
+    },
+    {
+      "role": "android-gradle-plugin",
+      "type": "library",
+      "name": "Android Gradle Plugin (AGP)",
+      "version": "8.7.3",
+      "description": "Android application packaging plugin; emits unsigned split APKs.",
+      "license": "Apache-2.0",
+      "version_source": "root build.gradle.kts pin; META-INF/com/android/build/gradle/app-metadata.properties inside the APK",
+      "purl": "pkg:maven/com.android.tools.build/gradle@8.7.3"
+    },
+    {
+      "role": "kotlin-gradle-plugin",
+      "type": "library",
+      "name": "Kotlin Gradle Plugin",
+      "version": "2.1.20",
+      "description": "Kotlin Android compilation and stdlib version alignment.",
+      "license": "Apache-2.0",
+      "version_source": "root build.gradle.kts pin; kotlin-tooling-metadata.json inside the APK",
+      "purl": "pkg:maven/org.jetbrains.kotlin/kotlin-gradle-plugin@2.1.20"
+    },
+    {
+      "role": "jdk",
+      "type": "application",
+      "name": "Oracle JDK",
+      "version": "21.0.9",
+      "description": "JDK running Gradle and the Kotlin compiler; build-only, not redistributed in the APK.",
+      "license": "LicenseRef-Oracle-JDK-NFTC",
+      "version_source": "JAVA_HOME=/Library/Java/JavaVirtualMachines/jdk-21.jdk/Contents/Home; java -version reports 21.0.9 (build 21.0.9+7-LTS-338), Oracle Corporation"
+    },
+    {
+      "role": "android-ndk",
+      "type": "application",
+      "name": "Android NDK",
+      "version": "27.1.12297006",
+      "description": "NDK r27b: LLVM linker/sysroot used to link the Rust Android libraries; build-only, not redistributed in the APK.",
+      "license": "Apache-2.0",
+      "version_source": "ANDROID_NDK_HOME/source.properties: Pkg.Revision 27.1.12297006 (r27b); NOTICE present in the SDK"
+    },
+    {
+      "role": "rustc",
+      "type": "application",
+      "name": "rustc",
+      "version": "1.98.1",
+      "description": "Rust compiler (pinned toolchain in local/rustup).",
+      "license": "MIT OR Apache-2.0",
+      "version_source": "rustc --version -> 1.98.1"
+    },
+    {
+      "role": "cargo",
+      "type": "application",
+      "name": "cargo",
+      "version": "1.98.1",
+      "description": "Rust build tool; builds the spike cdylib offline with a committed path-only Cargo.lock.",
+      "license": "MIT OR Apache-2.0",
+      "version_source": "cargo --version -> 1.98.1"
+    },
+    {
+      "role": "rust-target-aarch64-linux-android",
+      "type": "library",
+      "name": "Rust standard library target (aarch64-linux-android)",
+      "version": "1.98.1",
+      "description": "Rust target used for the arm64-v8a native library.",
+      "license": "MIT OR Apache-2.0",
+      "version_source": "rustup target list --installed (local/rustup) includes aarch64-linux-android for toolchain 1.98.1"
+    },
+    {
+      "role": "rust-target-armv7-linux-androideabi",
+      "type": "library",
+      "name": "Rust standard library target (armv7-linux-androideabi)",
+      "version": "1.98.1",
+      "description": "Rust target used for the armeabi-v7a native library.",
+      "license": "MIT OR Apache-2.0",
+      "version_source": "rustup target list --installed (local/rustup) includes armv7-linux-androideabi for toolchain 1.98.1"
+    },
+    {
+      "role": "android-platform",
+      "type": "library",
+      "name": "Android SDK Platform 35",
+      "version": "35",
+      "description": "compileSdk 35 platform used for bytecode and manifest compilation; build-only.",
+      "license": "LicenseRef-Android-SDK",
+      "version_source": "ANDROID_HOME/platforms/android-35; app/build.gradle.kts compileSdk = 35"
+    },
+    {
+      "role": "android-build-tools",
+      "type": "application",
+      "name": "Android SDK Build-Tools",
+      "version": "35.0.0",
+      "description": "aapt2, d8, zipalign and apksigner family used by AGP and by external signing; build-only.",
+      "license": "LicenseRef-Android-SDK",
+      "version_source": "ANDROID_HOME/build-tools/35.0.0/source.properties: Pkg.Revision=35.0.0; set as buildToolsVersion in app/build.gradle.kts"
+    },
+    {
+      "role": "apksigner",
+      "type": "application",
+      "name": "apksigner",
+      "version": "0.9",
+      "description": "External APK signer used for deterministic RSA v2-only signing (AGP integrated signing was not reproducible); build-only, not redistributed in the APK.",
+      "license": "LicenseRef-Android-SDK",
+      "version_source": "apksigner --version -> 0.9; binary from ANDROID_HOME/build-tools/35.0.0"
+    },
+    {
+      "role": "zipalign",
+      "type": "application",
+      "name": "zipalign",
+      "version": "35.0.0",
+      "description": "APK alignment check/repair tool (zipalign -c -P 16 4); build-only.",
+      "license": "LicenseRef-Android-SDK",
+      "version_source": "ANDROID_HOME/build-tools/35.0.0/zipalign"
+    }
+  ],
+  "relations": [
+    {
+      "ref": "spike:tivirust-packaging-app",
+      "dependsOn": [
+        "artifact:tivirust-apk:arm64-v8a",
+        "artifact:tivirust-apk:armeabi-v7a"
+      ]
+    },
+    {
+      "ref": "artifact:tivirust-apk:arm64-v8a",
+      "dependsOn": [
+        "spike:tivirust-packaging-android-host",
+        "spike:tivirust-packaging-native-arm64-v8a"
+      ]
+    },
+    {
+      "ref": "artifact:tivirust-apk:armeabi-v7a",
+      "dependsOn": [
+        "spike:tivirust-packaging-android-host",
+        "spike:tivirust-packaging-native-armeabi-v7a"
+      ]
+    },
+    {
+      "ref": "spike:tivirust-packaging-android-host",
+      "dependsOn": [
+        "pkg:maven/org.jetbrains.kotlin/kotlin-stdlib@2.1.20"
+      ]
+    },
+    {
+      "ref": "spike:tivirust-packaging-native-arm64-v8a",
+      "dependsOn": [
+        "spike:rust-std-aarch64-linux-android",
+        "spike:tivirust-packaging-rust-crate"
+      ]
+    },
+    {
+      "ref": "spike:tivirust-packaging-native-armeabi-v7a",
+      "dependsOn": [
+        "spike:rust-std-armv7-linux-androideabi",
+        "spike:tivirust-packaging-rust-crate"
+      ]
+    },
+    {
+      "ref": "spike:tivirust-packaging-rust-crate",
+      "dependsOn": [
+        "pkg:cargo/tivirust-m3u@0.1.0"
+      ]
+    },
+    {
+      "ref": "pkg:cargo/tivirust-m3u@0.1.0",
+      "dependsOn": [
+        "pkg:cargo/tivirust-core@0.1.0"
+      ]
+    },
+    {
+      "ref": "pkg:cargo/tivirust-core@0.1.0",
+      "dependsOn": []
+    },
+    {
+      "ref": "pkg:maven/org.jetbrains.kotlin/kotlin-stdlib@2.1.20",
+      "dependsOn": [
+        "pkg:maven/org.jetbrains/annotations@13.0"
+      ]
+    },
+    {
+      "ref": "pkg:maven/org.jetbrains/annotations@13.0",
+      "dependsOn": []
+    },
+    {
+      "ref": "spike:rust-std-aarch64-linux-android",
+      "dependsOn": []
+    },
+    {
+      "ref": "spike:rust-std-armv7-linux-androideabi",
+      "dependsOn": []
+    }
+  ]
+}
