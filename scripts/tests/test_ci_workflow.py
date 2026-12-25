@@ -115,6 +115,12 @@ class CiWorkflowTests(unittest.TestCase):
             blocks["secrets"],
         )
         self.assertIn("python3 tools/sbom/validate_sbom.py --check", blocks["sbom"])
+        self.assertIn(
+            "python3 -m unittest discover -s tools/sbom -p 'test_*.py'",
+            blocks["sbom"],
+        )
+        self.assertIn("python3 tools/sbom/generate_apk_sbom.py --check", blocks["sbom"])
+        self.assertIn("python3 tools/sbom/validate_apk_sbom.py --check", blocks["sbom"])
         for line in blocks["sbom"].splitlines():
             if "generate_sbom.py" in line:
                 self.assertTrue(line.lstrip().startswith("#"), msg=f"comando no esperado: {line}")

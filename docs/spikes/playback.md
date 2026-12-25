@@ -20,7 +20,7 @@ Esta sesión hace tres cosas:
 2. **Construye un harness Media3 propio** en [`spikes/playback/`](../../spikes/playback/README.md): app Android de spike en Kotlin + AndroidX Media3/ExoPlayer que abre las URLs de los fixtures, muestra el vídeo, registra evidencia estructurada por escenario y permite smoke, errores/recuperación y soak con repetición.
 3. **Mide de verdad** la matriz completa en un emulador Android 15 con servidor de loopback y `adb reverse`, distinguiendo limitaciones del emulador de fallos del reproductor, y lanza el soak de una hora que el tiempo permita completar.
 
-**No** se modifica el criterio de la hoja de ruta ni de la issue; **no** se convierte el spike en app de producto ni se decide la shell de UI (ADR-0002 sigue abierto). Este documento registra evidencia y límites; la conclusión de go/no-go corresponde al owner/Lead de integración.
+**No** se modifica el criterio de la hoja de ruta ni de la issue; **no** se convierte el spike en app de producto ni se decide la shell de UI —[ADR-0002](../adr/0002-ui-shell-spike.md) ya eligió Compose for TV para Fase 1, con validación en TV real pendiente—. Este documento registra evidencia y límites; la conclusión de go/no-go corresponde al owner/Lead de integración.
 
 **Referencia TiviMate y paridad:** no aplica. Es un spike de reproducción e infraestructura de pruebas con datos sintéticos; no se consultó TiviMate ni se incorpora expresión ajena (ni assets, ni código, ni textos, ni marca). El harness usa una UI mínima propia (fondo oscuro, `PlayerView` y overlay de estado) que no pretende paridad visual con ninguna app.
 

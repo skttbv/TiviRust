@@ -4,7 +4,7 @@
 
 **Última revisión:** 2026-12-25
 
-Hoy solo existen las crates [`tivirust-core`](../crates/tivirust-core) y [`tivirust-m3u`](../crates/tivirust-m3u). El resto de este documento describe los límites que guiarán el trabajo; las piezas marcadas como previstas **no están implementadas**.
+Como código de producto, hoy solo existen las crates [`tivirust-core`](../crates/tivirust-core) y [`tivirust-m3u`](../crates/tivirust-m3u). El resto de este documento describe los límites que guiarán el trabajo; las piezas marcadas como previstas **no están implementadas**. Los spikes y prototipos aislados de Fase 0 están en [`spikes/`](../spikes/README.md) y no son producto.
 
 ## Objetivos y restricciones
 
@@ -28,7 +28,7 @@ Hoy solo existen las crates [`tivirust-core`](../crates/tivirust-core) y [`tivir
 │       ├── adaptadores           M3U, Xtream, XMLTV, SQLite, HTTP      │
 │       └── puertos               Storage, Network, Clock, ...           │
 │                               │                                        │
-│                  frontera tipada Rust↔Kotlin (JNI/UniFFI, a decidir)   │
+│   frontera Rust↔Kotlin · ADR-0007 (Propuesto: UniFFI + JNI acotado)    │
 │                               │                                        │
 │  Host Android Kotlin · Media3, lifecycle, FGS, AlarmManager,           │
 │  WorkManager, Keystore, PiP, audio focus, storage, cast, updates       │
@@ -36,6 +36,8 @@ Hoy solo existen las crates [`tivirust-core`](../crates/tivirust-core) y [`tivir
 ```
 
 La decisión de fondo está en [ADR-0001](adr/0001-rust-first-android-host.md): **Rust-first, no Rust-only**. Rust concentra el valor de producto; Kotlin y Media3 resuelven la plataforma y la reproducción.
+
+> **Alcance del MVP.** DVR y PiP/multiview quedan **fuera del MVP** y no son criterio de Fase 0 (decisión del owner del 2026-12-25, [decisiones ola 2](decisions/2026-12-25-wave-2.md) §5): PiP/multiview se pospone a Fase 2 y el DVR programado a Fase 3. Las menciones del diagrama y de los flujos son diseño futuro, no alcance de Fase 1.
 
 ## Reglas de dependencia
 
@@ -45,6 +47,10 @@ La decisión de fondo está en [ADR-0001](adr/0001-rust-first-android-host.md): 
 4. **El host Android no se filtra en las crates Rust.** Las APIs de Android se encapsulan detrás de puertos o de la frontera FFI.
 5. **La UI no habla directamente con parsers, SQLite ni HTTP.** Consume una fachada de aplicación; así NSH y Compose son intercambiables.
 6. **Las dependencias apuntan hacia dentro:** UI/host → aplicación → dominio; los adaptadores implementan puertos del núcleo.
+
+## Frontera Rust↔Kotlin (FFI)
+
+La frontera tipada entre el núcleo Rust y el host Kotlin está en [ADR-0007](adr/0007-ffi-boundary.md), **Propuesto** y pendiente de aceptación del owner: recomienda **UniFFI como mecanismo principal** (bindings Kotlin generados) y **JNI manual solo como escape acotado y justificado**, con una futura crate `tivirust-ffi` como único punto de la frontera. La evidencia es un spike en emulador Android 15 con perfil TV (no TV real): [anexo AG-003](spikes/ffi-boundary.md), [`spikes/ffi/jni/`](../spikes/ffi/jni/README.md) y [`spikes/ffi/uniffi/`](../spikes/ffi/uniffi/README.md). **No se aplica a código de producto** hasta su aceptación; la shell de UI ([ADR-0002](adr/0002-ui-shell-spike.md)) y la persistencia ([ADR-0006](adr/0006-persistence-and-credentials.md)) siguen sus propios cauces.
 
 ## Piezas actuales
 
@@ -64,9 +70,9 @@ Los nombres son orientativos y se crearán cuando exista una necesidad real y pr
 | `tivirust-epg` | Parser XMLTV en streaming (gzip/xz), normalización a UTC y utilidades de emparejamiento. |
 | `tivirust-xtream` | Cliente y modelos de la API Xtream; adaptador aislado con fixtures sintéticos. |
 | `tivirust-storage` | SQLite embebido (`rusqlite` `bundled`), migraciones versionadas, identidad estable de canales, repositorios y cifrado de campo; según [ADR-0006](adr/0006-persistence-and-credentials.md) (aceptado, **no implementado**). |
-| `tivirust-app` | Casos de uso: fuentes, guía, biblioteca, búsqueda, ajustes y reglas de DVR. |
-| `tivirust-ffi` | Frontera tipada y generación de bindings para el host Android. |
-| `apps/android-tv` | Host Kotlin, Media3, servicios Android y shell de UI elegida en ADR-0002. |
+| `tivirust-app` | Casos de uso: fuentes, guía, biblioteca, búsqueda y ajustes; reglas de DVR (Fase 3). |
+| `tivirust-ffi` | Frontera tipada y generación de bindings para el host Android; según [ADR-0007](adr/0007-ffi-boundary.md) (**Propuesto**, no implementado): UniFFI principal y JNI manual como escape acotado. |
+| `apps/android-tv` | Host Kotlin, Media3, servicios Android y shell de UI de Fase 1: Compose for TV (ADR-0002, condicionada a validación en TV real). |
 
 ## Flujos principales
 
@@ -93,9 +99,9 @@ La **identidad estable de canales** entre refrescos se decide en [ADR-0006](adr/
 3. El núcleo guarda preferencias, favoritos e historial y recibe eventos de reproducción; no controla `Surface` ni `MediaCodec`.
 4. Media3 es la base (HLS, MPEG-TS, DASH y progresivo). La extensión FFmpeg solo se considerará para huecos reales de códecs/encapsulados, con revisión de licencia y patentes.
 
-### DVR y segundo plano (más adelante)
+### DVR y segundo plano (fases posteriores; fuera del MVP)
 
-El host es dueño de `AlarmManager`, `WorkManager`, servicios en primer plano, `WakeLock`, notificaciones y escritura en almacenamiento. El núcleo decide reglas, conflictos y programación. Android 12+ limita las alarmas exactas y Android 15 restringe servicios en segundo plano: los límites se documentan y se validan en el PoC antes de prometer DVR fiable.
+El DVR programado (Fase 3) y PiP/multiview (Fase 2) quedan fuera del MVP (ver [decisiones ola 2](decisions/2026-12-25-wave-2.md) §5). Esta sección describe el diseño futuro: el host es dueño de `AlarmManager`, `WorkManager`, servicios en primer plano, `WakeLock`, notificaciones y escritura en almacenamiento. El núcleo decide reglas, conflictos y programación. Android 12+ limita las alarmas exactas y Android 15 restringe servicios en segundo plano: los límites se documentan y se validan en el PoC antes de prometer DVR fiable.
 
 ## Datos y seguridad
 
@@ -125,12 +131,12 @@ La persistencia y las credenciales están decididas en [ADR-0006](adr/0006-persi
 | Tema | Estado | Dónde se decide |
 |---|---|---|
 | Shell de UI | Compose for TV (Kotlin) para Fase 1; «Aceptada para Fase 1 con validación en TV real pendiente»; NSH evaluado y no seleccionado (revisión 2026-12-25) | [ADR-0002](adr/0002-ui-shell-spike.md) · [spike](spikes/ui-shell.md) |
-| Frontera Rust↔Kotlin | Candidatos JNI/UniFFI | PoC de Fase 0 |
+| Frontera Rust↔Kotlin | **Propuesto** (pendiente de aceptación del owner): UniFFI como mecanismo principal y JNI manual como escape acotado; no aplicado a producto | [ADR-0007](adr/0007-ffi-boundary.md) · [evidencia](spikes/ffi-boundary.md) |
 | Persistencia y cifrado | **Aceptado** (2026-12-25); implementación pendiente de Fase 1 | [ADR-0006](adr/0006-persistence-and-credentials.md) |
 | Identidad de canales | **Aceptada** (2026-12-25); implementación pendiente de Fase 1 | [ADR-0006](adr/0006-persistence-and-credentials.md) |
 | Backups, logs y privacidad de datos | **Aceptado** (2026-12-25); controles pendientes de implementar y verificar | [Decisiones de la ola 2](decisions/2026-12-25-wave-2.md) · [registro de privacidad](compliance/privacy-risk-register.md) |
 | Extensión FFmpeg | Solo si el PoC encuentra huecos | PoC / ADR futuro |
-| Empaquetado y release | Pendiente | PoC de Fase 0 |
+| Empaquetado y release | Pendiente | PoC de Fase 0 · [spike de empaquetado](spikes/packaging.md) |
 
 ## Documentos relacionados
 
@@ -139,7 +145,10 @@ La persistencia y las credenciales están decididas en [ADR-0006](adr/0006-persi
 - [ADR-0004: alta fidelidad visual y assets abiertos](adr/0004-visual-parity-and-open-assets.md)
 - [ADR-0005: TiviMate como referencia principal](adr/0005-tivimate-as-primary-reference.md)
 - [ADR-0006: persistencia local, identidad de canales y credenciales](adr/0006-persistence-and-credentials.md)
+- [ADR-0007: frontera Rust↔Kotlin (propuesto)](adr/0007-ffi-boundary.md)
 - [Anexo de evidencia: persistencia y credenciales](spikes/persistence.md)
+- [Anexo de evidencia: frontera FFI JNI/UniFFI](spikes/ffi-boundary.md)
+- [Índice de spikes y prototipos de Fase 0](../spikes/README.md)
 - [Decisiones del owner — ola 2 (2026-12-25)](decisions/2026-12-25-wave-2.md)
 - [Hoja de ruta](roadmap.md)
 - [Guía de desarrollo](development.md)

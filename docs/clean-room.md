@@ -63,6 +63,7 @@ Este documento aplica a código, tests, fixtures, documentación, diseños, issu
 - El diseño de UI parte de la referencia TiviMate —composición, jerarquía, foco, movimiento— y se recrea con implementación, tokens, assets, copy y marca propios; no se calcan ficheros ni se copian capturas como assets. Medir y comparar es parte del trabajo.
 - Los commits se firman con DCO (`git commit -s`). Con ello certificas que tienes derecho a aportar el trabajo bajo la licencia del proyecto.
 - Cualquier material de terceros que se incorpore debe traer su licencia y aviso de atribución; si no es compatible con GPL-3.0-or-later, no se incorpora. La referencia TiviMate se consulta, no se incorpora.
+- El registro de avisos y obligaciones de terceros está en [docs/compliance/third-party-notices.md](compliance/third-party-notices.md) y el registro de assets en [docs/compliance/asset-register.md](compliance/asset-register.md); el inventario de componentes vive en [docs/compliance/dependency-inventory.md](compliance/dependency-inventory.md). Antes de incorporar un asset o una dependencia, registra origen, versión, licencia, atribución y hash en el PR y actualiza el inventario y el SBOM; la lista aprobada de assets es la de [ADR-0004](adr/0004-visual-parity-and-open-assets.md) y cualquier alta fuera de ella o con licencia nueva exige decisión del owner (`DEC-03`/`GOV-03`).
 
 ## Datos, seguridad y contenido
 

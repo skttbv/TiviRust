@@ -2,6 +2,8 @@
 
 **Anexo de trazabilidad de [docs/visual-spec.md](../visual-spec.md)** · **Estado:** evidencia para la propuesta de AG-008 (no normativo) · **Fecha:** 2026-12-24
 
+> **Nota de integración (2026-12-25).** Esta auditoría es la foto del 2026-12-24. La ola 2 añadió observación de TiviMate 6.0.0 en marcha en `emulator-5554` (lista M3U sintética de 16 canales, sin EPG; layout compacto) y un prototipo Compose; ver [docs/spikes/ui-shell.md](../spikes/ui-shell.md) §4 y [guide-scale.md](../spikes/guide-scale.md). Sigue sin haber TV real ni observación de los flujos de reproductor/HUD, búsqueda, detalle, menús, errores u offline; la evidencia de emulador no demuestra paridad.
+
 > **Qué es este documento.** Resume los hechos que se han **observado** en la referencia autorizada TiviMate 6.0.0 y las **inferencias** que se derivan de ellos. Los tokens, medidas, pantallas y decisiones normativas están en [docs/visual-spec.md](../visual-spec.md); aquí solo se documenta de dónde salen, con qué confianza y qué no se ha podido comprobar. Las etiquetas **OBSERVADO**, **INFERIDO**, **PROPUESTO** y **NO VERIFICADO** tienen el significado de §0.1 de la spec.
 
 ## 1. Fuentes y método
@@ -14,7 +16,7 @@
 | Comportamiento y timings | `decompiled/smali_orig/` (utilidades de animación, timeouts del reproductor), `decompiled/strings.tsv` y claves de preferencias de los XML. |
 | Herramientas | Medición de píxeles con Pillow (color, bandas de tinta, ajustes de esquina), lectura de XML binario con una sonda local desechable (solo agregados y valores), lectura estática de smali. Nada de esto se versiona ni forma parte del producto. |
 | No consultado | Informes internos ni análisis de costes; no se ha accedido a directorios fuera de la referencia; no se usan datos reales, cuentas ni credenciales. |
-| No disponible | App en marcha, emulador conectado, TV real, `wm density`, grabación de pantalla, estados de carga/error/offline, foco en la guía, controles del reproductor, búsqueda, overlay de canales, diálogos, RTL, textos largos ni 4K. |
+| No disponible en esta auditoría (2026-12-24) | App en marcha, emulador conectado, TV real, `wm density`, grabación de pantalla, estados de carga/error/offline, foco en la guía, controles del reproductor, búsqueda, overlay de canales, diálogos, RTL, textos largos ni 4K. |
 
 **Calibración px ↔ dp (`INFERIDO`, alta confianza, pendiente de confirmar con `wm density`):** se asume **2 px = 1 dp (320 dpi)**. La hoja lateral mide exactamente 720×1016 px en 1920 y en 2340, con 32 px de margen; los layouts declaran 16 dp de margen, y las filas de 80 px coinciden con 40 dp y los títulos de 20–24 sp. Con ello: 1920×1080 = 960×540 dp; 2340×1080 = 1170×540 dp. Incertidumbre ±5 %; si la densidad real fuera otra, los dp cambian proporcionalmente.
 

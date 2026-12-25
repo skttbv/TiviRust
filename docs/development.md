@@ -15,7 +15,7 @@ No hace falta Android SDK ni emulador para trabajar en `tivirust-core` o `tiviru
 
 ### Cuando exista el host Android
 
-JDK 21, Android SDK/NDK, `adb` y las versiones que fije el proyecto. Se documentarán aquí y en [`apps/android-tv/README.md`](../apps/android-tv/README.md) al crear el esqueleto tras el spike de UI. No instales nada por adelantado basándote en supuestos.
+JDK 21, Android SDK/NDK, `adb` y las versiones que fije el proyecto. Se documentarán aquí y en [`apps/android-tv/README.md`](../apps/android-tv/README.md) al crear el esqueleto de Fase 1 ([ADR-0002](adr/0002-ui-shell-spike.md)); las versiones que usan los spikes de Fase 0 están en [Spikes y prototipos de Fase 0 (no producto)](#spikes-y-prototipos-de-fase-0-no-producto). No instales nada por adelantado basándote en supuestos.
 
 ## Puesta en marcha
 
@@ -61,7 +61,7 @@ crates/
   tivirust-core/     Dominio puro; sin I/O ni Android
   tivirust-m3u/      Parser M3U/M3U8, tests y fixtures sintéticos
 apps/
-  android-tv/        Reservado para host + UI (tras ADR-0002)
+  android-tv/        Reservado para host + UI de Fase 1 (ADR-0002; aún sin app ni APK)
 docs/
   adr/               Decisiones de arquitectura
   agents/            Manual de operación con agentes
@@ -80,7 +80,7 @@ scripts/check-dco.py Verificación DCO (Signed-off-by) de un rango de commits
 scripts/check-secrets.py Escaneo básico de secretos sobre el árbol
 scripts/tests/       Tests offline de los scripts de gobernanza
 scripts/README.md    Uso, CLI, límites y allowlist de los scripts
-spikes/persistence/  Spike aislado de persistencia en escritorio (no es producto; workspace propio)
+spikes/              Spikes y prototipos aislados de Fase 0 (no producto; ver spikes/README.md)
 ```
 
 ## Flujo de trabajo
@@ -174,15 +174,29 @@ El resto de jobs añade:
 
 7. `python3 scripts/check-dco.py --include-merges` en el job `dco` (`DCO`): rango `base.sha..head.sha` en PR; `before..after` en push (si `before` es todo ceros, revisa todo el historial alcanzable); `base`/`head` opcionales o merge-base con la rama por defecto en `workflow_dispatch`. En CI se exige también `Signed-off-by` a los merge commits (el script sin la bandera los excluye por defecto);
 8. tests de scripts y `python3 scripts/check-secrets.py` en el job `secrets` (`Secret scanning`);
-9. `python3 tools/sbom/validate_sbom.py --check` en el job `sbom` (`SBOM`), que valida esquema, valores derivados y frescura byte a byte del artefacto.
+9. tests de `tools/sbom` y `python3 tools/sbom/validate_sbom.py --check` (SBOM del workspace), más `python3 tools/sbom/generate_apk_sbom.py --check` y `python3 tools/sbom/validate_apk_sbom.py --check` (SBOM del APK del spike, perfil propio), en el job `sbom` (`SBOM`), que validan esquema, valores derivados y frescura byte a byte de ambos artefactos.
 
 Los checks `DCO`, `Secret scanning`, `SBOM` y `Calidad y documentación` solo bloquean el merge si el owner los exige en el ruleset o la branch protection de GitHub; **el repositorio no configura esa protección y no se afirma configurada**. Los límites de cada script y de los rangos DCO están en [`scripts/README.md`](../scripts/README.md).
 
-La primera ejecución real del workflow (PR #24, run `51762577936`, 2026-12-25) pasó los cuatro jobs; el ruleset/branch protection sigue pendiente de configurar por el owner.
+La primera ejecución real del workflow (PR #24, run `51762577936`, 2026-12-25) pasó los cuatro jobs con el workflow de la ola 2; en la integración se añade al job `SBOM` la validación del SBOM del APK del spike y los tests de `tools/sbom` (pendiente de su primera ejecución en GitHub). El ruleset/branch protection sigue pendiente de configurar por el owner.
 
 Dependabot abre PRs semanales para Cargo y GitHub Actions. Se revisan como cualquier otro cambio.
 
-## Spike de persistencia (aislado)
+## Spikes y prototipos de Fase 0 (no producto)
+
+Los cinco spikes de la ola 2 (2026-12-25) viven en [`spikes/`](../spikes/README.md), con su índice en [`spikes/README.md`](../spikes/README.md) y su evidencia en `docs/spikes/*.md`. Son **workspaces/proyectos aislados**: cada uno tiene su propio `Cargo.toml`/`[workspace]` o proyecto Gradle, lockfile y README, y **no** son miembros del workspace Cargo raíz, **no** entran en su SBOM ni son app de producto. Los binarios, APK, capturas, credenciales de desarrollo y salidas de build no se versionan: viven en `local/` (ignorado por Git). Lo medido es en escritorio o en emulador Android 15 con perfil TV; **no hay TV real** ni evidencia de producto. `./scripts/check.sh` y la CI raíz cubren solo el workspace raíz; los comandos y requisitos de cada spike están en su README y en [`spikes/README.md`](../spikes/README.md).
+
+| Spike | Qué valida | README | Evidencia |
+|---|---|---|---|
+| Persistencia (escritorio) | SQLite embebido, migraciones, cifrado de campo, identidad de canales y benchmark 3.000/50.000. | [`spikes/persistence/README.md`](../spikes/persistence/README.md) | [`docs/spikes/persistence.md`](spikes/persistence.md) |
+| Shell de UI y guía a escala | NSH frente a Compose for TV y prototipo de guía 10-foot con 3.000/50.000. | [`spikes/ui-shell/README.md`](../spikes/ui-shell/README.md) | [`docs/spikes/ui-shell.md`](spikes/ui-shell.md) · [`docs/spikes/guide-scale.md`](spikes/guide-scale.md) |
+| Reproducción Media3 | Harness Kotlin/Media3 sobre los fixtures sintéticos: reproducción, errores, recuperación y soak. | [`spikes/playback/README.md`](../spikes/playback/README.md) | [`docs/spikes/playback.md`](spikes/playback.md) |
+| Frontera FFI (JNI manual y UniFFI) | Coste y ergonomía de dos variantes de la frontera Rust↔Kotlin sobre `tivirust-m3u`. | [`spikes/ffi/jni/README.md`](../spikes/ffi/jni/README.md) · [`spikes/ffi/uniffi/README.md`](../spikes/ffi/uniffi/README.md) | [`docs/spikes/ffi-boundary.md`](spikes/ffi-boundary.md) |
+| Empaquetado por ABI y SBOM | APK reproducibles por ABI con firma de desarrollo, inspección y SBOM del APK. | [`spikes/packaging/README.md`](../spikes/packaging/README.md) | [`docs/spikes/packaging.md`](spikes/packaging.md) |
+
+Las herramientas usadas por los spikes (no son el toolchain oficial del producto) quedan fijadas en cada README: **JDK 21**, Android SDK **35**, NDK **27.1.12297006**, Gradle **8.9**, Rust **1.98.1** y ffmpeg/ffprobe **8.0.1**; el spike de persistencia es solo Rust de escritorio. El toolchain del host Android de producto se documentará en Fase 1.
+
+### Persistencia (aislada)
 
 [`spikes/persistence/`](../spikes/persistence/README.md) es un crate Rust aislado para validar en escritorio los supuestos de [ADR-0006](adr/0006-persistence-and-credentials.md) con datos sintéticos: SQLite con `rusqlite` (`bundled`), migración, consultas representativas, AES-256-GCM de campo con AAD, reglas de identidad y benchmark 3.000/50.000. Tiene su propio `[workspace]` y `Cargo.lock`; **no es miembro del workspace raíz, no es código de producto y no entra en el SBOM del workspace**. Sus comandos y resultados están en el README del spike y en el [anexo de evidencia](spikes/persistence.md) §9; no cubre Android, Keystore real, Auto Backup ni TV.
 
@@ -196,7 +210,7 @@ No requiere red en ejecución (los datos son sintéticos y se generan con semill
 
 ## Releases
 
-Todavía no hay releases ni APK propios. Cuando existan:
+Todavía no hay releases ni APK de producto (los APK de los spikes no se versionan ni se distribuyen). Cuando existan:
 
 - Se seguirá SemVer para el código y se mantendrá [CHANGELOG.md](../CHANGELOG.md).
 - Las etiquetas irán firmadas y asociadas a un commit de `main` con CI verde.

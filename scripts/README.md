@@ -10,7 +10,7 @@ Utilidades de desarrollo y CI de TiviRust. Son herramientas del repositorio, no 
 | [`check-secrets.py`](check-secrets.py) | Escaneo básico y determinista de secretos sobre ficheros versionados o no ignorados | job `secrets` («Secret scanning») |
 | [`tests/`](tests/) | Tests `unittest` de `check-dco.py` y `check-secrets.py` | job `secrets` |
 
-El SBOM se valida en el job `sbom` («SBOM») con `tools/sbom/validate_sbom.py --check`; no hay script nuevo en este directorio para eso.
+El SBOM se valida en el job `sbom` («SBOM») con `tools/sbom/validate_sbom.py --check` (workspace) y `tools/sbom/generate_apk_sbom.py --check` + `tools/sbom/validate_apk_sbom.py --check` (SBOM del APK del spike, perfil propio), además de los tests de `tools/sbom`; no hay script nuevo en este directorio para eso.
 
 ## Requisitos y comandos
 
@@ -103,9 +103,9 @@ Los tests no usan red ni servicios reales. El job `secrets` ejecuta esta suite c
 | `rust` | `Calidad y documentación` | `python3 scripts/check-docs.py` y `./scripts/check.sh` (sin cambios) |
 | `dco` | `DCO` | checkout con `fetch-depth: 0`, resolución del rango y `python3 scripts/check-dco.py` |
 | `secrets` | `Secret scanning` | tests de `scripts/tests` y `python3 scripts/check-secrets.py` |
-| `sbom` | `SBOM` | `python3 tools/sbom/validate_sbom.py --check` |
+| `sbom` | `SBOM` | tests de `tools/sbom`, `python3 tools/sbom/validate_sbom.py --check`, `python3 tools/sbom/generate_apk_sbom.py --check` y `python3 tools/sbom/validate_apk_sbom.py --check` |
 
-**SBOM.** `validate_sbom.py --check` valida el esquema y los valores derivados del workspace y, además, exige que el artefacto sea byte a byte igual a la salida del generador (`tools/sbom/validate_sbom.py`, bloque de frescura). Por eso no se duplica `generate_sbom.py --check` en CI; en local ambos pasan y se comprobó que la frescura ya está cubierta.
+**SBOM.** `validate_sbom.py --check` valida el esquema y los valores derivados del workspace y, además, exige que el artefacto sea byte a byte igual a la salida del generador (`tools/sbom/validate_sbom.py`, bloque de frescura). Por eso no se duplica `generate_sbom.py --check` en CI; en local ambos pasan y se comprobó que la frescura ya está cubierta. El SBOM del APK del spike (`docs/compliance/sbom/tivirust-apk-spike-sbom.cdx.json`, perfil propio `tivirust-apk-cdx-1.5-subset-v1`, aislado del SBOM raíz) se comprueba con `generate_apk_sbom.py --check` y `validate_apk_sbom.py --check`; los tests de `tools/sbom` (36 del workspace + 34 del APK) cubren ambos generadores/validadores sin red.
 
 ### Configuración de GitHub: acción del owner
 
@@ -116,7 +116,7 @@ Este repositorio **no** configura rulesets ni branch protection de GitHub, y est
 - Nada de lo que imprimen los scripts contiene secretos completos; los hallazgos se redactan.
 - Los scripts no usan red, no instalan dependencias y no escriben en el repositorio (salvo que tú ejecutes `tools/sbom/generate_sbom.py` para regenerar el SBOM, que no forma parte de estos checks).
 - El escaneo de secretos y el DCO son controles automáticos de apoyo; no sustituyen la revisión independiente, la revisión legal ni las decisiones del owner.
-- **El gate es auto-referencial:** los jobs `dco` y `secrets`, igual que `rust`, ejecutan los scripts y tests del propio checkout del PR; un PR podría modificarlos para obtener verde. Por eso, cualquier cambio en `scripts/check-*.py`, `scripts/tests/**` o `.github/workflows/**` requiere revisión específica e independiente (además de la revisión normal del PR); una mejora futura sería ejecutar el gate desde una copia fijada en la rama por defecto.
+- **El gate es auto-referencial:** los jobs `dco`, `secrets`, `rust` y `sbom` ejecutan scripts, tests y tooling del propio checkout del PR; un PR podría modificarlos para obtener verde. Por eso, cualquier cambio en `scripts/check-*.py`, `scripts/tests/**`, `tools/sbom/**` o `.github/workflows/**` requiere revisión específica e independiente (además de la revisión normal del PR); una mejora futura sería ejecutar el gate desde una copia fijada en la rama por defecto.
 
 ## Referencias
 

@@ -85,7 +85,7 @@
 - **Firma de release, Play/F-Droid, AAB, claves de producción:** fuera de alcance; solo firma RSA de desarrollo en `local/`.
 - **Cobertura de errores/strings:** se probó un tipo de error del parser y strings con `Ñ`, `—` y `🚀`; no todos los `M3uErrorKind`, surrogates inválidos, cadenas enormes ni todos los alfabetos.
 - **Auditoría legal/licencias:** evaluación de ingeniería, no dictamen legal; MPL-2.0, JNA y avisos de release deben revisarse antes de publicar (GOV-04).
-- **Producto:** no se ha creado `tivirust-ffi`, no se ha elegido shell de UI (ADR-0002) ni se ha tocado la arquitectura de capas; este anexo solo informa el ADR-0007.
+- **Producto:** no se ha creado `tivirust-ffi` ni se ha tocado la arquitectura de capas; este anexo solo informa el ADR-0007 (que sigue **Propuesto**). La shell de UI ya está decidida para Fase 1 en [ADR-0002](../adr/0002-ui-shell-spike.md) (Compose for TV, condicionada a validación en TV real) y este spike no la decide.
 
 ## 6. Cómo reproducir
 

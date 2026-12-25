@@ -7,8 +7,9 @@ la sesión S7 (ola 2) y vive fuera de `apps/android-tv/`.
 
 **Qué NO es.**
 
-- No es la app de producto ni un esqueleto de UI: no decide la shell (NSH o Compose for TV; ADR-0002
-  sigue abierta), no tiene navegación, ajustes, listas, EPG ni persistencia de producto.
+- No es la app de producto ni un esqueleto de UI: no decide la shell (compete a
+  [ADR-0002](../../docs/adr/0002-ui-shell-spike.md), que ya eligió Compose for TV para Fase 1 con
+  validación en TV real pendiente), no tiene navegación, ajustes, listas, EPG ni persistencia de producto.
 - No usa TiviMate: ni código, ni assets, ni textos, ni iconos, ni marca. No se consultó la app de
   referencia para esta spike. El tema oscuro, la paleta, el layout y los textos son propios.
 - No lleva analytics, ads, crash reporting, telemetría ni SDKs de terceros. Solo `INTERNET` y solo
