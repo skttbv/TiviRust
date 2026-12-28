@@ -29,9 +29,9 @@ La sesión busca evidencia real para:
 
 ### 2.1 Qué se necesita
 
-| ID | Qué es | Requisitos | Estado a 2026-12-25 |
+| ID | Qué es | Requisitos | Estado a 2026-12-26 |
 |---|---|---|---|
-| **D01** | TV Android real de gama media, 1080p. | Android 9–15; mando físico; 1080p; adb (USB o red) o, como mínimo, instalación local; red Ethernet/Wi-Fi para adb si aplica. Idealmente SoC tipo Amlogic de gama media/baja. | **Confirmada y usada el 2026-12-26:** TCL Smart TV, Android 11/API 30, `armeabi-v7a`, 1080p, 2 GB, Wi-Fi, adb por red (datos en el informe). Esta columna era la foto a 2026-12-25. |
+| **D01** | TV Android real de gama media, 1080p. | Android 9–15; mando físico; 1080p; adb (USB o red) o, como mínimo, instalación local; red Ethernet/Wi-Fi para adb si aplica. Idealmente SoC tipo Amlogic de gama media/baja. | **Confirmada y usada el 2026-12-26:** TCL Smart TV, Android 11/API 30, `armeabi-v7a`, 1080p, 2 GB, Wi-Fi, adb por red (datos en el informe). |
 | **D02** | Segunda TV Android real, idealmente 4K y de otro fabricante/gama. | Android 9–15; mando físico; 1080p mínimo; 4K opcional; adb o instalación local. | **Confirmada y usada el 2026-12-26:** NVIDIA Shield Android TV, Android 11/API 30, `arm64-v8a`, panel 4K con override 1920×1080, 3 GB, Wi-Fi + `NVIDIA SHIELD Remote` (misma pantalla que D01 por HDMI). |
 | **D03** | Tercer entorno, **solo si el owner lo confirma**: otra TV real o un emulador Android TV con imagen TV. | Si es emulador, se etiqueta «emulador Android TV» y no sustituye a D01/D02. | No disponible en el host (sin AVD ni imagen Android TV); no es requisito si hay D01/D02. |
 
@@ -433,7 +433,7 @@ Aunque la sesión salga bien, **no** se puede cerrar con estos prototipos/harnes
 ## 10. Referencias
 
 - [docs/testing.md](../testing.md) — §5 matriz de dispositivos, §6 formato de evidencia, §7 datasets de AG-002/AG-004, §9 limitaciones.
-- [docs/roadmap.md](../roadmap.md) — «Estado del gate (2026-12-25)», Fase 0, Fase 1 y criterios de salida.
+- [docs/roadmap.md](../roadmap.md) — «Estado del gate (2026-12-26)», Fase 0, Fase 1 y criterios de salida.
 - [docs/plans/phase-1.md](phase-1.md) — plan operativo del MVP (no iniciado; bloqueado por el gate).
 - [docs/adr/0002-ui-shell-spike.md](../adr/0002-ui-shell-spike.md) — decisión condicionada y condiciones de aceptación.
 - [docs/spikes/playback.md](../spikes/playback.md) — evidencia D05, matriz, soak S21, límites y vocabulario de resultados.
