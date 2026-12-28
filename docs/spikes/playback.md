@@ -2,6 +2,8 @@
 
 **Estado:** evidencia de la sesión S7 de la ola 2 · **Fecha:** 2026-12-25 · **Rama:** `feat/wave2-playback` · **Issues:** [#2](https://github.com/skttbv/TiviRust/issues/2) (AG-002), [#19](https://github.com/skttbv/TiviRust/issues/19) (AG-009) · **Decisión aplicada:** [QA-01…QA-03](../decisions/2026-12-25-wave-2.md)
 
+> **TV real (2026-12-26, AG-011; sesión parcial).** Este documento conserva la evidencia de **emulador** de la ola 2 (D05, no TV real) y no se reescribe. La sesión AG-011 ejecutó el harness y la matriz en TV real: **D02 (NVIDIA Shield)** smoke **20/20 A/V** (17 `PLAYED_TO_END` + S01/S02/S23 `PLAYED_LIVE_WINDOW`), 0 drops, S15–S20 **6/6** aparte; **1 h: 0/20 válidos; 18/20 NO demostrado** (S01 live 14,6 s por borde live; S03 41m47s y S04 44,2 s inválidos por suspensión del host/Clamshell Sleep; S05 detenido por el owner; reintento de S01 con `EXT-X-START` aprobado pero no ejecutado; sin extensión, techo estático 17/20). **D01 (TCL, `armeabi-v7a`)** 13 `PLAYED_TO_END` A/V + S01 live, con S07 vídeo solo (MP2), S02/S23 sin primer frame (S23 2/2) y S05/S08/S26 `ENDED` sin `first_frame`. **El owner detuvo los soaks largos y pidió documentar HOLD/parcial; el gate NO se cierra; ADR-0002 sin cambio.** Evidencia, límites y recomendación HOLD: [tv-real-2026-12-26.md](tv-real-2026-12-26.md). Las secciones §8–§9 conservan la foto de emulador a 2026-12-25.
+
 **Dispositivo de todas las ejecuciones:** emulador Android 15 (API 35) `google_apis`, `arm64-v8a`, perfil TV con D-pad, AVD `TiviRust_TV_35_B` (`emulator-5556`), 1920×1080, 320 dpi, 4 vCPU, ~2 GiB de RAM. **Es un emulador, no una TV real**; los resultados no miden overscan, legibilidad a distancia, mando físico, TalkBack ni la gama media real.
 
 > **Resumen ejecutivo.**

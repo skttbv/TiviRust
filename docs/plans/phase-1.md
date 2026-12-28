@@ -10,7 +10,7 @@
 
 ## 1. Condición de arranque
 
-**La Fase 1 no empieza hasta que AG-010 ([#7](https://github.com/skttbv/TiviRust/issues/7)) cierre el gate de Fase 0.** A 2026-12-25 el gate **NO está cerrado** ([CONT-02](../decisions/2026-12-25-continuacion-fase-0.md), [«Estado del gate»](../roadmap.md#estado-del-gate-2026-12-25)). El siguiente hito operativo no es implementar, sino la **sesión de validación en TV real** de AG-011 ([#29](https://github.com/skttbv/TiviRust/issues/29)) con el [runbook de TV real](tv-real-validation.md).
+**La Fase 1 no empieza hasta que AG-010 ([#7](https://github.com/skttbv/TiviRust/issues/7)) cierre el gate de Fase 0.** A 2026-12-26 el gate **NO está cerrado** ([CONT-02](../decisions/2026-12-25-continuacion-fase-0.md), [«Estado del gate (2026-12-26)»](../roadmap.md#estado-del-gate-2026-12-26)): la **sesión de validación en TV real** de AG-011 ([#29](https://github.com/skttbv/TiviRust/issues/29)) ya se ejecutó el 2026-12-26 ([informe](../spikes/tv-real-2026-12-26.md)) con recomendación **HOLD**; el siguiente hito no es implementar, sino la decisión de AG-010/owner.
 
 Condiciones que deben cumplirse antes de abrir cualquier issue o rama de Fase 1:
 
@@ -74,7 +74,7 @@ No son criterios de salida autónomos: si no se cumplen en la forma prevista, se
 - App Android/APK de producto, host Kotlin de producto y UI de producto: `apps/android-tv` solo contiene un `README.md` de marcador; no hay app, Gradle ni código de host.
 - Crates previstas `tivirust-ffi`, `tivirust-app`, `tivirust-storage`, `tivirust-epg` y `tivirust-xtream` ([architecture](../architecture.md)); persistencia, cifrado con Keystore, Auto Backup ni verificación en dispositivo.
 - Reproducción Media3 integrada en producto, guía de producto, zapping, fuentes/EPG de producto ni flujos E2E.
-- Validación en TV real (D01–D03): shell/guía, D-pad con mando físico, overscan, legibilidad, TalkBack, escala de texto, RTL, gama media y 4K. El criterio **18/20 a 1 h NO está demostrado** (evidencia de emulador D05: 16/20 A/V completo en smoke, 19/20 renderizan vídeo, 1/20 a 1 h; [playback](../spikes/playback.md)).
+- Validación en TV real (sesión **parcial** AG-011 del 2026-12-26; [tv-real-2026-12-26.md](../spikes/tv-real-2026-12-26.md)): D01 (TCL) y D02 (NVIDIA Shield), en serie sobre el mismo panel. **D02:** smoke 20/20 A/V y 6/6 error/recuperación; **1 h: 0/20 válidos; 18/20 NO demostrado** — S03 (41m47s) y S04 (44,2 s) inválidos por suspensión del host (Clamshell Sleep), S05 detenido por el owner, S01 live 14,6 s por borde live y reintento con `EXT-X-START` (aprobado) no ejecutado; sin extensión, techo 17/20; guía 3.000/50.000 funcional con mando físico en prototipo debug (márgenes demasiado amplios; jank 41,46 % físico; accesibilidad no cumplida: TalkBack sin nodos enfocables, 1,3×/2,0× y RTL). **D01:** la guía falla al arrancar por `OutOfMemoryError` 3/3 (2 GB, 32 bits, heap 192 MiB; P1) y el playback tiene límites (S07/S02/S23/S05/S08/S26); **D03 no confirmado**. **El gate NO está cerrado y la recomendación es HOLD**; gama media, accesibilidad, rendimiento release y 4K de UI siguen pendientes; repetir los soaks exige host sin suspensión.
 - Build/SBOM de producto, firma de release, revisión legal profesional (`GOV-04`), identidad de marca (`VIS-05`) ni tráfico/red real de proveedores (todo lo validado usa loopback y `.invalid`/`.test`).
 
 **Consecuencia:** la Fase 1 parte de decisiones, spec y evidencia de spikes como referencia; no hereda como hechos los resultados de emulador ni declara cumplido ningún criterio de Fase 0.
